@@ -44,6 +44,15 @@ TOOLS = {
         }
     ]
 }
+PLAYLISTS = {
+    "build-2026": "https://www.youtube.com/playlist?list=PLlrxD0HtieHicIn65R7Oi_1nFXQr4SbtU",
+    "ignite-2026": "https://www.youtube.com/playlist?list=PLVlY3vQ8ERwQ",
+    "github-universe-2026": "https://www.youtube.com/playlist?list=PLENrlACZ7mnU",
+    "reinvent-2026": "https://www.youtube.com/playlist?list=PLPMQlYqqfdc0",
+}
+EVENT_SPAN = {
+    "reinvent-2026": ("2026-11-30", "2026-12-04"),
+}
 DEFAULT_NOTES = {
     "build-2026": (
         "Keynote d'ouverture, le 2 juin 2026.",
@@ -326,6 +335,7 @@ def upsert(catalog: dict, talk: dict, replace_kicker: bool) -> None:
         existing.update(entry)
     else:
         event["talks"].append(entry)
+    remember_event(event)
     event["talks"].sort(key=lambda item: (item.get("date") or "9999-99-99", item["stem"]))
     events.sort(
         key=lambda item: (
@@ -373,8 +383,25 @@ def short_event_name(title: str, publisher: str) -> str:
     return re.sub(r"\s+20\d{2}$", "", name).strip() or title
 
 
+def remember_event(event: dict) -> None:
+    playlist = PLAYLISTS.get(event["id"])
+    if playlist and not event.get("youtube"):
+        event["youtube"] = playlist
+    span = EVENT_SPAN.get(event["id"])
+    if span and not event.get("starts"):
+        event["starts"], event["ends"] = span
+
+
+def bound_dates(event: dict) -> list[str]:
+    explicit = [event.get("starts"), event.get("ends")]
+    explicit = [item for item in explicit if item]
+    if explicit:
+        return sorted(set(explicit))
+    return sorted(talk["date"] for talk in event["talks"] if talk.get("date"))
+
+
 def date_stamp(event: dict) -> dict[str, str] | None:
-    dates = sorted(talk["date"] for talk in event["talks"] if talk.get("date"))
+    dates = bound_dates(event)
     if not dates:
         year = re.search(r"20\d{2}", event.get("title") or "")
         if not year:
@@ -383,13 +410,31 @@ def date_stamp(event: dict) -> dict[str, str] | None:
     first, last = dates[0], dates[-1]
     y1, m1, d1 = (int(part) for part in first.split("-"))
     y2, m2, d2 = (int(part) for part in last.split("-"))
-    day = str(d1) if first == last or m1 != m2 or y1 != y2 else f"{d1}–{d2}"
+    if first == last:
+        day = str(d1)
+        month_fr, month_en = MONTH_FR[m1], MONTH_EN[m1]
+    elif m1 == m2 and y1 == y2:
+        day = f"{d1}–{d2}"
+        month_fr, month_en = MONTH_FR[m1], MONTH_EN[m1]
+    else:
+        day = f"{d1}–{d2}"
+        month_fr = f"{MONTH_FR[m1]} – {MONTH_FR[m2]}"
+        month_en = f"{MONTH_EN[m1]} – {MONTH_EN[m2]}"
+    year = str(y1) if y1 == y2 else f"{y1}–{y2}"
     return {
         "day": day,
-        "month_fr": MONTH_FR[m1],
-        "month_en": MONTH_EN[m1],
-        "year": str(y1),
+        "month_fr": month_fr,
+        "month_en": month_en,
+        "year": year,
     }
+
+
+def playlist_link(event: dict) -> str:
+    url = event.get("youtube") or PLAYLISTS.get(event["id"])
+    if not url:
+        return ""
+    href = html.escape(url, quote=True)
+    return f"""<p class="playlist"><a href="{href}"><span class="fr">Playlist YouTube</span><span class="en">YouTube playlist</span></a></p>"""
 
 
 def render_tool(tool: dict) -> str:
@@ -412,8 +457,9 @@ def render_dated(event: dict) -> str:
         day_class = "day range" if "–" in stamp["day"] else "day"
         parts = [f'<span class="{day_class}">{html.escape(stamp["day"])}</span>']
         if stamp["month_fr"]:
-            parts.append(f'<span class="month fr">{html.escape(stamp["month_fr"])}</span>')
-            parts.append(f'<span class="month en">{html.escape(stamp["month_en"])}</span>')
+            span = " span" if "–" in stamp["month_fr"] else ""
+            parts.append(f'<span class="month{span} fr">{html.escape(stamp["month_fr"])}</span>')
+            parts.append(f'<span class="month{span} en">{html.escape(stamp["month_en"])}</span>')
         if stamp["year"]:
             parts.append(f'<span class="year">{html.escape(stamp["year"])}</span>')
         date_html = '<div class="datecol">' + "".join(parts) + "</div>"
@@ -430,6 +476,7 @@ def render_dated(event: dict) -> str:
           <h3 class="event-name">{html.escape(name)}</h3>
           <p class="event-note fr">{html.escape(event.get("note_fr") or "")}</p>
           <p class="event-note en">{html.escape(event.get("note_en") or "")}</p>
+          {playlist_link(event)}
           <div class="talks{cols}">
             {cards}
           </div>
@@ -526,7 +573,9 @@ def render_readme(site: Path, catalog: dict) -> None:
     for event in catalog.get("events", []):
         titles = ", ".join(talk["title_fr"] for talk in event["talks"])
         publisher = event.get("publisher") or ""
-        rows.append(f"| {publisher} | {event['title']} | {titles} |")
+        playlist = event.get("youtube") or PLAYLISTS.get(event["id"], "")
+        link = f"[YouTube]({playlist})" if playlist else ""
+        rows.append(f"| {publisher} | {event['title']} | {titles} | {link} |")
     table = "\n".join(rows)
     text = f"""# Digests
 
@@ -534,8 +583,8 @@ Ces conférences se lisent à la place de les revoir. Chaque page est bilingue, 
 
 Le site : {SITE_URL}
 
-| Éditeur | Conférence | Pages |
-|---|---|---|
+| Éditeur | Conférence | Pages | Playlist |
+|---|---|---|---|
 {table}
 
 L'atelier agentique, tiré de la session Levi Strauss, est à {SITE_URL}atelier/.

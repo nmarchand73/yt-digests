@@ -20,7 +20,8 @@
         }
       ],
       "publisher_id": "microsoft",
-      "publisher": "Microsoft"
+      "publisher": "Microsoft",
+      "youtube": "https://www.youtube.com/playlist?list=PLlrxD0HtieHicIn65R7Oi_1nFXQr4SbtU"
     },
     {
       "id": "github-universe-2026",
@@ -42,7 +43,8 @@
         }
       ],
       "publisher_id": "github",
-      "publisher": "GitHub"
+      "publisher": "GitHub",
+      "youtube": "https://www.youtube.com/playlist?list=PLENrlACZ7mnU"
     },
     {
       "id": "ignite-2026",
@@ -76,7 +78,8 @@
         }
       ],
       "publisher_id": "microsoft",
-      "publisher": "Microsoft"
+      "publisher": "Microsoft",
+      "youtube": "https://www.youtube.com/playlist?list=PLVlY3vQ8ERwQ"
     },
     {
       "id": "reinvent-2026",
@@ -98,7 +101,10 @@
         }
       ],
       "publisher_id": "aws",
-      "publisher": "AWS"
+      "publisher": "AWS",
+      "youtube": "https://www.youtube.com/playlist?list=PLPMQlYqqfdc0",
+      "starts": "2026-11-30",
+      "ends": "2026-12-04"
     }
   ]
 }

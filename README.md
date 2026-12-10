@@ -4,12 +4,12 @@ Ces conférences se lisent à la place de les revoir. Chaque page est bilingue, 
 
 Le site : https://nmarchand73.github.io/yt-digests/
 
-| Éditeur | Conférence | Pages |
-|---|---|---|
-| Microsoft | Microsoft Build 2026 | L'écosystème de la frontière |
-| GitHub | GitHub Universe 2026 | 17 agents, one SDLC |
-| Microsoft | Microsoft Ignite 2026 | Le nouvel OS du travail, Project Perception |
-| AWS | AWS re:Invent 2026 | Quatre questions |
+| Éditeur | Conférence | Pages | Playlist |
+|---|---|---|---|
+| Microsoft | Microsoft Build 2026 | L'écosystème de la frontière | [YouTube](https://www.youtube.com/playlist?list=PLlrxD0HtieHicIn65R7Oi_1nFXQr4SbtU) |
+| GitHub | GitHub Universe 2026 | 17 agents, one SDLC | [YouTube](https://www.youtube.com/playlist?list=PLENrlACZ7mnU) |
+| Microsoft | Microsoft Ignite 2026 | Le nouvel OS du travail, Project Perception | [YouTube](https://www.youtube.com/playlist?list=PLVlY3vQ8ERwQ) |
+| AWS | AWS re:Invent 2026 | Quatre questions | [YouTube](https://www.youtube.com/playlist?list=PLPMQlYqqfdc0) |
 
 L'atelier agentique, tiré de la session Levi Strauss, est à https://nmarchand73.github.io/yt-digests/atelier/.
 

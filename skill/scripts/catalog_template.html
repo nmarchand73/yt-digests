@@ -172,6 +172,7 @@
       color: var(--copper);
       font-weight: 650;
     }
+    .datecol .month.span { font-size: 0.82rem; letter-spacing: -0.02em; }
     .datecol .year {
       display: block;
       margin-top: 0.1rem;
@@ -186,6 +187,16 @@
       margin: 0;
     }
     .event-note { margin: 0.2rem 0 0.85rem; color: var(--muted); }
+    .event-note:has(+ .event-note) { margin-bottom: 0; }
+    .event-note:has(+ .playlist) { margin-bottom: 0; }
+    .playlist { margin: 0.35rem 0 0.85rem; }
+    .playlist a {
+      color: var(--copper);
+      font-weight: 650;
+      font-size: 0.86rem;
+      text-decoration: none;
+    }
+    .playlist a:hover { text-decoration: underline; }
     .talks {
       display: grid;
       gap: 1rem;

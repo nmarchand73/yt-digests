@@ -172,6 +172,7 @@
       color: var(--copper);
       font-weight: 650;
     }
+    .datecol .month.span { font-size: 0.82rem; letter-spacing: -0.02em; }
     .datecol .year {
       display: block;
       margin-top: 0.1rem;
@@ -186,6 +187,16 @@
       margin: 0;
     }
     .event-note { margin: 0.2rem 0 0.85rem; color: var(--muted); }
+    .event-note:has(+ .event-note) { margin-bottom: 0; }
+    .event-note:has(+ .playlist) { margin-bottom: 0; }
+    .playlist { margin: 0.35rem 0 0.85rem; }
+    .playlist a {
+      color: var(--copper);
+      font-weight: 650;
+      font-size: 0.86rem;
+      text-decoration: none;
+    }
+    .playlist a:hover { text-decoration: underline; }
     .talks {
       display: grid;
       gap: 1rem;
@@ -305,6 +316,7 @@
           <h3 class="event-name">Build</h3>
           <p class="event-note fr">Keynote d&#x27;ouverture, le 2 juin 2026.</p>
           <p class="event-note en">Opening keynote, 2 June 2026.</p>
+          <p class="playlist"><a href="https://www.youtube.com/playlist?list=PLlrxD0HtieHicIn65R7Oi_1nFXQr4SbtU"><span class="fr">Playlist YouTube</span><span class="en">YouTube playlist</span></a></p>
           <div class="talks">
             
         <article class="card">
@@ -335,6 +347,7 @@
           <h3 class="event-name">Ignite</h3>
           <p class="event-note fr">La keynote du 17 novembre, puis BRK318 le 20.</p>
           <p class="event-note en">The 17 November keynote, then BRK318 on the 20th.</p>
+          <p class="playlist"><a href="https://www.youtube.com/playlist?list=PLVlY3vQ8ERwQ"><span class="fr">Playlist YouTube</span><span class="en">YouTube playlist</span></a></p>
           <div class="talks two">
             
         <article class="card">
@@ -391,6 +404,7 @@
           <h3 class="event-name">Universe</h3>
           <p class="event-note fr">Jenny Patchen, Levi Strauss &amp; Co., le 8 novembre 2026.</p>
           <p class="event-note en">Jenny Patchen, Levi Strauss &amp; Co., 8 November 2026.</p>
+          <p class="playlist"><a href="https://www.youtube.com/playlist?list=PLENrlACZ7mnU"><span class="fr">Playlist YouTube</span><span class="en">YouTube playlist</span></a></p>
           <div class="talks">
             
         <article class="card">
@@ -434,11 +448,12 @@
       </header>
       
       <div class="dated" id="reinvent-2026">
-        <div class="datecol"><span class="day">2026</span></div>
+        <div class="datecol"><span class="day range">30–4</span><span class="month span fr">nov. – déc.</span><span class="month span en">Nov – Dec</span><span class="year">2026</span></div>
         <div>
           <h3 class="event-name">re:Invent</h3>
           <p class="event-note fr">SNR303. Les images viennent des photos prises dans la salle.</p>
           <p class="event-note en">SNR303. The pictures are photographs taken in the room.</p>
+          <p class="playlist"><a href="https://www.youtube.com/playlist?list=PLPMQlYqqfdc0"><span class="fr">Playlist YouTube</span><span class="en">YouTube playlist</span></a></p>
           <div class="talks">
             
         <article class="card">
