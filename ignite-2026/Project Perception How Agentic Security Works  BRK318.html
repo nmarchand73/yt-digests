@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="fr" data-lang="fr">
+<head>
+  <script>
+    try { if (localStorage.getItem("digest-lang") === "en") document.documentElement.dataset.lang = "en"; } catch (error) {}
+  </script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Project Perception — la sécurité agentique à Microsoft Ignite 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,620&family=Figtree:ital,wght@0,400;0,560;0,650;1,460&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #f4f0e8;
+      --sheet: #fffdf9;
+      --ink: #1c1915;
+      --soft: #4a453c;
+      --muted: #6f685e;
+      --line: #e4dcd0;
+      --copper: #8d3d16;
+      --copper-soft: #f6e6da;
+      --night: #12151c;
+      --night-ink: #f6f1e8;
+      --night-muted: #c9c0b3;
+      --display: "Fraunces", "Iowan Old Style", Palatino, Georgia, serif;
+      --sans: "Figtree", "Avenir Next", "Segoe UI", sans-serif;
+      --rail: 15.5rem;
+      --measure: 42rem;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 1.0625rem;
+      line-height: 1.6;
+    }
+    a { color: inherit; }
+    .progress {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 3px;
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      background: var(--copper);
+      z-index: 20;
+    }
+    .hero {
+      background: var(--paper);
+    }
+    .hero img {
+      display: block;
+      width: 100%;
+      height: min(62vh, 640px);
+      object-fit: cover;
+      object-position: center 46%;
+    }
+    .hero-copy {
+      width: min(76rem, calc(100% - 2.5rem));
+      margin: 0 auto;
+      padding: 2.2rem 0 0.2rem;
+      color: var(--ink);
+    }
+    .kicker {
+      margin: 0 0 0.7rem;
+      font-size: 0.78rem;
+      font-weight: 650;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--copper);
+    }
+    h1 {
+      margin: 0;
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(3rem, 7vw, 5.4rem);
+      line-height: 0.94;
+      letter-spacing: -0.035em;
+    }
+    .subtitle {
+      margin: 0.85rem 0 0;
+      max-width: 34rem;
+      font-family: var(--display);
+      font-size: clamp(1.25rem, 2vw, 1.65rem);
+      font-weight: 500;
+      line-height: 1.25;
+    }
+    .byline {
+      margin: 1rem 0 0;
+      max-width: 40rem;
+      color: var(--soft);
+    }
+    .links { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.3rem; }
+    .links a {
+      text-decoration: none;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.92rem;
+      background: var(--sheet);
+    }
+    .links a:hover { border-color: var(--copper); }
+    .layout {
+      width: min(76rem, calc(100% - 2.5rem));
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: var(--rail) minmax(0, 1fr);
+      gap: 3rem;
+      padding: 3rem 0 5rem;
+    }
+    .rail {
+      position: sticky;
+      top: 1.4rem;
+      align-self: start;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      max-height: calc(100vh - 2rem);
+      overflow: auto;
+      padding-right: 0.4rem;
+    }
+    .rail a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.92rem;
+      padding: 0.28rem 0;
+      border-left: 2px solid transparent;
+      padding-left: 0.7rem;
+    }
+    .rail a[aria-current="true"] {
+      color: var(--ink);
+      border-left-color: var(--copper);
+    }
+    .rail .group {
+      margin: 0.85rem 0 0.2rem;
+      padding-left: 0.7rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    main { min-width: 0; }
+    .story {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 2rem;
+      align-items: end;
+      padding-bottom: 2.5rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .story h2, .brief h2, .questions h2, .resources h2 {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin: 0 0 1rem;
+    }
+    .time {
+      color: var(--copper);
+      font-weight: 650;
+      text-decoration: none;
+      font-size: 0.92rem;
+    }
+    .time:hover { text-decoration: underline; }
+    .pull {
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      font-weight: 500;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+    }
+    .brief { padding: 2.6rem 0; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.8rem;
+      margin: 0 0 1.6rem;
+      padding: 0;
+      list-style: none;
+    }
+    .stats li {
+      background: var(--sheet);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      padding: 0.9rem 0.85rem 0.8rem;
+    }
+    .stats strong {
+      display: block;
+      font-family: var(--display);
+      font-size: 1.7rem;
+      font-weight: 560;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .stats span { display: block; margin-top: 0.4rem; color: var(--muted); font-size: 0.86rem; }
+    .brief ol, .questions ol, .resources ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.85rem; }
+    .brief li, .questions li, .resources li {
+      background: var(--sheet);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      padding: 1rem 1.1rem;
+    }
+    .point {
+      padding: 2.4rem 0;
+      border-top: 1px solid var(--line);
+    }
+    .point h3 {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(1.6rem, 3vw, 2.15rem);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin: 0.35rem 0 0.8rem;
+    }
+    .num {
+      font-variant-numeric: tabular-nums;
+      color: var(--copper);
+      font-weight: 650;
+      font-size: 0.86rem;
+      letter-spacing: 0.08em;
+    }
+    p { margin: 0 0 0.9rem; max-width: var(--measure); }
+    .brief li p, .questions li p, .resources li p { margin: 0; max-width: none; }
+    .resources a { color: var(--copper); text-underline-offset: 0.18em; }
+    .lang-switch {
+      position: fixed;
+      top: 0.85rem;
+      right: 1rem;
+      z-index: 25;
+      display: flex;
+      gap: 0.15rem;
+      padding: 0.2rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--sheet);
+      box-shadow: 0 8px 24px rgba(28, 25, 21, 0.08);
+    }
+    .lang-switch button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 650;
+      padding: 0.38rem 0.8rem;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lang-switch button[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--paper);
+    }
+    html[data-lang="fr"] .en,
+    html[data-lang="fr"] .en-title { display: none !important; }
+    html[data-lang="en"] .fr { display: none; }
+    html[data-lang="en"] main p:not(.en):not(.num):not(.spoken) { display: none; }
+    .passage { margin-top: 1.35rem; max-width: var(--measure); }
+    .passage summary {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.65rem;
+      cursor: pointer;
+      list-style: none;
+      color: var(--copper);
+      font-weight: 650;
+      font-size: 0.92rem;
+    }
+    .passage summary::-webkit-details-marker { display: none; }
+    .passage summary::before {
+      content: "";
+      width: 0.42rem;
+      height: 0.42rem;
+      border-right: 1.5px solid currentColor;
+      border-bottom: 1.5px solid currentColor;
+      transform: translateY(-0.1rem) rotate(-45deg);
+    }
+    .passage[open] summary::before { transform: translateY(0.05rem) rotate(45deg); }
+    .passage .range {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.2rem 1rem;
+      margin: 0.85rem 0 0;
+      color: var(--ink);
+      font-size: 0.98rem;
+      font-weight: 400;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+    .passage .watch {
+      color: var(--ink);
+      font-weight: 400;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      text-underline-offset: 0.18em;
+    }
+    .passage .stamp {
+      color: var(--ink);
+      font-weight: 400;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+    .passage .spoken {
+      margin: 0.8rem 0 0;
+      max-width: var(--measure);
+      color: var(--ink);
+      font-size: 1.0625rem;
+      font-weight: 400;
+      line-height: 1.65;
+    }
+    html[data-lang="en"] p.en { color: inherit; font-style: normal; }
+    html[data-lang="en"] .story h2,
+    html[data-lang="en"] .brief h2,
+    html[data-lang="en"] .questions h2,
+    html[data-lang="en"] .resources h2,
+    html[data-lang="en"] .point h3 { font-size: 0; letter-spacing: 0; }
+    html[data-lang="en"] .en-title {
+      display: block;
+      margin-top: 0;
+      color: inherit;
+      font-style: normal;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+    }
+    html[data-lang="en"] .story h2 .en-title,
+    html[data-lang="en"] .brief h2 .en-title,
+    html[data-lang="en"] .questions h2 .en-title,
+    html[data-lang="en"] .resources h2 .en-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.05;
+    }
+    html[data-lang="en"] .point h3 .en-title {
+      font-size: clamp(1.6rem, 3vw, 2.15rem);
+      line-height: 1.15;
+    }
+    html[data-lang="en"] figcaption { font-size: 0; }
+    html[data-lang="en"] figcaption .en {
+      display: block;
+      font-size: 0.92rem;
+      font-style: normal;
+      color: var(--muted);
+    }
+    html[data-lang="en"] .stats li > span { font-size: 0; }
+    html[data-lang="en"] .stats .en {
+      display: block;
+      margin-top: 0.4rem;
+      font-size: 0.86rem;
+      font-style: normal;
+      color: var(--muted);
+    }
+    figure { margin: 1.2rem 0 0.4rem; }
+    figure img {
+      width: 100%;
+      display: block;
+      border-radius: 1rem;
+      background: var(--night);
+      cursor: zoom-in;
+    }
+    figcaption { margin-top: 0.55rem; color: var(--muted); font-size: 0.92rem; }
+    blockquote {
+      margin: 1.1rem 0 0;
+      padding: 0 0 0 1rem;
+      border-left: 2px solid var(--copper);
+      font-family: var(--display);
+      font-size: 1.28rem;
+      line-height: 1.35;
+      max-width: 36rem;
+    }
+    .questions, .resources { padding-top: 2.4rem; }
+    footer {
+      width: min(76rem, calc(100% - 2.5rem));
+      margin: 0 auto 3rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 21, 28, 0.92);
+      display: none;
+      place-items: center;
+      padding: 2rem;
+      z-index: 30;
+    }
+    .lightbox.open { display: grid; }
+    .lightbox img { max-width: min(1200px, 100%); max-height: 88vh; border-radius: 0.6rem; }
+    .lightbox button {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      border: 0;
+      background: transparent;
+      color: white;
+      font: inherit;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .player {
+      width: min(960px, calc(100vw - 2.5rem));
+      max-height: calc(100vh - 2.5rem);
+      margin: auto;
+      padding: 0;
+      border: 0;
+      border-radius: 0.8rem;
+      background: #000;
+      overflow: hidden;
+    }
+    .player::backdrop { background: rgba(18, 21, 28, 0.88); }
+    .player-frame { aspect-ratio: 16 / 9; }
+    .player-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+    .player-close {
+      position: absolute;
+      top: 0.7rem;
+      right: 0.7rem;
+      z-index: 1;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(18, 21, 28, 0.72);
+      color: white;
+      font: inherit;
+      font-size: 0.92rem;
+      padding: 0.35rem 0.75rem;
+      cursor: pointer;
+    }
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; gap: 1.5rem; }
+      .rail { position: static; flex-direction: row; flex-wrap: wrap; max-height: none; gap: 0.4rem 0.8rem; }
+      .rail .group { width: 100%; margin: 0.4rem 0 0; padding-left: 0; }
+      .rail a { border-left: 0; padding-left: 0; }
+      .story, .stats { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+  <div class="lang-switch" role="group" aria-label="Langue">
+    <button type="button" data-lang="fr" aria-pressed="true">Français</button>
+    <button type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
+  <header class="hero">
+    <img src="Project%20Perception%20How%20Agentic%20Security%20Works%20%20BRK318.frames/frame-01-08.jpg" alt="Caldova, mardi, 1 h 23. Malware détecté sur FIN-SQL-03. Personne n'est réveillé." />
+    <div class="hero-copy">
+      <p class="kicker">Microsoft Ignite 2026</p>
+      <h1>Project<br />Perception</h1>
+      <p class="subtitle">How agentic security works</p>
+      <p class="byline">Corina Feuerstein et Naama Ben Dov · Microsoft</p>
+      <div class="links">
+        <a href="https://www.youtube.com/watch?v=SAg2w_LxGEQ">YouTube · 46:39</a>
+        <a href="https://www.youtube.com/watch?v=SAg2w_LxGEQ&amp;t=60s"><span class="fr">L'histoire</span><span class="en">The story</span> · 1:00</a>
+        <a href="Project%20Perception%20How%20Agentic%20Security%20Works%20%20BRK318.md">Transcript</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="rail" aria-label="Sommaire">
+      <a href="#histoire"><span class="fr">L'histoire</span><span class="en">The story</span></a>
+      <a href="#bref"><span class="fr">En bref</span><span class="en">In brief</span></a>
+      <span class="group">Points</span>
+      <a href="#p1">01 · <span class="fr">Compte à rebours</span><span class="en">Countdown</span></a>
+      <a href="#p2">02 · <span class="fr">Trois équipes</span><span class="en">Three teams</span></a>
+      <a href="#p3">03 · <span class="fr">Incidents neufs</span><span class="en">New incidents</span></a>
+      <a href="#p4">04 · <span class="fr">Détections</span><span class="en">Detections</span></a>
+      <a href="#p5">05 · <span class="fr">48 → 3</span><span class="en">48 → 3</span></a>
+      <a href="#p6">06 · <span class="fr">Hundreds</span><span class="en">Hundreds</span></a>
+      <a href="#p7">07 · <span class="fr">Playbook</span><span class="en">Playbook</span></a>
+      <a href="#p8">08 · <span class="fr">Des heures</span><span class="en">Hours</span></a>
+      <a href="#p9">09 · <span class="fr">Disponibilité</span><span class="en">Generally available</span></a>
+      <a href="#p10">10 · <span class="fr">Préversion</span><span class="en">Preview</span></a>
+      <a href="#p11">11 · <span class="fr">Approve</span><span class="en">Approve</span></a>
+      <a href="#p12">12 · <span class="fr">Nationwide</span><span class="en">Nationwide</span></a>
+      <a href="#p13">13 · <span class="fr">Trois départs</span><span class="en">Three starts</span></a>
+      <a href="#questions">Questions</a>
+      <a href="#ressources"><span class="fr">Ressources</span><span class="en">Resources</span></a>
+    </nav>
+
+    <main>
+      <section class="story" id="histoire">
+        <div>
+          <p><a class="time" href="https://www.youtube.com/watch?v=SAg2w_LxGEQ&amp;t=60s">1:00</a></p>
+          <h2>1 h 23, personne n'est réveillé.<span class="en-title" lang="en">1:23 a.m., nobody is awake.</span></h2>
+          <p>Corina Feuerstein ouvre sur une nuit. Caldova est une société de services financiers fictive. On est mardi, 1 h 23. Defender a détecté un malware sur FIN-SQL-03, un actif critique. Quelques alertes, un incident au statut New. Le SOC n'est pas au courant : il dort. L'incident rejoint la file. Le système de l'attaquant, lui, tourne.</p>
+          <p class="en" lang="en">Corina Feuerstein opens on a night. Caldova is a fictional financial services company. It is Tuesday, 1:23 a.m. Defender has detected malware on FIN-SQL-03, a critical asset. A few alerts, an incident marked New. The SOC does not know: they are asleep. The incident joins the queue. The attacker's system is not waiting.</p>
+          <p>L'attaque n'a pas commencé à 1 h 23. Elle a commencé bien avant. Perception, dit-elle, naît ce jour-là : le produit passe en disponibilité générale.</p>
+          <p class="en" lang="en">The attack did not start at 1:23. It started long before that. Perception, she says, is born that day: the product reaches general availability.</p>
+          <p>À côté d'elle, Naama Ben Dov. Ensemble, elles mènent le développement. Le talk dit ce qu'est Perception, comment les agents travaillent, et comment une défense agentique répond à des attaquants qui ont déjà les leurs.</p>
+          <p class="en" lang="en">Naama Ben Dov is beside her. Together they lead the product. The talk says what Perception is, how the agents work, and how an agentic defense answers attackers who already have agents of their own.</p>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">00:00</span> – <span class="stamp">01:55</span><a class="watch" href="https://www.youtube.com/watch?v=SAg2w_LxGEQ&amp;t=0s"><span class="fr">Voir à 00:00</span><span class="en">Watch at 00:00</span></a></div>
+          <p class="spoken">Hello, everyone. Welcome. Okay, I think you can hear me, right? All right. I&#x27;m Corina Foerstein. This is Naama Abendov, my colleague, and together we lead the product development of Project Perception, Microsoft Perception, our agentic security system. Today, we&#x27;ll talk about what Perception is, how it works, and how it revolutionizes cyber defense bringing a team of AI agents that help security teams turn intelligence into action faster so we can fight agents on the attacker side with agents on the defense side.</p>
+          <p class="spoken">So let&#x27;s start with a story. Yes, clicker doesn&#x27;t work. I guess it&#x27;s not connected. All right, so it&#x27;s 1.23 A.m. in the morning on a Tuesday, not a Thursday, or a Thursday, if you like. We&#x27;re at Caldova, this fictional services company, financial services company. And this is before Perception was born. By the way, it&#x27;s born today. We are GA today. Microsoft Defender detects signs of compromise on a finance server. A few alerts are raised, an incident is created, but the SOC isn&#x27;t aware because they are sleeping. So it&#x27;s the middle of the night, the incident goes into the queue, and it&#x27;s waiting there. But the attacker&#x27;s AI-based system, on the other hand, is not waiting. And the other thing is this attack actually didn&#x27;t start at 1.23 A.m. It started way before that.</p>
+        </details>
+        </div>
+        <blockquote class="pull">so we can fight agents on the attacker side with agents on the defense side.</blockquote>
+      </section>
+
+      <section class="brief" id="bref">
+        <h2>En bref<span class="en-title" lang="en">In brief</span></h2>
+        <ul class="stats">
+          <li><strong>1:23</strong><span>l'alerte, le SOC dort<span class="en" lang="en">the alert, the SOC is asleep</span></span></li>
+          <li><strong>48 → 3</strong><span>findings MDASH reproduits<span class="en" lang="en">MDASH findings reproduced</span></span></li>
+          <li><strong>6</strong><span>agents en disponibilité générale<span class="en" lang="en">agents generally available</span></span></li>
+          <li><strong>4 h</strong><span>au lieu de 4 semaines, chez Nationwide<span class="en" lang="en">instead of 4 weeks, at Nationwide</span></span></li>
+          <li><strong>3</strong><span>équipes, bleu, rouge et vert<span class="en" lang="en">teams, blue, red, and green</span></span></li>
+        </ul>
+        <ol>
+          <li><p>À Caldova, l'alerte est là à 1 h 23, le SOC dort, et les données financières partent vers 2 h. Le défi est de transformer l'information en action assez vite.</p><p class="en" lang="en">At Caldova the alert is there at 1:23 a.m., the SOC is asleep, and the finance data is gone by 2 a.m. The challenge is turning information into action fast enough.</p></li>
+          <li><p>Perception, en disponibilité générale ce jour-là, aligne des agents bleu, rouge et vert sur un contexte partagé : les signaux des produits de sécurité, une couche de contexte, puis les agents.</p><p class="en" lang="en">Perception, generally available that day, lines up blue, red, and green agents on a shared context: signals from the security products, a context layer, then the agents.</p></li>
+          <li><p>Chaque incident neuf peut lancer le triage et l'investigation. Les détections sur mesure attendent une approbation. Les premières sources hors Microsoft, via Sentinel, sont AWS, Okta et Salesforce.</p><p class="en" lang="en">Every new incident can start triage and investigation. Custom detections wait for approval. The first non-Microsoft sources, through Sentinel, are AWS, Okta, and Salesforce.</p></li>
+          <li><p>Le pen test d'application web, en préversion publique, ne teste que les apps dont on prouve la propriété. Quarante-huit findings MDASH deviennent trois failles reproduites. Les PR partent en revue, elles ne sont pas mergées seules.</p><p class="en" lang="en">The web app pen test, in public preview, only tests apps you can prove you own. Forty-eight MDASH findings become three reproduced weaknesses. The pull requests go out for review. They are not merged on their own.</p></li>
+          <li><p>Une question, « sommes-nous protégés d'Onyx Sleet ? », enchaîne threat intel, recon, détection et posture. Chez Nationwide, l'analyse de threat intel passe de quatre semaines à quatre heures. Les actions sensibles restent derrière une approbation, une identité d'agent, et le moindre privilège.</p><p class="en" lang="en">One question, "are we protected from Onyx Sleet?", chains threat intel, recon, detection, and posture. At Nationwide, threat-intel analysis goes from four weeks to four hours. Sensitive actions stay behind an approval, an agent identity, and least privilege.</p></li>
+        </ol>
+      </section>
+
+      <article class="point" id="p1">
+        <p class="num">01 · <a class="time" href="https://www.youtube.com/watch?v=SAg2w_LxGEQ&amp;t=125s">2:05</a></p>
+        <h3>Le compte à rebours que personne n'a vu.<span class="en-title" lang="en">The countdown nobody saw.</span></h3>
+          <p>Le slide rembobine. À T−30 jours, un rapport sur Onyx Sleet est publié. L'intelligence est là, l'équipe de Caldova n'a pas le temps de la lire. À T−3 jours, les scans montrent des vulnérabilités potentielles. L'équipe est saturée : rien n'est validé comme exploitable, rien n'est priorisé. À 1 h 23, le malware est sur FIN-SQL-03. Le SOC ne regarde l'incident qu'à 9 h 04, sept heures plus tard. Vers 2 h, les données financières sont parties.</p>
+          <p class="en" lang="en">The slide rewinds. At T−30 days, a report on Onyx Sleet is published. The intelligence is there. Caldova's team has no time to read it. At T−3 days, scans show potential vulnerabilities. The team is overloaded: nothing is validated as exploitable, nothing is prioritized. At 1:23 a.m., the malware is on FIN-SQL-03. The SOC does not look at the incident until 9:04 a.m., seven hours later. Around 2 a.m., the finance data is gone.</p>
+          <p>Defender avait détecté la menace. Les signaux et l'intelligence étaient déjà dans la maison. Corina pose alors les trois jobs de Perception : passer de l'incident à la réponse, trouver et corriger les faiblesses avant l'attaquant, et faire travailler des agents spécialisés sur une mission commune.</p>
+          <p class="en" lang="en">Defender had detected the threat. The signals and the intelligence were already in the building. Corina then sets Perception's three jobs: move from the incident to the answer, find and fix weaknesses before the attacker, and have specialist agents work one shared mission.</p>
+        <figure>
+          <img src="Project%20Perception%20How%20Agentic%20Security%20Works%20%20BRK318.frames/frame-02-05.jpg" alt="Compte à rebours : threat intel, exposition, SOC, puis l&#x27;attaquant à 2 h" />
+          <figcaption>Compte à rebours : threat intel, exposition, SOC, puis l'attaquant à 2 h<span class="en" lang="en">Countdown: threat intel, exposure, the SOC, then the attacker at 2 a.m.</span></figcaption>
+        </figure>
+        <blockquote>The challenge wasn't lack of information. It was turning that information into action fast enough.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">01:58</span> – <span class="stamp">04:14</span><a class="watch" href="https://www.youtube.com/watch?v=SAg2w_LxGEQ&amp;t=118s"><span class="fr">Voir à 01:58</span><span class="en">Watch at 01:58</span></a></div>
+          <p class="spoken">So let&#x27;s rewind. If we look 30 days earlier, There was a report on this new threat named Onyx Sleet. It was published and the intelligence was there, but no one had time to look into it. Then 3 days ago, security scans revealed potential vulnerabilities in Coldova&#x27;s environment. But the team was overloaded. They hadn&#x27;t validated which were exploitable or were able to prioritize a fix. At 1.23, as we said, malware was detected, but the analysts wouldn&#x27;t review it until 9.04 in the morning when their shift started. And so half an hour later, the attacker had already stolen Cordova&#x27;s most sensitive finance data. So the intelligence was there, the signals were there, Defender actually detected the threat. The challenge wasn&#x27;t lack of information. It was turning that information into action fast enough. And that&#x27;s where agentic security comes in. An AI system that&#x27;s built on existing defenses to autonomously connect the dots, investigate, respond, and harden faster.</p>
+          <p class="spoken">So attackers didn&#x27;t outsmart Caldova, they outpaced it. And that&#x27;s the challenge that security teams face every day. It&#x27;s not lack of intelligence or tools, it&#x27;s the speed and scale that&#x27;s required to act on what they know, especially in this new era of AI-based attacks. And so defenders really need to reinvent their tools and have new ways to defend. And that&#x27;s why we built Microsoft Perception. Our agentic security system helps teams do several things. First, move from incidents to answers, getting the right answers and next steps faster. The second part is fixing and finding and fixing weaknesses before attackers do, so teams can get ahead of threats. And the third is coordinate to outpace attackers, so a specialized agent operates, or specialized agents operate together on shared missions.</p>
+        </details>
+      </article>
+      <article class="point" id="p2">
+        <p class="num">02 · <a class="time" href="https://www.youtube.com/watch?v=SAg2w_LxGEQ&amp;t=350s">5:50</a></p>
+        <h3>Trois couches, puis bleu, rouge et vert.<span class="en-title" lang="en">Three layers, then blue, red, and green.</span></h3>
+          <p>La pile tient en trois étages. En bas, les signaux, capteurs et actionneurs des produits de sécurité : c'est ce qui donne aux agents la visibilité et le moyen d'agir. Au milieu, une couche de contexte relie les données de sécurité et l'intelligence. En haut, les agents, le harness et les modèles portent le raisonnement, l'investigation et l'action coordonnée. L'humain reste au-dessus, sur un bandeau : stay in control.</p>
+          <p class="en" lang="en">The stack has three floors. At the bottom, signals, sensors, and actuators from the security products: that is what gives the agents visibility and a way to act. In the middle, a context layer joins security data and intelligence. On top, the agents, the harness, and the models carry reasoning, investigation, and coordinated action. The human stays above that, on a small banner: stay in control.</p>
+          <p>Le flux qu'elles montrent part d'une question. Un analyste partage un article de threat intel et demande : sommes-nous protégés ? Perception comprend la demande, construit un plan, et répartit le travail. L'équipe bleue analyse l'intelligence, investigue, écrit des détections. L'équipe rouge cartographie les chemins d'attaque, simule, expose les vulnérabilités. L'équipe verte priorise les risques, prépare les correctifs, et ferme les écarts avec les équipes qui gardent la main. Une question devient une action à travers toute la pile.</p>
+          <p class="en" lang="en">The flow they show starts from a question. An analyst shares a threat-intel article and asks: are we protected? Perception understands the request, builds a plan, and splits the work. The blue team analyzes the intelligence, investigates, and writes detections. The red team maps attack paths, simulates, and exposes vulnerabilities. The green team prioritizes risk, prepares fixes, and closes gaps with the teams who keep the decision. One question becomes action across the stack.</p>
+        <figure>
+          <img loading="lazy" src="Project%20Perception%20How%20Agentic%20Security%20Works%20%20BRK318.frames/frame-05-50.jpg" alt="Boucle Perception : bleu, rouge et vert autour de « Are we protected? »" />
+          <figcaption>Boucle Perception : bleu, rouge et vert autour de « Are we protected? »<span class="en" lang="en">The Perception loop: blue, red, and green around "Are we protected?"</span></figcaption>
+        </figure>
+        <blockquote>So together, these agents turn a single question into coordinated action across the security stack.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">04:37</span> – <span class="stamp">06:27</span><a class="watch" href="https://www.youtube.com/watch?v=SAg2w_LxGEQ&amp;t=277s"><span class="fr">Voir à 04:37</span><span class="en">Watch at 04:37</span></a></div>
+          <p class="spoken">So how do we do this? Perception brings a new cyber stack with three layers, three major layers. At the foundation at the bottom, you can see signals, sensors, and actuators across all workloads. Those are provided by our security products and are the basis that gives agents visibility and the ability to act. Next, on top of that is a context layer where we connect the security data and the intelligence so that agents can quickly and efficiently understand what&#x27;s happening.</p>
+          <p class="spoken">And on top of that, we have the agents&#x27; models and harness that power reasoning, investigation, and coordinated action. Together, these layers enable agentic defenses at scale while keeping humans in control at all times. So here&#x27;s how it all comes together in an example of a continuous proactive protection workflow. That&#x27;s a long sentence, but think about it for a second. Continuous proactive protection workflow. What does that mean? Imagine a security analyst shares a threat intelligence article and asks, are we protected? Perception understands the request, builds a plan, and coordinates specialized agents across three teams. A blue team analyzes the intelligence, investigates threats, and builds detections. A red team tests those defenses, maps attack paths, and finds vulnerabilities. And a green team tests defenses, prioritizes risks, prepares and deploys targeted fixes. So together, these agents turn a single question into coordinated action across the security stack.</p>
+        </details>
+      </article>
+      <article class="point" id="p3">
+        <p class="num">03 · <a class="time" href="https://www.youtube.com/watch?v=SAg2w_LxGEQ&amp;t=552s">9:12</a></p>
+        <h3>Chaque incident neuf part tout seul.<span class="en-title" lang="en">Every new incident starts on its own.</span></h3>
+          <p>Le quotidien d'un SOC : une alerte, un incident, et les questions qui prennent du temps quand les preuves sont éparpillées. Est-ce une vraie menace, que s'est-il passé, jusqu'où est-ce allé, que fait-on ? Les agents bleus prennent le triage et l'investigation pour que l'analyste parte de réponses, plus tard.</p>
+          <p class="en" lang="en">A SOC's ordinary day: an alert, an incident, and questions that take time when the evidence is scattered. Is it a real threat, what happened, how far did it spread, what do we do? Blue agents take triage and investigation so the analyst starts from answers.</p>
+          <p>Naama ouvre le tenant fictif de Caldova. La file est assignée à David Weston. Il est CVP, il porte Perception jusqu'à la disponibilité générale, et dans la démo il est l'analyste qui hériterait de cette liste. Elle estime le travail en heures. Elle active le playbook Investigate attack sur tous les incidents neufs : l'agent de triage confirme la menace, l'agent d'investigation attaque prend le relais, et le flux prévoit d'écrire une détection si un trou de couverture apparaît. Le toggle « All new incidents » est celui qu'elles recommandent.</p>
+          <p class="en" lang="en">Naama opens Caldova's fictional tenant. The queue is assigned to David Weston. He is the CVP who carried Perception to general availability, and in the demo he is the analyst who would inherit that list. She puts the work in hours. She turns on the Investigate attack playbook for every new incident: the triage agent confirms the threat, the attack investigation agent takes over, and the flow is set to write a detection when a coverage gap shows up. The "All new incidents" toggle is the one they recommend.</p>
+          <p>Perception ne s'arrête pas aux données Defender. Le périmètre s'étend aux sources déjà dans le SOC et dans Sentinel. Les premières : AWS, Okta et Salesforce. D'autres suivront.</p>
+          <p class="en" lang="en">Perception does not stop at Defender data. The scope extends to sources already in the SOC and in Sentinel. The first ones: AWS, Okta, and Salesforce. More will follow.</p>
+        <figure>
+          <img loading="lazy" src="Project%20Perception%20How%20Agentic%20Security%20Works%20%20BRK318.frames/frame-09-12.jpg" alt="Playbook Investigate attack, activé pour tous les incidents neufs" />
+          <figcaption>Playbook Investigate attack, activé pour tous les incidents neufs<span class="en" lang="en">Investigate attack playbook, turned on for every new incident</span></figcaption>
+        </figure>
+        <blockquote>this is going to take him hours.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">06:38</span> – <span class="stamp">10:25</span><a class="watch" href="https://www.youtube.com/watch?v=SAg2w_LxGEQ&amp;t=398s"><span class="fr">Voir à 06:38</span><span class="en">Watch at 06:38</span></a></div>
+          <p class="spoken">Now, let&#x27;s break it down into smaller pieces so we can understand what&#x27;s going on here. Let&#x27;s start with the day-to-day challenge every SOC team faces. An alert comes in, an incident shows up in the queue. Is this a real threat? What happened? How far the attack spread? And what can we do about it? All these questions need answers. And getting those answers can take time, especially when evidence spans multiple systems. With perception, blue team agents automate and accelerate triage and investigation so analysts can move from incidents to response faster.</p>
+          <p class="spoken">And so let&#x27;s see how that works in perception. Nama, show us. I&#x27;ll split. I&#x27;ll get it to you. Take another chance at the clicker. See if it&#x27;s the first one. No, it&#x27;s this one. All right. No, I don&#x27;t think the clicker is working. Wait. Yeah, we need. Yeah, hold on. Okay, there we go. I will, do you want to. I&#x27;ll try. Okay. so here I am. Let&#x27;s start with our classic SOC workflow, triage, investigate, and respond. As you can see, I am in Caldova. I will also say that poor Dave Beyond the fact that he&#x27;s our CVP and manages perception and getting us all the way to general availability, he&#x27;s also a stock analyst in Caldova and he has all that list of incidents that is actually assigned to him.</p>
+          <p class="spoken">So I want to start out with helping him a little bit. And I want to make sure that I can, this is going to take him hours. And so we can do much better than that and we can have perception automatically triggered to triage, investigate, detect, and respond to these incidents as they come in.</p>
+          <p class="spoken">So I&#x27;m going to click. You can drive from here. Okay. You can see it here. Yeah. I&#x27;m going to click basically. I&#x27;m going to check this box, and I actually want to set up an automation rule. so that every single new incident as it comes in is triggered and gets perception agents to go ahead and work for them. This specific playbook that we have, and we&#x27;ll see it also adds the additional layer of making sure that we have detection coverage. So I&#x27;m going to choose all new incidents for the toggle. And that will set up my agents to go to work. And what I can actually see is that all of the new incidents as they&#x27;re coming in have been triggered. And now I have my perception agents that are getting to work on them. I&#x27;m going to select one of them to take a look. And what I can see, this one specifically is an incident that is also involving AWS and Okta accounts that have been compromised. And this is an important piece to kind of call out, right? Perception does not only work on your Defender data and on your Microsoft data. We&#x27;re also expanding it to work on every data every data source that you also have with ISOC, with Sentinel. We are starting out with AWS, Okta and Salesforce, and we will be expanding to additional ones in the future.</p>
+        </details>
+      </article>
+      <article class="point" id="p4">
+        <p class="num">04 · <a class="time" href="https://www.youtube.com/watch?v=SAg2w_LxGEQ&amp;t=842s">14:02</a></p>
+        <h3>La détection s'écrit dans le même flux, et elle attend.<span class="en-title" lang="en">The detection is written in the same flow, and it waits.</span></h3>
+          <p>Naama ouvre un incident déjà en cours : une activité Okta compromise, avec des comptes AWS et Okta. L'agent d'investigation ne s'arrête pas au périmètre de l'attaque. Il marque les trous de détection, puis passe la main à l'agent qui écrit les détections. Le contexte de l'un devient l'entrée de l'autre. Sans ça, l'écart part dans la file d'un detection engineer, et peut y rester des jours.</p>
+          <p class="en" lang="en">Naama opens an incident already underway: compromised Okta user activity, with AWS and Okta accounts. The investigation agent does not stop at the scope of the attack. It marks detection gaps, then hands off to the agent that writes detections. One agent's context becomes the next agent's input. Without that, the gap goes to a detection engineer's queue, and can sit there for days.</p>
+          <p>Le rapport propose des règles faites pour cet environnement : activité API AWS destructrice, expansion de permissions IAM, connexion Okta suivie d'une fédération AWS. L'agent ne publie pas. Une détection au mauvais rapport signal sur bruit remplirait la file. Naama relit, puis soumet. Le radar d'après montre la couverture avant et après : trois règles activées dans Defender.</p>
+          <p class="en" lang="en">The report proposes rules built for this environment: clustered destructive AWS API activity, IAM permission expansion, an Okta sign-in followed by AWS federation. The agent does not publish. A low signal-to-noise detection would fill the queue. Naama reviews, then submits. The radar afterward shows coverage before and after: three rules enabled in Defender.</p>
+          <p>Corina revient à 1 h 23. Le triage et l'investigation peuvent démarrer avant l'arrivée de l'analyste. Le travail qui prenait des heures avance en minutes. L'analyste tranche. Il ne reprend pas le dossier à zéro, et la détection du lendemain est déjà écrite.</p>
+          <p class="en" lang="en">Corina goes back to 1:23 a.m. Triage and investigation can start before the analyst arrives. Work that took hours moves in minutes. The analyst decides. They do not reopen the case from scratch, and the next day's detection is already written.</p>
+        <figure>
+          <img loading="lazy" src="Project%20Perception%20How%20Agentic%20Security%20Works%20%20BRK318.frames/frame-14-02.jpg" alt="Radar de couverture : trois détections custom activées" />
+          <figcaption>Radar de couverture : trois détections custom activées<span class="en" lang="en">Coverage radar: three custom detections enabled</span></figcaption>
+        </figure>
+        <blockquote>Assuming I'm actually satisfied with this report, the detection authoring agent will not automatically push this into my environment.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">10:34</span> – <span class="stamp">15:08</span><a class="watch" href="https://www.youtube.com/watch?v=SAg2w_LxGEQ&amp;t=634s"><span class="fr">Voir à 10:34</span><span class="en">Watch at 10:34</span></a></div>
+          <p class="spoken">And I see that they&#x27;ve already gone to work. I see that they&#x27;ve already done the triage and now moving on with the investigation. And I want to take a look and see actually what the agents are doing. So I can go deeper here. I see that the attack investigation agent is working and looking at the different gaps beyond the investigation of actually understanding the scope of what happened in this attack. It also identifies gaps that we have in the detections and missing coverage that we have today. And it&#x27;s going to hand it off to the detection authoring agent to actually help me close the loop. And basically, what I can see is I have a potential gap in coverage for AWS activities. I have a gap in Okta. Traditionally, what would happen in this case, I would need to hand this off to a detection engineer, someone else in the team that is not the SOC analyst, and it would fill in, go into their work queue, and it could take me even days to actually close this gap and make sure that I&#x27;m protected in the future.</p>
+          <p class="spoken">But with the agents, with a single click, I can make the agents, the agents themselves can communicate and talk together and I can help close the gap after the investigation to ensure that I have coverage in the future.</p>
+          <p class="spoken">Let&#x27;s take a look at the detection report itself. And what I&#x27;m looking here is that the detection, again, the detection authoring agent, I got the specific gaps for AWS and for Okta from the investigation agent that triggered it and is now crafting dedicated custom detection rules specifically for my environment and specifically for the gaps that have been identified.</p>
+          <p class="spoken">So the context from what the investigation agent has done, passed on over to the detection authoring agent so they can actually work in compound and in coordination between them. Assuming I&#x27;m actually satisfied with this report, the detection authoring agent will not automatically push this into my environment. This is a sensitive action. There are implications to custom detections being added, right? If they have low SNR for example, it could mean that my queue is now loaded with things that I don&#x27;t want to look at. And so the detection authoring agent will leave the control to me as the user. I am the human in control here to make sure that I can review the specific detections that were created, approve them before they actually go ahead and get into the system. So in this case, I&#x27;m actually happy with what they did. I&#x27;m going to click submit. And I can see what the detections themselves are. This is, as we mentioned, this is the type of thing that a high level security practitioner like a detection engineer would need to do. And it could take quite a while to actually make those connections between users that are doing this. But now with a single click, I can do both the investigation and the coverage in one workflow with the agents. I&#x27;ll hand it off back to Corina now. So just what we can see here now is a representation of the change in detection coverage between the before and after that the agent identified when investigating these incidents and added detection form.</p>
+          <p class="spoken">All right. Let&#x27;s go on to. Click through it. Yeah, we&#x27;re good. So think back to Caldova at 1.23 A.m. Instead of waiting hours for an analyst to pick up, right, perception can automatically trigger triage and investigation. gathering evidence and connecting the dots before the analyst came in. That work that could take hours of manual effort now is moved forward in minutes. And it doesn&#x27;t stop as investigation, as you saw. Perception also identified detection gaps and built new detections to strengthen the defenses. And the result is analyst focus on decisions not starting from scratch and not doing the grunt work. Perception helps the teams scale investigations today while strengthening defenses for tomorrow.</p>
+        </details>
+      </article>
+      <article class="point" id="p5">
+        <p class="num">05 · <a class="time" href="https://www.youtube.com/watch?v=SAg2w_LxGEQ&amp;t=1222s">20:22</a></p>
+        <h3>Quarante-huit findings, trois failles reproduites.<span class="en-title" lang="en">Forty-eight findings, three reproduced weaknesses.</span></h3>
+          <p>Réagir ne suffit pas. Corina veut prendre un temps d'avance : prioriser et corriger des faiblesses déjà validées. Les agents rouge et vert cherchent ce qui est exploitable, classent, et accélèrent le correctif. La démo est le pen test d'application web, en préversion publique.</p>
+          <p class="en" lang="en">Reacting is not enough. Corina wants a step ahead: prioritize and fix weaknesses that have already been validated. Red and green agents look for what is exploitable, rank it, and speed up the fix. The demo is the web app pen test, in public preview.</p>
+          <p>Naama lance le playbook Protect web app sur une application qu'elle possède. Le point qu'elle tient à dire : l'agent ne pen-teste pas n'importe quelle URL. Une validation DNS vérifie que le domaine vous appartient. MDASH a déjà scanné le dépôt du portail. Le pen test lit ces findings, puis vérifie lesquels sont vraiment exploitables. Le code n'est presque jamais propre, et la liste peut être longue. Le plan d'attaque demande une approbation avant de tourner. Le test se fait de l'extérieur, sur le périmètre autorisé, et ramène une preuve.</p>
+          <p class="en" lang="en">Naama starts the Protect web app playbook against an application she owns. The point she stops on: the agent does not pen test an arbitrary URL. A DNS check confirms the domain is yours. MDASH has already scanned the portal's repo. The pen test reads those findings, then checks which ones are actually exploitable. Code is rarely clean, and the list can be long. The attack plan asks for approval before it runs. The test comes from the outside, inside the allowed scope, and brings back evidence.</p>
+          <p>Le rapport à l'écran : 48 findings MDASH, trois vulnérabilités reproduites. Une injection SQL sur une recherche de facture, un XSS stocké sur un profil, un contrôle d'appartenance manquant. Naama nomme l'injection SQL et le cross-site scripting. Le reste de la liste n'a pas été reproduit.</p>
+          <p class="en" lang="en">The report on screen: 48 MDASH findings, three reproduced vulnerabilities. A SQL injection on an invoice lookup, a stored XSS on a profile, a missing ownership check. Naama names the SQL injection and the cross-site scripting. The rest of the list was not reproduced.</p>
+          <p>Elle approuve ensuite l'envoi des correctifs. L'agent de réduction du risque prépare les pull requests avec GitHub. Il ne les soumet pas. Un agent de code rédige les correctifs, et le développeur qui possède l'application les voit avec le contexte : pourquoi c'est critique, ce qui a été reproduit, ce qui ne l'a pas été. L'approbation dans Perception ne remplace pas la revue de code. Sécurité et engineering ferment l'écart ensemble.</p>
+          <p class="en" lang="en">She then approves sending the fixes. The risk reduction agent prepares the pull requests with GitHub. It does not submit them. A coding agent drafts the fixes, and the developer who owns the application sees them with the context: why it is critical, what was reproduced, what was not. Approval inside Perception does not replace code review. Security and engineering close the gap together.</p>
+        <figure>
+          <img loading="lazy" src="Project%20Perception%20How%20Agentic%20Security%20Works%20%20BRK318.frames/frame-20-22.jpg" alt="Rapport : 48 findings MDASH réduits à 3 failles, et la demande d&#x27;ouvrir la PR" />
+          <figcaption>Rapport : 48 findings MDASH réduits à 3 failles, et la demande d'ouvrir la PR<span class="en" lang="en">Report: 48 MDASH findings narrowed to 3, and the request to open the PR</span></figcaption>
+        </figure>
+        <blockquote>You should only be pen testing your own applications.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">15:17</span> – <span class="stamp">22:40</span><a class="watch" href="https://www.youtube.com/watch?v=SAg2w_LxGEQ&amp;t=917s"><span class="fr">Voir à 15:17</span><span class="en">Watch at 15:17</span></a></div>
+          <p class="spoken">So that was reacting to threats. But what we really want to do is we want to get ahead of them. We want always to be a step ahead proactively. So how do we do that? Instead of just responding, what if we prioritized and fixed validated weaknesses before attackers exploit them? The challenge usually is knowing which ones actually pose the greatest risk, because there&#x27;s a lot of them always. And we need to identify the ones that are most important to fix. With perception, red and green agents help collaborate and help uncover exploitable weaknesses, prioritizing what matters and accelerating the remediation.</p>
+          <p class="spoken">So let&#x27;s see this scenario in action, starting with web applications. So we&#x27;re going to take a look right now. The next demo that we&#x27;re going to see is going to show how we take our new now in public preview web app pen test agent that can actually go ahead and simulate an attack, a stress test, basically our web applications and how from there it can actually hand it off to a green agent that can take actions and actually remediate, find and remediate the vulnerabilities that we&#x27;ve seen in the, that have been exposed or been covered from the web app pen test.</p>
+          <p class="spoken">So I&#x27;m going to choose my playbook. This is Protect Web App. That is a combination of just those exact agents. And I&#x27;m going to start out with choosing which application I want to do basically pen testing against. This is an interesting point I want to call out. We don&#x27;t have it here. We also have validations as part of the configuration of the web app agent. We need to It will not pen test every single web app that&#x27;s important. You should only be pen testing your own applications. And so we actually have the configuration and the validation in place to make sure in terms of DNS that you actually own that specific web application. So I&#x27;m going to choose one that I actually own. And I am good to go and I want to start letting it run. So I&#x27;m going to start the session. And in this case, beyond the green agents, we also have MDash that had already worked and actually scanned the relevant code repo that is the one that is basically this web application.</p>
+          <p class="spoken">And I can see the findings, the web app pen test can actually read the findings from M-dash, and it really helps narrow down and kind of pinpoint to the specific vulnerabilities that I want to validate. But M-dash, and as we all know, code is probably, most of the time is not clean, and it could actually produce a very, very long list of vulnerabilities. I am not sure from which of these I actually want to go ahead, which ones are the most top priorities for me to validate. What the web pen test does, it takes those vulnerabilities, the list of vulnerabilities, and actually validates that they are exploitable. And that gives me a really, really good list of things that I need to be able to prioritize. And here, basically, it created the plan itself. And again, since pen testing is a sensitive action, it&#x27;s going to ask me for an approval for the plan before it actually goes ahead and runs. So I&#x27;m going to approve the plan. And now it&#x27;s getting to work. And what we can see is it&#x27;s attacking the web application outside in the same way that a real attacker would actually do. this safely, we will do no harm while we do, but we will provide the evidence of what the web app pentest was able to achieve, including in some cases, we have screenshots of the web app and what it can actually do so that you have the proof and the evidence to really understand what is exploitable and what is actually accessible from the outside.</p>
+          <p class="spoken">And what I can also see that it narrowed down 48 vulnerabilities that were listed by M-dash to three specific ones, including SQL injection and cross-scripting, cross-site scripting, to the ones that it actually was able to verify that they are exploitable.</p>
+          <p class="spoken">And this helps me a lot because from the list, sometimes it&#x27;s 48, it could also be 100 or hundreds of them. It provides me a very, very curated list of things that I can that are exploitable that I can now take on with my teams and with my remediation agents and my risk reduction agents to actually close these vulnerabilities.</p>
+          <p class="spoken">So I will continue. Go ahead and close. Cool. So now I understand what I actually need to fix. Let&#x27;s see how I actually hand it off to my developers so that they actually can do the code remediation. I&#x27;m going to approve it to actually draft the PRs for this. And basically just like that, now my risk reduction agent is also working together with GitHub to create PRs for these fixes. It will not submit it. We&#x27;ll see it in a sec. But it basically sends it out to a coding agent to build the fixes. and then pushes them out. And here is a session overview of what it actually found, all the vulnerabilities that it assessed, everything that it decided or kind of found as exploitable, and in addition, the remediation plan of what it proposed to do or what we kind of set it out to do, including the code fixes.</p>
+          <p class="spoken">I&#x27;ll give you just a sneak peek in how it actually looks in GitHub. from that perspective. Here we go. The same fixes that the risk reduction agent created, the same PRs that it created, will show up for the developer that actually owns the web application with all of the information, the richness of information to understand what actually happened, why this code fix is critical, so that they can go ahead and actually approve it and help us in combination.</p>
+          <p class="spoken">This is more than just security teams. We&#x27;re now to develop our teams so that we can actually all work as a team to close these gaps and make sure that our web applications are safe. All right. Lots of work for the developer there to now go fix all this stuff. Yes, they need to approve. All right.</p>
+        </details>
+      </article>
+      <article class="point" id="p6">
+        <p class="num">06 · <a class="time" href="https://www.youtube.com/watch?v=SAg2w_LxGEQ&amp;t=1420s">23:40</a></p>
+        <h3>Le slide dit hundreds, la démo avait compté 48.<span class="en-title" lang="en">The slide says hundreds, the demo had counted 48.</span></h3>
+          <p>Retour à Caldova, trois jours avant l'attaque. Les vulnérabilités potentielles étaient déjà visibles. L'équipe, débordée, n'a pas su lesquelles corriger, et n'en a corrigé aucune. Corina relie ça aux outils qui lisent le code, MDASH compris, et à l'accélération de l'écriture par l'IA : on découvre beaucoup plus de vulnérabilités, donc il y a beaucoup plus à corriger.</p>
+          <p class="en" lang="en">Back to Caldova, three days before the attack. The potential vulnerabilities were already visible. The team, overwhelmed, could not tell which ones to fix, and fixed none of them. Corina ties that to tools that read code, MDASH included, and to AI speeding up how code is written: far more vulnerabilities get discovered, so there is far more to fix.</p>
+          <p>Dans la démo, 48 findings sont devenus trois failles prouvées en production. À l'oral, elle dit « dozens ». Le slide de rappel écrit « hundreds → three » : des vulnérabilités potentielles, trois risques validés et priorisés. L'exploitabilité a été vérifiée, les risques classés, le correctif guidé. Tout corriger prend du temps. Perception sert à tenir la liste courte, et à poser des mitigations le temps que les correctifs de code arrivent. Le curseur du compte à rebours est revenu sur T−3 jours, la case Exposure.</p>
+          <p class="en" lang="en">In the demo, 48 findings became three weaknesses proved in production. Out loud, she says "dozens." The recap slide writes "hundreds → three": potential vulnerabilities, three risks validated and prioritized. Exploitability was checked, risks were ranked, remediation was guided. Fixing everything takes time. Perception is for keeping the list short, and for putting mitigations in place while the code fixes are written. The countdown marker is back on T−3 days, the Exposure slot.</p>
+        <figure>
+          <img loading="lazy" src="Project%20Perception%20How%20Agentic%20Security%20Works%20%20BRK318.frames/frame-23-40.jpg" alt="Hundreds barré, three : des vulnérabilités potentielles aux risques validés" />
+          <figcaption>Hundreds barré, three : des vulnérabilités potentielles aux risques validés<span class="en" lang="en">Hundreds struck through, three: from potential vulnerabilities to validated risks</span></figcaption>
+        </figure>
+        <blockquote>So not just vulnerabilities that might exist, but weaknesses that were proven exploitable by the pen test agent in the production environment.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">22:44</span> – <span class="stamp">24:26</span><a class="watch" href="https://www.youtube.com/watch?v=SAg2w_LxGEQ&amp;t=1364s"><span class="fr">Voir à 22:44</span><span class="en">Watch at 22:44</span></a></div>
+          <p class="spoken">Let&#x27;s think back to Coldova. Now back three days before the attack, potential vulnerabilities were already visible. But like we said, the team was overwhelmed. They could not figure out which ones to fix and did not fix any of them. And that&#x27;s why they got actually attacked. So with AI, accelerating coding and tools like with AI accelerating. And with tools like M-dash, that are going deep in code to find issues, we actually see more vulnerabilities being discovered by far than ever before.</p>
+          <p class="spoken">And that means there&#x27;s also a lot more to fix than before, or a lot more that we now know needs to be fixed. But look at what we just saw, right? We went from dozens of potential vulnerabilities found by these tools to three that were validated in production and prioritized for their risk, right?</p>
+          <p class="spoken">So not just vulnerabilities that might exist, but weaknesses that were proven exploitable by the pen test agent in the production environment. So that&#x27;s what&#x27;s important, right? Fixing everything takes time and resources, and perception helps teams focus on what matters most. By bringing together M- findings, penetration testing, and posture prioritization, teams can identify the highest impact fixes and put protective mitigations in place as well until the code fixes are being developed.</p>
+          <p class="spoken">So the outcome is continuous sorting through vulnerabilities, clear priorities, and a fast automated path to reducing the exposure that we have all the way in code.</p>
+        </details>
+      </article>
+      <article class="point" id="p7">
+        <p class="num">07 · <a class="time" href="https://www.youtube.com/watch?v=SAg2w_LxGEQ&amp;t=1505s">25:05</a></p>
+        <h3>Un playbook est un job, et le modèle change avec le job.<span class="en-title" lang="en">A playbook is a job, and the model changes with the job.</span></h3>
+          <p>Les deux démos reposaient sur le même mécanisme. Un playbook est un job multi-agents, une équipe d'experts réunie sur une tâche. Ça part d'un objectif de sécurité, lancé par un analyste ou par un événement. Perception choisit les agents, rouge, bleu, vert, ou un mélange, et suit le flux jusqu'au bout.</p>
+          <p class="en" lang="en">The two demos sat on the same mechanism. A playbook is a multi-agent job, a team of experts brought together on one task. It starts from a security objective, kicked off by an analyst or by an event. Perception picks the agents, red, blue, green, or a mix, and tracks the flow to the end.</p>
+          <p>Le diagramme le découpe en quatre temps : poser l'objectif, faire travailler les agents, partager le contexte, proposer l'action. L'analyste reste au-dessus : il lance, il oriente, il relit, il approuve. Les entrées sont les données Microsoft (Defender, Sentinel, Entra), les signaux tiers (AWS, Okta, Salesforce), la threat intel, et le contexte de l'utilisateur. La sortie : des findings validés, des actions priorisées, une réponse coordonnée.</p>
+          <p class="en" lang="en">The diagram cuts it into four beats: set the objective, put the agents to work, share the context, drive the action. The analyst stays above: start, steer, review, approve. The inputs are Microsoft security data (Defender, Sentinel, Entra), third-party signals (AWS, Okta, Salesforce), threat intel, and user context. The output: validated findings, prioritized actions, a coordinated response.</p>
+          <p>Le point qu'elle isole : les agents se passent le contexte. La sortie de l'un est l'entrée de l'autre. L'analyste n'a pas à porter les findings d'une console à l'autre. Tout reste appuyé sur les données de sécurité, et les décisions critiques reviennent à l'humain.</p>
+          <p class="en" lang="en">The piece she isolates: the agents hand context across. One agent's output is the next agent's input. The analyst does not have to carry findings from one console to another. The work stays grounded in security data, and the critical decisions come back to the human.</p>
+          <p>Le deuxième étage, sous le flux, ce sont les modèles. Investiguer une attaque, tester une vulnérabilité et prioriser un correctif ne demandent pas le même raisonnement. Elles évaluent les modèles candidats sur la qualité, le coût et la latence, pour le job de chaque agent, et elles recommencent quand un nouveau modèle sort. Dans un même playbook, la recon, la threat intel et l'écriture de détections peuvent tourner chacune sur un modèle différent.</p>
+          <p class="en" lang="en">The second floor, under the flow, is the models. Investigating an attack, testing a vulnerability, and prioritizing a fix do not need the same kind of reasoning. They score candidate models on quality, cost, and latency, for each agent's job, and they score again when a new model ships. Inside one playbook, recon, threat intelligence, and detection authoring can each run on a different model.</p>
+        <figure>
+          <img loading="lazy" src="Project%20Perception%20How%20Agentic%20Security%20Works%20%20BRK318.frames/frame-25-05.jpg" alt="Playbook en quatre temps, l&#x27;analyste au-dessus, les modèles en dessous" />
+          <figcaption>Playbook en quatre temps, l'analyste au-dessus, les modèles en dessous<span class="en" lang="en">A playbook in four beats, the analyst above, the models below</span></figcaption>
+        </figure>
+        <blockquote>The agents can share context The output or findings of one of the agents can go in as input to the other and inform it.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">24:43</span> – <span class="stamp">27:14</span><a class="watch" href="https://www.youtube.com/watch?v=SAg2w_LxGEQ&amp;t=1483s"><span class="fr">Voir à 24:43</span><span class="en">Watch at 24:43</span></a></div>
+          <p class="spoken">So we&#x27;ve now seen perception in two very different scenarios. Let&#x27;s take a quick look at what happens behind the scenes. A perception playbook represents a complex multi-agent job to be done. Think about it as a team of security experts that are coming together to solve a complex task. It starts with a security objective. Whether an analyst kicks in, whether an analyst can kick it off manually, or it can be triggered by an event automatically.</p>
+          <p class="spoken">Perception then plans and coordinates the agents needed to accomplish this task. And they can be red, blue-green, or any kind of combination between these teams. And here&#x27;s what&#x27;s important. The agents can share context The output or findings of one of the agents can go in as input to the other and inform it. So then when the analyst does not have to, like this is all hands off. All of it is grounded in security data with the analyst being able to guide, review, and approve when there&#x27;s critical decisions that need to be made. But there&#x27;s another important piece to how these agents work. and that is the models that are powering them. It&#x27;s important to understand that not every security task needs the same kind of AI reasoning. Investigating an attack or testing a vulnerability or prioritizing remediation are very different jobs, just like people on the security team who have different expertise.</p>
+          <p class="spoken">So rather than assuming one model is best for everything, We continuously evaluate candidate models against the specific work that each agent needs to perform. That includes measuring things like quality of the results against cost and latency. And we pick the best models that optimize for these parameters for each task. So specialized expertise isn&#x27;t just about the agents themselves, but also about the intelligence that&#x27;s powering them. We&#x27;ve seen how perception helps SOC teams investigate and respond to threats. And we saw posture teams validate weaknesses and fix or mitigate risk. So now let&#x27;s bring these capabilities together.</p>
+        </details>
+      </article>
+      <article class="point" id="p8">
+        <p class="num">08 · <a class="time" href="https://www.youtube.com/watch?v=SAg2w_LxGEQ&amp;t=2255s">37:35</a></p>
+        <h3>Une question, quatre agents, des jours qui deviennent des heures.<span class="en-title" lang="en">One question, four agents, days that become hours.</span></h3>
+          <p>On revient à T−30 jours. L'article de threat intel est tombé, personne n'a agi. Corina pose l'alternative : et si l'article devenait le point de départ d'un plan de défense, analyse, détection et réduction du risque dans le même flux ?</p>
+          <p class="en" lang="en">Back to T−30 days. The threat-intel article landed, and nobody acted. Corina sets the alternative: what if the article became the start of a defense plan, analysis, detection, and risk reduction in one flow?</p>
+          <p>Naama part de la question du CISO. Elle peut choisir le playbook, ou décrire l'intention et laisser Perception choisir. Ici, c'est Protect against a threat, et l'article Onyx Sleet déjà dans Microsoft Threat Intelligence. Elles annoncent, en préversion publique, le support d'articles de threat intel externes, au-delà de ce que Defender contient déjà. Sans les agents, elle estime le travail en heures ou en jours : extraire ce que l'article dit, le traduire dans le réseau, trouver les trous.</p>
+          <p class="en" lang="en">Naama starts from the CISO's question. She can pick the playbook, or describe the intent and let Perception choose. Here it is Protect against a threat, and the Onyx Sleet article already in Microsoft Threat Intelligence. They announce, in public preview, support for external threat-intel articles, beyond what Defender already holds. Without the agents, she puts the work in hours or days: pull what the article says, translate it into the network, find the gaps.</p>
+          <p>Les agents sont les mêmes que dans les démos précédentes. Le travail change avec le contexte qu'on leur donne. L'agent de threat intel extrait les artefacts et les passe aux autres. L'agent qui écrit les détections peut fermer un trou après un incident, ou à partir de l'article : le réactif et le proactif. La recon demande l'autorisation avant de scanner un actif de production. Naama approuve. L'agent signale une application web et la passe au pen test, qui teste les techniques de cet acteur, pas l'application en général. Les findings MDASH sont dans le même contexte. Les détections proposées sont taillées pour l'environnement et pour cette menace, avant même les correctifs, qui sont le geste le plus lent. Côté posture, la liste de recommandations est souvent de plusieurs centaines. Les agents en tirent une liste courte, soumise à relecture. Un correctif de code peut repartir vers GitHub. Le rapport final dit ce qui a été atteint, les écarts, la couverture de détection, le durcissement. C'est le document qu'elle ramène au CISO.</p>
+          <p class="en" lang="en">The agents are the same ones as in the earlier demos. The work changes with the context they are given. The threat-intel agent extracts the artifacts and hands them on. The agent that writes detections can close a gap after an incident, or from the article: reactive and proactive. Recon asks permission before it scans a production asset. Naama approves. The agent flags a web app and hands it to the pen test, which tests that actor's techniques, not the application in general. The MDASH findings are in the same context. The proposed detections are cut for the environment and for this threat, before the fixes, which are the slower move. On posture, the recommendation list is often in the hundreds. The agents pull a short list, and it is reviewed. A code fix can go out to GitHub. The final report says what was achieved, the gaps, the detection coverage, the hardening. That is the document she takes back to the CISO.</p>
+          <p>Le slide de sortie barre « days » et laisse « hours ». Quatre cases : threat intel, recon, détection, posture. Le curseur est de nouveau sur T−30 jours.</p>
+          <p class="en" lang="en">The closing slide strikes through "days" and leaves "hours." Four boxes: threat intel, recon, detection, posture. The marker is back on T−30 days.</p>
+        <figure>
+          <img loading="lazy" src="Project%20Perception%20How%20Agentic%20Security%20Works%20%20BRK318.frames/frame-37-35.jpg" alt="Days barré, hours : threat intel, recon, détection, posture" />
+          <figcaption>Days barré, hours : threat intel, recon, détection, posture<span class="en" lang="en">Days struck through, hours: threat intel, recon, detection, posture</span></figcaption>
+        </figure>
+        <blockquote>and we are now providing answers and improving our security within hours.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">27:19</span> – <span class="stamp">38:01</span><a class="watch" href="https://www.youtube.com/watch?v=SAg2w_LxGEQ&amp;t=1639s"><span class="fr">Voir à 27:19</span><span class="en">Watch at 27:19</span></a></div>
+          <p class="spoken">Think back to Coldova. We&#x27;re going further back in time to that first milestone 30 days before the attack. A new threat intelligence showed up, but the team didn&#x27;t have time and didn&#x27;t act on it. What if that threat intelligence could become the starting point for an autonomous, coordinated, agentic defense plan, connecting threat analysis, detection, and risk reduction together in one flow?</p>
+          <p class="spoken">So let&#x27;s see how we proactively protect against the threat. Okay. Third. Third one. No, hold on a second. Okay, here we are. There we go. You want to drive from here. I can try. Okay, so this is my starting point, T minus 30 days. There&#x27;s actually a new TI article that dropped within Microsoft Threat Intelligence. And my starting point is actually my CISO coming up to me and asking me, are we protected from this? Is this relevant to us? So I am going to start and I&#x27;m going to ask perception. Am I protected from Onyx sleet? And normally, as we called out, this could take hours and days of investigation, piecing together information, threat intelligence, understanding, extracting what&#x27;s there in the article, understanding the IOCs, the TTPs, all the different techniques that the analyst, that the attacker can take, and then understanding how that actually translates into my environment, into our network, and where are we exposed, where do we have coverage gaps, and so on.</p>
+          <p class="spoken">And I want to show you what Perception is actually going to do. So I can start this out, we&#x27;ve seen this, I can start out with choosing the playbook. I can also ask Perception to describe my intent, and it will choose the right playbook for me. In this case, it is protect against a threat. And it will also recommend the right TI article for the job. We are also going to be announcing in public preview also support for external TI articles with the threat intelligence agent. So you&#x27;ll also get to bring in information that is not necessarily existing today in the Defender system. So I&#x27;m going to choose that one. And I found, as I mentioned, the right playbook to address my client. It added on a fleet. And I want to start the session. So with a click of a button, my team of agents is ready to go and getting to work. And as we called out, These are the agents represents the different roles that we have in the security teams and sometimes beyond, especially as we get to green agents that take remediation actions.</p>
+          <p class="spoken">And they also represent the playbooks themselves, represent a specific outcome, specific job to be done that we want to do together. In this case, I want to make sure that all of my agents are working together to make sure that I&#x27;m protected from this specific threat. And this all starts with the TI agent that goes ahead and analyzes the article itself. Let&#x27;s take a look and see what that looks like. So the agents are doing the work. They surface to meet the decisions, the information, the decisions that I need to be able to make the right call and tell the agents what to do further or actions that I want to take on beyond what the agents have done.</p>
+          <p class="spoken">So I can see that the TI agent has already extracted the key artifacts and they hand it off to the additional agents in the playbook. This is also an important point to kind of call out. These are the same agents and we&#x27;ll see them same agents that were also in different demos, but the work that they&#x27;re doing is very much based on context and the input of what they are getting.</p>
+          <p class="spoken">I can have a detection authoring agent, for example, helping me ensure coverage gaps or detection gaps are covered based on an incident that I have investigated. I can also ask it based on a TI article and the different IOCs and TTPs that the agent extracted. It could also analyze do I have gaps to make sure that I don&#x27;t have incidents or that I&#x27;m able to detect these in the future. So that&#x27;s the reactive versus proactive. Exactly. So in this case, one of the agents, after the TI agent has gone off and sent all of the information and all of its output over to the other agents, I can see that my recon agent that probes my system and finds the relevant attack paths that are relevant to this specific threat actor making me vulnerable, it&#x27;s actually asking for my permission to be able to scan a production asset.</p>
+          <p class="spoken">So I&#x27;m going to approve that for it. And I see now that it flagged an interesting web application that we&#x27;ve seen in this case. And it hands it off conditionally to the web app pen test. So we can see that all of the agents are working together in the context of what I&#x27;ve asked them to do. I&#x27;m going to... This is now our TI agent that hands off with context. to the web application pen test agent that we saw before. Exactly, to the recon, then to the web app. So I&#x27;m going to jump quickly through this because we actually already talked about this. In this case as well, N-Dash has scanned it and we have the findings. It is all combined together to make sure that the web app pen test is testing for exactly the things that we want to make sure are here. It&#x27;s not generally testing the web application in this case. It is specifically going to be testing for the relevant findings and for the relevant vulnerabilities and TTPs that are used by that specific threat actor. I&#x27;ll jump through it as we can see. The next thing that actually happens, as we called out, is the detection authoring agent. Again, in this case, it is not pulling up general recommendations. It is going to provide me with recommendations and custom detection rules that are tailored specifically to my environment and in the context of this specific threat actor.</p>
+          <p class="spoken">And all of this happens even before I took actions that I know are many times much harder to achieve, which are remediation actions and closing fixtures. Even before that, I can make sure that from a detection perspective, I am covered in case this attacker comes into my network, I will be able to detect it. So let&#x27;s get on and talk a little bit about what we do from posture. How do we proactively make sure that the environment is hardened? Again, in many cases, I have hundreds, if not thousands of recommendations in my list for recommendations, security recommendations for configuration, misconfigurations, vulnerabilities, and so on.</p>
+          <p class="spoken">It is very hard to prioritize this list. And this is basically, things that agents can actually do. They help curate and they help reason over very, very long lists and produce much more accurated and curated lists, prioritized lists of items that are actionable and relevant to what it is that we&#x27;re trying to do.</p>
+          <p class="spoken">So I&#x27;m going to help it continue and remediate the risk. In this case, it will form a remediation plan for me. I can take a look and see what it is that they&#x27;re actually proposing, review it, decide if I want to go through with it, yes or no. And similar to what we&#x27;ve seen before, one of the actions is from the web app to actually provide a code fix in GitHub so that we can close proactively.</p>
+          <p class="spoken">I can go ahead and edit it and so on or send it off to the developer to do as we&#x27;ve seen. And that is just the final report of everything. At the end, I get a full report of what all of the agents have done, what they have actually, what they achieved, have they achieved the outcome, what are the different artifacts. I can go ahead and take this back to my CISO and provide a very detailed report of what we have done, are we protected, what were the gaps that we found, and what have we actually done to improve our coverage, detection coverage, and also our posture hardening?</p>
+          <p class="spoken">All right. So one sec. Okay, so what did we see here? Let&#x27;s summarize that. Okay, so what did we actually see, right? We saw in this case a single question for coming in from my CISO could be, are we actually protected from this threat? And we saw the agents working together in combination and in coordination to help me answer that specific question and actually also identify and take the right actions for me to be able to improve my detection coverage and my posture and they&#x27;re all working in coordination.</p>
+          <p class="spoken">This thing usually could take us as we called out, it could be days to weeks in some cases and we are now providing answers and improving our security within hours.</p>
+        </details>
+      </article>
+      <article class="point" id="p9">
+        <p class="num">09 · <a class="time" href="https://www.youtube.com/watch?v=SAg2w_LxGEQ&amp;t=2320s">38:40</a></p>
+        <h3>Six agents en disponibilité générale.<span class="en-title" lang="en">Six agents, generally available.</span></h3>
+          <p>Corina récapitule ce qui est généralement disponible ce jour-là. Six agents, répartis bleu, rouge et vert. Des playbooks préécrits pour les jobs que les équipes font déjà.</p>
+          <p class="en" lang="en">Corina recaps what is generally available that day. Six agents, across blue, red, and green. Predefined playbooks for jobs security teams already do.</p>
+          <p>Le slide en liste huit. Protéger contre une menace, identifier les chemins d'attaque, évaluer les risques d'identité, trier une alerte, investiguer une attaque, extraire la threat intel, détecter les menaces émergentes, planifier la remédiation de posture. Les agents : recon (rouge), triage, investigation d'attaque, threat intelligence, écriture de détections (bleu), priorisation de posture (vert). Le bandeau dit Generally available. Des équipes peuvent s'en servir tout de suite.</p>
+          <p class="en" lang="en">The slide lists eight. Protect against a threat, identify attack paths, assess identity risks, triage an alert, investigate an attack, extract threat intelligence, detect emerging threats, plan posture remediation. The agents: recon (red), triage, attack investigation, threat intelligence, detection authoring (blue), posture prioritization (green). The badge says Generally available. Teams can put it to work immediately.</p>
+        <figure>
+          <img loading="lazy" src="Project%20Perception%20How%20Agentic%20Security%20Works%20%20BRK318.frames/frame-38-40.jpg" alt="Huit playbooks et six agents, badge Generally available" />
+          <figcaption>Huit playbooks et six agents, badge Generally available<span class="en" lang="en">Eight playbooks and six agents, Generally available badge</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">38:18</span> – <span class="stamp">39:03</span><a class="watch" href="https://www.youtube.com/watch?v=SAg2w_LxGEQ&amp;t=2298s"><span class="fr">Voir à 38:18</span><span class="en">Watch at 38:18</span></a></div>
+          <p class="spoken">Let&#x27;s kind of summarize from all the demos and kind of just to recap what are those agents and what are the playbooks that we are announcing as generally available today. We have six different agents that we are announcing general availability today that work across blue-green, and red teams.</p>
+          <p class="spoken">And we have predefined playbooks that we have described that are able to achieve very, very common and high value jobs to be done for our security teams. Many teams can also already go ahead and put this to work today.</p>
+        </details>
+      </article>
+      <article class="point" id="p10">
+        <p class="num">10 · <a class="time" href="https://www.youtube.com/watch?v=SAg2w_LxGEQ&amp;t=2375s">39:35</a></p>
+        <h3>La préversion web, et les agents qui viendront défendre les agents.<span class="en-title" lang="en">The web preview, and the agents that will defend agents.</span></h3>
+          <p>La suite est sur un autre slide, coupé en deux. En préversion publique : penser comme l'attaquant, avec le pen test web et le playbook Protect web app, et sécuriser le socle, avec la réduction du risque d'exposition. Les agents nommés sont le Web App Pen Test Agent et le Risk Reduction Agent. En « coming soon », une troisième colonne : sécuriser l'agent d'entreprise, plusieurs playbooks, et un AI Risk Remediation Agent.</p>
+          <p class="en" lang="en">What comes next is on another slide, split in two. In public preview: think like an attacker, with the web pen test and the Protect web app playbook, and secure the foundation, with exposure-risk reduction. The named agents are the Web App Pen Test Agent and the Risk Reduction Agent. Under "coming soon," a third column: secure the enterprise agent, several playbooks, and an AI Risk Remediation Agent.</p>
+          <p>Corina renvoie aux sessions sur le risque interne de l'IA. La direction qu'elle donne : quitter la seule réponse aux menaces, et tenir une protection continue, y compris pour les environnements dopés à l'IA.</p>
+          <p class="en" lang="en">Corina points to the insider AI risk sessions. The direction she gives: leave response-only defense, and hold a continuous protection, including for AI-powered environments.</p>
+          <p>Elle demande ensuite d'imaginer le même flux « sommes-nous protégés ? » tel qu'il existe dans la plupart des organisations. Une fois tous les six mois, ou une fois par an. Des experts, une équipe de pen test, puis les enseignements qui voyagent vers les équipes qui corrigent et qui écrivent les détections. Beaucoup de monde, un processus lourd, coûteux. Le même enchaînement peut tourner avec des agents qui collaborent.</p>
+          <p class="en" lang="en">She then asks the room to picture the same "are we protected?" flow as it exists in most organizations. Once every six months, or once a year. Experts, a pen-test team, then the lessons traveling to the teams who fix and who write detections. A lot of people, a heavy process, costly. The same chain can run with agents collaborating.</p>
+        <figure>
+          <img loading="lazy" src="Project%20Perception%20How%20Agentic%20Security%20Works%20%20BRK318.frames/frame-39-35.jpg" alt="Préversion : pen test web et réduction du risque. Coming soon : les agents d&#x27;entreprise" />
+          <figcaption>Préversion : pen test web et réduction du risque. Coming soon : les agents d'entreprise<span class="en" lang="en">Public preview: web pen test and risk reduction. Coming soon: enterprise agents</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">39:08</span> – <span class="stamp">41:26</span><a class="watch" href="https://www.youtube.com/watch?v=SAg2w_LxGEQ&amp;t=2348s"><span class="fr">Voir à 39:08</span><span class="en">Watch at 39:08</span></a></div>
+          <p class="spoken">And we are actually continuing to expand in terms of the capabilities. So we are extending perception with more agents and with more scenarios and use cases that we&#x27;re able to provide. We&#x27;re also announcing in public preview proactive security with web app pen test that we saw today that can validate exploitable, which weaknesses are exploitable and help us prioritize and take action for these fixes with the risk reduction agent that can help reduce the exposure risk.</p>
+          <p class="spoken">And looking ahead, we are bringing perception to a new challenge, which is securing AI agents that are operating inside. If you&#x27;ve seen the insider AI risk sessions, this is exactly what we&#x27;re working on. And the direction is very, very clear. From responding to threats, we want to move to a state where the agents and perception can help you be much more proactive and have continuous protection to reduce exposure and to secure your next generation of AI-powered environments.</p>
+          <p class="spoken">So just to kind of stop for a second and think about that end-to-end protect against the threat workflow that we just saw, I just want you to imagine how that happens today in your organizations. That&#x27;s probably a process that happens every once in a while, maybe once every six months, a year even, where you bring in maybe a set of experts to do an assessment, a pen test team to try to attack the environment, then go and take the learnings and get them to the different teams to do the fixes and the additional detections.</p>
+          <p class="spoken">It&#x27;s a lot of people, a long process, very heavy, very costly. can do that with just AI agents collaborating. So I think that&#x27;s, we&#x27;re very proud of that.</p>
+        </details>
+      </article>
+      <article class="point" id="p11">
+        <p class="num">11 · <a class="time" href="https://www.youtube.com/watch?v=SAg2w_LxGEQ&amp;t=2532s">42:12</a></p>
+        <h3>L'autonomie s'arrête à Approve.<span class="en-title" lang="en">Autonomy stops at Approve.</span></h3>
+          <p>Quand ces agents tournent ensemble, la question devient : qui garde la main ? L'autonomie ne veut pas dire lâcher la supervision. Les agents avancent seuls, et elles veulent les rendre plus autonomes. Aux actions critiques, c'est l'équipe qui décide : revue manuelle, ou laisser passer.</p>
+          <p class="en" lang="en">When these agents run together, the question becomes who keeps the decision. Autonomy does not mean giving up oversight. The agents carry work on their own, and they want them more autonomous. At critical actions, the team decides: a manual review, or let it proceed.</p>
+          <p>Le slide montre la file. Un pen test web sur contoso-shop.net attend. Approve et Deny sont côte à côte. À côté : une protection contre une menace et une investigation déjà en cours, un triage aussi. Trois lignes à gauche. Les actions critiques demandent une approbation. Chaque action est journalisée et auditable. Les agents tournent sous leur propre identité, pas sous l'identité d'un humain, avec le moindre privilège du job et rien d'autre. La vitesse est celle des agents. La visibilité, les permissions et le contrôle restent ceux de l'équipe.</p>
+          <p class="en" lang="en">The slide shows the queue. A web pen test against contoso-shop.net is waiting. Approve and Deny sit side by side. Next to it: a protect-against-a-threat and an investigation already in progress, and a triage as well. Three lines on the left. Critical actions ask for approval. Every action is logged and auditable. Agents run under their own identity, not under a human identity, with the least privilege the job needs and nothing else. The speed is the agents'. The visibility, the permissions, and the control stay with the team.</p>
+        <figure>
+          <img loading="lazy" src="Project%20Perception%20How%20Agentic%20Security%20Works%20%20BRK318.frames/frame-42-12.jpg" alt="Autonomy with control : le pen test web attend Approve ou Deny" />
+          <figcaption>Autonomy with control : le pen test web attend Approve ou Deny<span class="en" lang="en">Autonomy with control: the web pen test waits on Approve or Deny</span></figcaption>
+        </figure>
+        <blockquote>With perception, autonomy doesn't mean giving up oversight.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">41:30</span> – <span class="stamp">42:45</span><a class="watch" href="https://www.youtube.com/watch?v=SAg2w_LxGEQ&amp;t=2490s"><span class="fr">Voir à 41:30</span><span class="en">Watch at 41:30</span></a></div>
+          <p class="spoken">Now, when you have these agents working together at scale, there is an important question. How do you stay in control? With perception, autonomy doesn&#x27;t mean giving up oversight. So a couple important things to point out here. Agents can carry work independently. And we want them to become more and more autonomous. But you have the control to decide at critical points when there&#x27;s critical actions, when you want to have them manually reviewed and approved, and when you want to let the agents go ahead and operate.</p>
+          <p class="spoken">You can see here, an agent can prepare to run a penetration test, but it waits for an authorized person to approve before proceeding. Every action is logged and auditable, and agents operate under unique agent IDs. These are special identities. They&#x27;re not operating under the human identities. They have their own identities, so you can track them and control them with least privileged access. That means every agent, every expert agent that you saw only gets the permissions that it requires for its specific task and nothing else. So teams can get the speed of autonomous agents, but have the visibility permissions and control that we need.</p>
+        </details>
+      </article>
+      <article class="point" id="p12">
+        <p class="num">12 · <a class="time" href="https://www.youtube.com/watch?v=SAg2w_LxGEQ&amp;t=2642s">44:02</a></p>
+        <h3>Nationwide : quatre semaines d'analyse, quatre heures.<span class="en-title" lang="en">Nationwide: four weeks of analysis, four hours.</span></h3>
+          <p>Ce que l'équipe y gagne tient sur quatre cartes. Plus vite : moins de temps à recoller les preuves, des réponses plus tôt. Plus large : les incidents qui restaient dans la file sont triés et investigués. Plus tôt : les faiblesses exploitables sont trouvées et priorisées avant qu'un attaquant s'en serve. Et le contrôle, déjà dit.</p>
+          <p class="en" lang="en">What the team gets fits on four cards. Faster: less time piecing evidence together, answers sooner. Broader: incidents that used to sit in the queue get triaged and investigated. Earlier: exploitable weaknesses are found and prioritized before an attacker uses them. And the control, already covered.</p>
+          <p>Ce n'est pas qu'une démo. Un programme de préversion tourne depuis quelques mois. Nationwide a travaillé avec elles sur ces scénarios. L'analyse de threat intel qui leur prenait quatre semaines se fait en quatre heures, de leur propre compte. Le temps récupéré va à l'action. Les agents portent l'analyse, les experts relisent et décident. Le slide ajoute que le produit a été façonné par les tests de Nationwide.</p>
+          <p class="en" lang="en">This is not only a demo. A preview program has been running for a few months. Nationwide worked with them on these scenarios. Threat-intel analysis that took them four weeks now takes four hours, by their own account. The time returned goes to action. Agents carry the analysis, experts review and decide. The slide adds that the product was shaped by Nationwide's testing.</p>
+        <figure>
+          <img loading="lazy" src="Project%20Perception%20How%20Agentic%20Security%20Works%20%20BRK318.frames/frame-44-02.jpg" alt="Nationwide : 4 weeks barré, 4 hours d&#x27;analyse de threat intel" />
+          <figcaption>Nationwide : 4 weeks barré, 4 hours d'analyse de threat intel<span class="en" lang="en">Nationwide: 4 weeks struck through, 4 hours of threat-intel analysis</span></figcaption>
+        </figure>
+        <blockquote>work that previously took them four weeks of threat intelligence analysis can now be done in just four hours is what they report.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">42:55</span> – <span class="stamp">44:26</span><a class="watch" href="https://www.youtube.com/watch?v=SAg2w_LxGEQ&amp;t=2575s"><span class="fr">Voir à 42:55</span><span class="en">Watch at 42:55</span></a></div>
+          <p class="spoken">Lastly, bringing this together, and what it means to security teams. We can operate faster, less time piecing together evidence and faster answers when threats emerge. We can go broader, more incidents that usually would just stay there in the queue, not touched. Now every incident, every alert is triaged, investigated, and more security actually is moving forward. Earlier, that means everything is analyzed and found earlier, finding exploitable weaknesses and fixing and prioritizing them before an attacker actually takes advantage.</p>
+          <p class="spoken">And the control that we mentioned before. You can go ahead. And this isn&#x27;t just what we&#x27;ve shown in demos. We already have a pretty extensive preview program that has been running for a few months. We have actual customers who have been running this nationwide, for example, has been working closely with us on perception to test these scenarios and work that previously took them four weeks of threat intelligence analysis can now be done in just four hours is what they report.</p>
+          <p class="spoken">That&#x27;s time that their security teams can now spend on acting on intelligence instead of manually working through it. And just as important, their team stays in control. As we said, agents handle the analysis while the experts review findings and make decisions. So this is what it looks like in practice, in reality, when agentic security moves from possibility to real world impact.</p>
+        </details>
+      </article>
+      <article class="point" id="p13">
+        <p class="num">13 · <a class="time" href="https://www.youtube.com/watch?v=SAg2w_LxGEQ&amp;t=2710s">45:10</a></p>
+        <h3>Trois façons de s'en servir aujourd'hui.<span class="en-title" lang="en">Three ways to put it to work today.</span></h3>
+          <p>Elles laissent trois départs, dans l'ordre. D'abord, allumer le triage et l'investigation automatiques. Les incidents de la nuit et ceux d'entre deux vacations n'attendent plus qu'on les ramasse. Le matin, l'analyste regarde le haut de la liste.</p>
+          <p class="en" lang="en">They leave three starting points, in order. First, turn on automatic triage and investigation. Incidents overnight, and the ones between shifts, no longer wait for someone to pick them up. In the morning, the analyst looks at the top of the list.</p>
+          <p>Ensuite, lancer les scanners de code, puis le pen test web, pour valider ce qui est exploitable en production. La phrase qu'elle répète : valider, et corriger.</p>
+          <p class="en" lang="en">Second, run the code scanners, then the web app pen test, to validate what is exploitable in production. The line she repeats: validate, and fix.</p>
+          <p>En troisième, quand l'équipe est prête, le grand flux : à chaque rapport de menace pertinent, la boucle se déclenche, toute seule ou à la demande. Scan, écarts de détection, priorités, durcissement. On n'a pas à tout brancher le premier jour. Un workflow à forte valeur, un résultat, puis on élargit. Le but : que le travail de sécurité continue d'avancer quand l'équipe regarde ailleurs.</p>
+          <p class="en" lang="en">Third, when the team is ready, the long flow: when a relevant threat report comes in, the loop triggers, on its own or on demand. Scan, detection gaps, priorities, hardening. There is no need to connect everything on day one. One high-value workflow, a result, then expand. The aim: security work keeps moving when the team is looking elsewhere.</p>
+        <figure>
+          <img loading="lazy" src="Project%20Perception%20How%20Agentic%20Security%20Works%20%20BRK318.frames/frame-45-10.jpg" alt="Trois étapes : triage automatique, pen test web avec MDASH, protéger contre une menace" />
+          <figcaption>Trois étapes : triage automatique, pen test web avec MDASH, protéger contre une menace<span class="en" lang="en">Three steps: automatic triage, web pen test with MDASH, protect against a threat</span></figcaption>
+        </figure>
+        <blockquote>So you don't have to do everything at once.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">44:36</span> – <span class="stamp">46:35</span><a class="watch" href="https://www.youtube.com/watch?v=SAg2w_LxGEQ&amp;t=2676s"><span class="fr">Voir à 44:36</span><span class="en">Watch at 44:36</span></a></div>
+          <p class="spoken">And so before we wrap up, one more second to say what we want to leave you with three practical ways to start putting perception to work today. First, and the basics, turn on automatic triage and investigation. Just do it. That&#x27;s simple. Think about the incidents that come in overnight. or in between those shifts, the load that&#x27;s on your security teams, instead of waiting for someone to pick that up and leave a lot behind, perception can already be triaging, investigating, gathering evidence.</p>
+          <p class="spoken">And when the analyst comes in the morning, they only need to look at the very top of the most valuable findings, not a queue of untouched incidents. Second, run your code scanners and find vulnerabilities and run your web app pen test agent against those to validate what&#x27;s actually exploitable in production.</p>
+          <p class="spoken">There&#x27;s no shortage of vulnerabilities to fix and the challenge is nowhere where to start. We encourage you to use perception to validate and fix. validate and fix. And 3rd is when you can go to that big multi-agent continuous workflow of proactive protection, put the threat intelligence to work.</p>
+          <p class="spoken">When a relevant threat report comes in, you can have your protection loop trigger automatically or on demand to scan the environment, assess it, identify detection gaps, prioritize and strengthen the defenses. So you don&#x27;t have to do everything at once. Start with a high value workflow, see the results, and then expand from there. The goal is to keep security work moving, even when your team is focusing elsewhere. With that, we thank you for joining us, and we&#x27;re excited to see what perception will do for you. Thank you very much.</p>
+        </details>
+      </article>
+
+      <section class="questions" id="questions">
+        <h2>Questions ouvertes<span class="en-title" lang="en">Open questions</span></h2>
+        <ol>
+          <li><p>Le choix du modèle est continu : qualité, coût, latence, un score par job, et on recommence à chaque nouveau modèle. Le talk ne dit pas quel modèle tient quel agent aujourd'hui, ni qui valide un changement de modèle avant qu'il prenne un incident réel.</p><p class="en" lang="en">Model choice is continuous: quality, cost, latency, a score per job, and they rescore when a new model ships. The talk does not say which model holds which agent today, or who signs off a model change before it takes a real incident.</p></li>
+          <li><p>Les articles de threat intel externes arrivent en préversion. Rien n'est dit sur la confiance accordée à une source extérieure avant qu'une recon demande à scanner un actif de production.</p><p class="en" lang="en">External threat-intel articles are coming in public preview. Nothing is said about how much trust an outside source gets before recon asks to scan a production asset.</p></li>
+          <li><p>L'AI Risk Remediation Agent est annoncé « coming soon », sans périmètre : ce qu'il aurait le droit de modifier dans un agent d'entreprise, et quelle approbation précède ce geste.</p><p class="en" lang="en">The AI Risk Remediation Agent is announced as "coming soon," with no boundary: what it would be allowed to change inside an enterprise agent, and which approval comes before that move.</p></li>
+          <li><p>Nationwide mesure quatre heures d'analyse de threat intel, à la place de quatre semaines. Le talk ne dit pas si les correctifs sont dans ces quatre heures, ni si la file d'approbations devient le nouveau délai.</p><p class="en" lang="en">Nationwide's number is four hours of threat-intel analysis, in place of four weeks. The talk does not say whether the fixes are inside those four hours, or whether the approval queue becomes the new delay.</p></li>
+        </ol>
+      </section>
+
+      <section class="resources" id="ressources">
+        <h2>Ressources<span class="en-title" lang="en">Resources</span></h2>
+        <p>La session publie trois liens, et quatre sessions voisines. Les pages, lues après le talk, mettent des noms et des chiffres sur ce que Corina et Naama montrent.</p>
+        <p class="en" lang="en">The session publishes three links, and four neighboring sessions. The pages, read after the talk, put names and numbers on what Corina and Naama show.</p>
+        <p>Project Perception s'appelle Microsoft Perception, en disponibilité générale depuis Ignite. Hari Pulapaka, le 17 novembre, écrit que l'agent de triage couvre environ 80 % des alertes d'une file Defender typique. La note mesure une couverture agrégée sur environ 8 millions d'alertes, toutes charges Defender confondues. Elle ne promet pas ce taux à chaque tenant. L'agent d'investigation reprend ensuite les incidents confirmés : postes, identités, e-mail, Active Directory, cloud, y compris l'activité qui n'a pas levé d'alerte.</p>
+        <p class="en" lang="en">Project Perception is now Microsoft Perception, generally available since Ignite. On 17 November, Hari Pulapaka writes that the Triage Agent covers about 80% of the alerts in a typical Defender queue. The note measures aggregate coverage across about 8 million alerts, all Defender workloads together. It does not promise that rate to every tenant. The Attack Investigation Agent then takes the confirmed incidents: endpoints, identities, email, Active Directory, cloud, including activity that raised no alert.</p>
+        <p>Les sources hors Microsoft diffèrent selon l'agent. Investigation : Okta et AWS. Écriture de détections : Okta, Salesforce et AWS. Triage : Okta et Salesforce. D'autres vendeurs sont annoncés pour les mois suivants. L'agent de threat intel peut partir d'un article externe. Le playbook Detect emerging threats en tire des détections KQL adaptées au tenant, essayées sur l'historique avant qu'un analyste les active.</p>
+        <p class="en" lang="en">The non-Microsoft sources differ by agent. Investigation: Okta and AWS. Detection authoring: Okta, Salesforce, and AWS. Triage: Okta and Salesforce. More vendors are announced for the months ahead. The Threat Intelligence Agent can start from an external article. The Detect emerging threats playbook turns that into tenant-specific KQL detections, tried against history before an analyst activates them.</p>
+        <p>MDASH s'écrit Codename MDASH. Il scanne depuis le portail Defender, la ligne de commande, GitHub Actions et Azure DevOps. Le playbook Protect web app peut, en attendant le correctif de code, proposer des règles de pare-feu applicatif sur Azure Front Door. Reduce exposure risk peut coordonner le patch par Intune. Les playbooks se lancent aussi par API et par MCP, depuis un ITSM, un SIEM ou un SOAR. Un tableau d'usage et un estimateur de coût arrivent avec. Microsoft publie un banc Incalmo sur le pen test web : 31 % de tâches résolues, contre 15,2 % pour OpenAI Codex, et 91 % des tests contraints restés dans le périmètre autorisé.</p>
+        <p class="en" lang="en">MDASH is written Codename MDASH. It scans from the Defender portal, the command line, GitHub Actions, and Azure DevOps. While the code fix is still being written, the Protect web app playbook can propose web application firewall rules on Azure Front Door. Reduce exposure risk can coordinate the patch through Intune. Playbooks also start through an API and through MCP, from an ITSM, a SIEM, or a SOAR. A usage dashboard and a cost estimator ship with them. Microsoft publishes an Incalmo benchmark of the web pen test: 31% of tasks solved, against 15.2% for OpenAI Codex, and 91% of the safety-constrained tests stayed inside the authorized scope.</p>
+        <p>Aleš Holeček, le même jour, nomme les six agents en disponibilité générale : triage, investigation, écriture de détections, threat intel, recon, priorisation de posture. Le pen test web et la réduction du risque restent en préversion. Parmi les capteurs de la couche du bas, il nomme Defender, Entra, Intune, Purview et Sentinel. Sur la page produit, Tim Russell, directeur cybersécurité de Nationwide, dit que le flux va de la menace jusqu'à la remédiation, là où il fallait plusieurs outils.</p>
+        <p class="en" lang="en">The same day, Aleš Holeček names the six generally available agents: triage, investigation, detection authoring, threat intelligence, recon, and posture prioritization. The web pen test and risk reduction stay in preview. Among the sensors in the bottom layer, he names Defender, Entra, Intune, Purview, and Sentinel. On the product page, Tim Russell, Cybersecurity Director at Nationwide, says the flow runs from the threat through to remediation, where several tools used to be required.</p>
+        <ol>
+          <li><p><a href="https://aka.ms/PerceptionWeb">Microsoft Perception</a>. La page produit : les agents, le harness, les modèles, le contrôle, et le mot de Tim Russell.</p><p class="en" lang="en"><a href="https://aka.ms/PerceptionWeb">Microsoft Perception</a>. The product page: the agents, the harness, the models, the control, and Tim Russell's line.</p></li>
+          <li><p><a href="https://aka.ms/PerceptionBlog">Blog Perception</a>. Le hub. Six billets au 10 décembre 2026.</p><p class="en" lang="en"><a href="https://aka.ms/PerceptionBlog">Perception blog</a>. The hub. Six posts as of 10 December 2026.</p></li>
+          <li><p><a href="https://techcommunity.microsoft.com/blog/perception-blog/from-first-alert-to-verified-outcome-how-to-operationalize-microsoft-perception/4580424">From first alert to verified outcome</a>. Hari Pulapaka, 9 décembre 2026. Le guide d'opérations en cinq temps : être prêt, commencer par le SOC, passer à la protection proactive, valider la première semaine, mesurer. L'exemple ARTEX part d'un rapport de menace.</p><p class="en" lang="en"><a href="https://techcommunity.microsoft.com/blog/perception-blog/from-first-alert-to-verified-outcome-how-to-operationalize-microsoft-perception/4580424">From first alert to verified outcome</a>. Hari Pulapaka, 9 December 2026. The operations guide in five steps: get ready, start in the SOC, move to proactive protection, validate the first week, measure. The ARTEX example starts from a threat report.</p></li>
+          <li><p><a href="https://techcommunity.microsoft.com/blog/perception-blog/more-signals-stronger-defense-microsoft-perception-expands-to-third-party-data/4573037">More signals, stronger defense</a>. Alex Kolmann, 19 novembre 2026. AWS, Okta et Salesforce, connecteur par connecteur. Une attaque réelle de fatigue MFA sur Okta, puis le triage, l'investigation (souvent 20 à 40 minutes) et les détections sur ces sources.</p><p class="en" lang="en"><a href="https://techcommunity.microsoft.com/blog/perception-blog/more-signals-stronger-defense-microsoft-perception-expands-to-third-party-data/4573037">More signals, stronger defense</a>. Alex Kolmann, 19 November 2026. AWS, Okta, and Salesforce, connector by connector. A real Okta MFA-fatigue attack, then triage, investigation (often 20 to 40 minutes), and detections on those sources.</p></li>
+          <li><p><a href="https://techcommunity.microsoft.com/blog/perception-blog/benchmarking-microsoft-perception-for-agentic-pen-testing/4573271">Benchmarking Microsoft Perception for Agentic Pen Testing</a>. Hari Pulapaka, 17 novembre 2026. Le détail du banc Incalmo : 175 tâches, le même modèle GPT-5.5 des deux côtés, 31 % contre 15,2 % pour Codex, 91 % contre 50 % pour le harness Terminus sur les tests de périmètre. Préversion sur invitation. L'équipe rouge est menée par Abe Starosta.</p><p class="en" lang="en"><a href="https://techcommunity.microsoft.com/blog/perception-blog/benchmarking-microsoft-perception-for-agentic-pen-testing/4573271">Benchmarking Microsoft Perception for Agentic Pen Testing</a>. Hari Pulapaka, 17 November 2026. The Incalmo benchmark in detail: 175 tasks, the same GPT-5.5 model on both sides, 31% against 15.2% for Codex, 91% against 50% for the Terminus harness on scope tests. Invite-only preview. The red team is led by Abe Starosta.</p></li>
+          <li><p><a href="https://techcommunity.microsoft.com/blog/perception-blog/whats-new-with-microsoft-perception-at-ignite-2026/4571834">What's new with Microsoft Perception at Ignite 2026</a>. Hari Pulapaka, 17 novembre 2026. La disponibilité générale, les 80 %, les sources tierces, MDASH, Intune, le coût.</p><p class="en" lang="en"><a href="https://techcommunity.microsoft.com/blog/perception-blog/whats-new-with-microsoft-perception-at-ignite-2026/4571834">What's new with Microsoft Perception at Ignite 2026</a>. Hari Pulapaka, 17 November 2026. General availability, the 80%, the third-party sources, MDASH, Intune, cost.</p></li>
+          <li><p><a href="https://techcommunity.microsoft.com/blog/perception-blog/how-t%C3%BCv-s%C3%BCd-and-insight-enterprises-are-using-project-perception-to-investigate-/4571188">How TÜV SÜD and Insight Enterprises are using Project Perception</a>. Innocent Wafula, 11 novembre 2026. Chez TÜV SÜD, un incident Kubernetes déjà ouvert depuis deux heures revient en environ 15 minutes. Chez Insight, un cas ClickFix passe d'environ 90 minutes à une heure, et plusieurs investigations partent ensemble via le MCP.</p><p class="en" lang="en"><a href="https://techcommunity.microsoft.com/blog/perception-blog/how-t%C3%BCv-s%C3%BCd-and-insight-enterprises-are-using-project-perception-to-investigate-/4571188">How TÜV SÜD and Insight Enterprises are using Project Perception</a>. Innocent Wafula, 11 November 2026. At TÜV SÜD, a Kubernetes incident already open for two hours comes back in about 15 minutes. At Insight, a ClickFix case goes from about 90 minutes to an hour, and several investigations start together through MCP.</p></li>
+          <li><p><a href="https://techcommunity.microsoft.com/blog/perception-blog/introducing-the-project-perception-community/4570251">Introducing the Project Perception Community</a>. Vicki Gach, 4 novembre 2026. Le lieu des annonces, des démos et des questions. Le programme Ignite d'origine y est aussi.</p><p class="en" lang="en"><a href="https://techcommunity.microsoft.com/blog/perception-blog/introducing-the-project-perception-community/4570251">Introducing the Project Perception Community</a>. Vicki Gach, 4 November 2026. The place for announcements, demos, and questions. The original Ignite schedule is there too.</p></li>
+          <li><p><a href="https://www.microsoft.com/en-us/security/blog/2026/11/17/security-for-the-agentic-era-powered-by-microsoft-perception/">Security for the agentic era, powered by Microsoft Perception</a>. Aleš Holeček, 17 novembre 2026. La pile, les agents, le coût.</p><p class="en" lang="en"><a href="https://www.microsoft.com/en-us/security/blog/2026/11/17/security-for-the-agentic-era-powered-by-microsoft-perception/">Security for the agentic era, powered by Microsoft Perception</a>. Aleš Holeček, 17 November 2026. The stack, the agents, the cost.</p></li>
+          <li><p><a href="https://ignite.microsoft.com">Microsoft Ignite</a>. Le catalogue.</p><p class="en" lang="en"><a href="https://ignite.microsoft.com">Microsoft Ignite</a>. The catalog.</p></li>
+          <li><p><a href="https://ignite.microsoft.com/sessions/BRK323">BRK323, Project Perception Roadmap: New Capabilities, Use Cases &amp; What's Next</a>. Hari Pulapaka, 17 novembre. La feuille de route : personnes, agents, et contrôles.</p><p class="en" lang="en"><a href="https://ignite.microsoft.com/sessions/BRK323">BRK323, Project Perception Roadmap: New Capabilities, Use Cases &amp; What's Next</a>. Hari Pulapaka, 17 November. The roadmap: people, agents, and controls.</p></li>
+          <li><p><a href="https://ignite.microsoft.com/sessions/LTG1447">LTG1447, Find. Prove. Fix. AI for Offensive Security</a>. Abe Starosta, 18 novembre. Le titre est celui du programme publié par l'équipe Perception. La fiche Ignite ne le renvoie pas dans la page.</p><p class="en" lang="en"><a href="https://ignite.microsoft.com/sessions/LTG1447">LTG1447, Find. Prove. Fix. AI for Offensive Security</a>. Abe Starosta, 18 November. The title is the one in the schedule the Perception team published. The Ignite page itself does not return it.</p></li>
+          <li><p><a href="https://ignite.microsoft.com/sessions/LTG1225">LTG1225, Project Perception Live: turn threat intel into detections</a>. Naama Ben Dov. Un rapport tiers devient des détections proposées, vérifiées contre le tenant, avec les trous de couverture visibles avant le déploiement.</p><p class="en" lang="en"><a href="https://ignite.microsoft.com/sessions/LTG1225">LTG1225, Project Perception Live: turn threat intel into detections</a>. Naama Ben Dov. A third-party report becomes proposed detections, checked against the tenant, with the coverage gaps visible before deployment.</p></li>
+          <li><p><a href="https://ignite.microsoft.com/sessions/LAB681">LAB681, Turn signal into real-time protections with Project Perception</a>. Le lab : agents rouge, bleu et vert, du signal à la protection.</p><p class="en" lang="en"><a href="https://ignite.microsoft.com/sessions/LAB681">LAB681, Turn signal into real-time protections with Project Perception</a>. The lab: red, blue, and green agents, from the signal to the protection.</p></li>
+        </ol>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <p>Corina Feuerstein et Naama Ben Dov · Microsoft Ignite · 20 novembre 2026 · <a href="https://www.youtube.com/watch?v=SAg2w_LxGEQ"><span class="fr">voir la vidéo</span><span class="en">watch the talk</span></a></p>
+  </footer>
+
+  <dialog class="player" id="player">
+    <button type="button" class="player-close" id="player-close"><span class="fr">Fermer</span><span class="en">Close</span></button>
+    <div class="player-frame">
+      <iframe id="player-frame" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+    </div>
+  </dialog>
+
+  <div class="lightbox" id="lightbox" hidden>
+    <button type="button" id="lightbox-close"><span class="fr">Fermer</span><span class="en">Close</span></button>
+    <img alt="" id="lightbox-img" />
+  </div>
+  <script>
+    const root = document.documentElement;
+    const nav = document.querySelector(".rail");
+    const langButtons = [...document.querySelectorAll(".lang-switch button")];
+    const applyLang = (lang) => {
+      root.dataset.lang = lang;
+      root.lang = lang;
+      if (nav) nav.setAttribute("aria-label", lang === "en" ? "Contents" : "Sommaire");
+      for (const button of langButtons) {
+        button.setAttribute("aria-pressed", button.dataset.lang === lang ? "true" : "false");
+      }
+      try { localStorage.setItem("digest-lang", lang); } catch (error) { /* private mode */ }
+    };
+    let stored = "fr";
+    try { stored = localStorage.getItem("digest-lang") === "en" ? "en" : "fr"; } catch (error) { stored = "fr"; }
+    applyLang(stored);
+    for (const button of langButtons) {
+      button.addEventListener("click", () => applyLang(button.dataset.lang));
+    }
+
+    const bar = document.getElementById("progress");
+    const onScroll = () => {
+      const height = document.documentElement.scrollHeight - innerHeight;
+      bar.style.transform = "scaleX(" + (height > 0 ? scrollY / height : 0) + ")";
+    };
+    addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    const links = [...document.querySelectorAll(".rail a")];
+    const sections = links.map((link) => document.querySelector(link.getAttribute("href"))).filter(Boolean);
+    const mark = () => {
+      let current = sections[0];
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top < 140) current = section;
+      }
+      for (const link of links) {
+        if (link.getAttribute("href") === "#" + current.id) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      }
+    };
+    addEventListener("scroll", mark, { passive: true });
+    mark();
+
+    const box = document.getElementById("lightbox");
+    const shot = document.getElementById("lightbox-img");
+    const close = () => { box.classList.remove("open"); box.hidden = true; shot.src = ""; };
+    document.getElementById("lightbox-close").addEventListener("click", close);
+    box.addEventListener("click", (event) => { if (event.target === box) close(); });
+    addEventListener("keydown", (event) => { if (event.key === "Escape") close(); });
+    for (const image of document.querySelectorAll("figure img")) {
+      image.addEventListener("click", () => {
+        shot.src = image.src;
+        shot.alt = image.alt;
+        box.hidden = false;
+        box.classList.add("open");
+      });
+    }
+
+    const player = document.getElementById("player");
+    const frame = document.getElementById("player-frame");
+    let playerStart = 0;
+    const playerSrc = (start) => {
+      const lang = document.documentElement.lang === "en" ? "en" : "fr";
+      return "https://www.youtube.com/embed/SAg2w_LxGEQ?start=" + start + "&autoplay=1&rel=0&hl=" + lang;
+    };
+    const closePlayer = () => {
+      if (player.open) player.close();
+      frame.src = "";
+    };
+    document.getElementById("player-close").addEventListener("click", closePlayer);
+    player.addEventListener("click", (event) => {
+      const rect = player.getBoundingClientRect();
+      const inside = event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
+      if (!inside) closePlayer();
+    });
+    player.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      closePlayer();
+    });
+    for (const link of document.querySelectorAll("a.watch")) {
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        playerStart = parseInt(new URL(link.href).searchParams.get("t"), 10) || 0;
+        frame.src = playerSrc(playerStart);
+        player.showModal();
+      });
+    }
+    for (const button of langButtons) {
+      button.addEventListener("click", () => {
+        if (player.open) frame.src = playerSrc(playerStart);
+      });
+    }
+  </script>
+</body>
+</html>

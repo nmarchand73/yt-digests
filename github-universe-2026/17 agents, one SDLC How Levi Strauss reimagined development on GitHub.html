@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="fr" data-lang="fr">
+<head>
+  <script>
+    try { if (localStorage.getItem("digest-lang") === "en") document.documentElement.dataset.lang = "en"; } catch (error) {}
+  </script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>17 agents, one SDLC — Levi Strauss à GitHub Universe 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,620&family=Figtree:ital,wght@0,400;0,560;0,650;1,460&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #f4f0e8;
+      --sheet: #fffdf9;
+      --ink: #1c1915;
+      --soft: #4a453c;
+      --muted: #6f685e;
+      --line: #e4dcd0;
+      --copper: #8d3d16;
+      --copper-soft: #f6e6da;
+      --night: #12151c;
+      --night-ink: #f6f1e8;
+      --night-muted: #c9c0b3;
+      --display: "Fraunces", "Iowan Old Style", Palatino, Georgia, serif;
+      --sans: "Figtree", "Avenir Next", "Segoe UI", sans-serif;
+      --rail: 15.5rem;
+      --measure: 42rem;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 1.0625rem;
+      line-height: 1.6;
+    }
+    a { color: inherit; }
+    .progress {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 3px;
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      background: var(--copper);
+      z-index: 20;
+    }
+    .hero {
+      background: var(--paper);
+    }
+    .hero img {
+      display: block;
+      width: 100%;
+      height: min(62vh, 640px);
+      object-fit: cover;
+      object-position: center 46%;
+    }
+    .hero-copy {
+      width: min(76rem, calc(100% - 2.5rem));
+      margin: 0 auto;
+      padding: 2.2rem 0 0.2rem;
+      color: var(--ink);
+    }
+    .kicker {
+      margin: 0 0 0.7rem;
+      font-size: 0.78rem;
+      font-weight: 650;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--copper);
+    }
+    h1 {
+      margin: 0;
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(3rem, 7vw, 5.4rem);
+      line-height: 0.94;
+      letter-spacing: -0.035em;
+    }
+    .subtitle {
+      margin: 0.85rem 0 0;
+      max-width: 34rem;
+      font-family: var(--display);
+      font-size: clamp(1.25rem, 2vw, 1.65rem);
+      font-weight: 500;
+      line-height: 1.25;
+    }
+    .byline {
+      margin: 1rem 0 0;
+      max-width: 40rem;
+      color: var(--soft);
+    }
+    .links { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.3rem; }
+    .links a {
+      text-decoration: none;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.92rem;
+      background: var(--sheet);
+    }
+    .links a:hover { border-color: var(--copper); }
+    .layout {
+      width: min(76rem, calc(100% - 2.5rem));
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: var(--rail) minmax(0, 1fr);
+      gap: 3rem;
+      padding: 3rem 0 5rem;
+    }
+    .rail {
+      position: sticky;
+      top: 1.4rem;
+      align-self: start;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      max-height: calc(100vh - 2rem);
+      overflow: auto;
+      padding-right: 0.4rem;
+    }
+    .rail a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.92rem;
+      padding: 0.28rem 0;
+      border-left: 2px solid transparent;
+      padding-left: 0.7rem;
+    }
+    .rail a[aria-current="true"] {
+      color: var(--ink);
+      border-left-color: var(--copper);
+    }
+    .rail .group {
+      margin: 0.85rem 0 0.2rem;
+      padding-left: 0.7rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    main { min-width: 0; }
+    .story {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 2rem;
+      align-items: end;
+      padding-bottom: 2.5rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .story h2, .brief h2, .questions h2 {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin: 0 0 1rem;
+    }
+    .time {
+      color: var(--copper);
+      font-weight: 650;
+      text-decoration: none;
+      font-size: 0.92rem;
+    }
+    .time:hover { text-decoration: underline; }
+    .pull {
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      font-weight: 500;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+    }
+    .brief { padding: 2.6rem 0; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.8rem;
+      margin: 0 0 1.6rem;
+      padding: 0;
+      list-style: none;
+    }
+    .stats li {
+      background: var(--sheet);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      padding: 0.9rem 0.85rem 0.8rem;
+    }
+    .stats strong {
+      display: block;
+      font-family: var(--display);
+      font-size: 1.7rem;
+      font-weight: 560;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .stats span { display: block; margin-top: 0.4rem; color: var(--muted); font-size: 0.86rem; }
+    .brief ol, .questions ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.85rem; }
+    .brief li, .questions li {
+      background: var(--sheet);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      padding: 1rem 1.1rem;
+    }
+    .point {
+      padding: 2.4rem 0;
+      border-top: 1px solid var(--line);
+    }
+    .point h3 {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(1.6rem, 3vw, 2.15rem);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin: 0.35rem 0 0.8rem;
+    }
+    .num {
+      font-variant-numeric: tabular-nums;
+      color: var(--copper);
+      font-weight: 650;
+      font-size: 0.86rem;
+      letter-spacing: 0.08em;
+    }
+    p { margin: 0 0 0.9rem; max-width: var(--measure); }
+    .brief li p, .questions li p { margin: 0; max-width: none; }
+    .lang-switch {
+      position: fixed;
+      top: 0.85rem;
+      right: 1rem;
+      z-index: 25;
+      display: flex;
+      gap: 0.15rem;
+      padding: 0.2rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--sheet);
+      box-shadow: 0 8px 24px rgba(28, 25, 21, 0.08);
+    }
+    .lang-switch button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 650;
+      padding: 0.38rem 0.8rem;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lang-switch button[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--paper);
+    }
+    html[data-lang="fr"] .en,
+    html[data-lang="fr"] .en-title { display: none !important; }
+    html[data-lang="en"] .fr { display: none; }
+    html[data-lang="en"] main p:not(.en):not(.num):not(.spoken) { display: none; }
+    .passage { margin-top: 1.35rem; max-width: var(--measure); }
+    .passage summary {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.65rem;
+      cursor: pointer;
+      list-style: none;
+      color: var(--copper);
+      font-weight: 650;
+      font-size: 0.92rem;
+    }
+    .passage summary::-webkit-details-marker { display: none; }
+    .passage summary::before {
+      content: "";
+      width: 0.42rem;
+      height: 0.42rem;
+      border-right: 1.5px solid currentColor;
+      border-bottom: 1.5px solid currentColor;
+      transform: translateY(-0.1rem) rotate(-45deg);
+    }
+    .passage[open] summary::before { transform: translateY(0.05rem) rotate(45deg); }
+    .passage .range {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.2rem 1rem;
+      margin: 0.85rem 0 0;
+      color: var(--ink);
+      font-size: 0.98rem;
+      font-weight: 400;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+    .passage .watch {
+      color: var(--ink);
+      font-weight: 400;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      text-underline-offset: 0.18em;
+    }
+    .passage .stamp {
+      color: var(--ink);
+      font-weight: 400;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+    .passage .spoken {
+      margin: 0.8rem 0 0;
+      max-width: var(--measure);
+      color: var(--ink);
+      font-size: 1.0625rem;
+      font-weight: 400;
+      line-height: 1.65;
+    }
+    html[data-lang="en"] p.en { color: inherit; font-style: normal; }
+    html[data-lang="en"] .story h2,
+    html[data-lang="en"] .brief h2,
+    html[data-lang="en"] .questions h2,
+    html[data-lang="en"] .point h3 { font-size: 0; letter-spacing: 0; }
+    html[data-lang="en"] .en-title {
+      display: block;
+      margin-top: 0;
+      color: inherit;
+      font-style: normal;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+    }
+    html[data-lang="en"] .story h2 .en-title,
+    html[data-lang="en"] .brief h2 .en-title,
+    html[data-lang="en"] .questions h2 .en-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.05;
+    }
+    html[data-lang="en"] .point h3 .en-title {
+      font-size: clamp(1.6rem, 3vw, 2.15rem);
+      line-height: 1.15;
+    }
+    html[data-lang="en"] figcaption { font-size: 0; }
+    html[data-lang="en"] figcaption .en {
+      display: block;
+      font-size: 0.92rem;
+      font-style: normal;
+      color: var(--muted);
+    }
+    html[data-lang="en"] .stats li > span { font-size: 0; }
+    html[data-lang="en"] .stats .en {
+      display: block;
+      margin-top: 0.4rem;
+      font-size: 0.86rem;
+      font-style: normal;
+      color: var(--muted);
+    }
+    figure { margin: 1.2rem 0 0.4rem; }
+    figure img {
+      width: 100%;
+      display: block;
+      border-radius: 1rem;
+      background: var(--night);
+      cursor: zoom-in;
+    }
+    figcaption { margin-top: 0.55rem; color: var(--muted); font-size: 0.92rem; }
+    blockquote {
+      margin: 1.1rem 0 0;
+      padding: 0 0 0 1rem;
+      border-left: 2px solid var(--copper);
+      font-family: var(--display);
+      font-size: 1.28rem;
+      line-height: 1.35;
+      max-width: 36rem;
+    }
+    .questions { padding-top: 2.4rem; }
+    footer {
+      width: min(76rem, calc(100% - 2.5rem));
+      margin: 0 auto 3rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 21, 28, 0.92);
+      display: none;
+      place-items: center;
+      padding: 2rem;
+      z-index: 30;
+    }
+    .lightbox.open { display: grid; }
+    .lightbox img { max-width: min(1200px, 100%); max-height: 88vh; border-radius: 0.6rem; }
+    .lightbox button {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      border: 0;
+      background: transparent;
+      color: white;
+      font: inherit;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .player {
+      width: min(960px, calc(100vw - 2.5rem));
+      max-height: calc(100vh - 2.5rem);
+      margin: auto;
+      padding: 0;
+      border: 0;
+      border-radius: 0.8rem;
+      background: #000;
+      overflow: hidden;
+    }
+    .player::backdrop { background: rgba(18, 21, 28, 0.88); }
+    .player-frame { aspect-ratio: 16 / 9; }
+    .player-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+    .player-close {
+      position: absolute;
+      top: 0.7rem;
+      right: 0.7rem;
+      z-index: 1;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(18, 21, 28, 0.72);
+      color: white;
+      font: inherit;
+      font-size: 0.92rem;
+      padding: 0.35rem 0.75rem;
+      cursor: pointer;
+    }
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; gap: 1.5rem; }
+      .rail { position: static; flex-direction: row; flex-wrap: wrap; max-height: none; gap: 0.4rem 0.8rem; }
+      .rail .group { width: 100%; margin: 0.4rem 0 0; padding-left: 0; }
+      .rail a { border-left: 0; padding-left: 0; }
+      .story, .stats { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+  <div class="lang-switch" role="group" aria-label="Langue">
+    <button type="button" data-lang="fr" aria-pressed="true">Français</button>
+    <button type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
+  <header class="hero">
+    <img src="17%20agents%2C%20one%20SDLC%20How%20Levi%20Strauss%20reimagined%20development%20on%20GitHub.frames/frame-01-48.jpg" alt="La scène d'ouverture : la carte post-it et la nouvelle app Back Pocket." />
+    <div class="hero-copy">
+      <p class="kicker">GitHub Universe 2026</p>
+      <h1>17 agents,<br />one SDLC</h1>
+      <p class="subtitle">How Levi Strauss reimagined development on GitHub</p>
+      <p class="byline">Jenny Patchen, Sr. Director Shared Platforms &amp; Services · Levi Strauss &amp; Co.</p>
+      <div class="links">
+        <a href="https://www.youtube.com/watch?v=-GpxKKgoWWg">YouTube · 30:07</a>
+        <a href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=21s"><span class="fr">L'histoire</span><span class="en">The story</span> · 0:21</a>
+        <a href="17%20agents%2C%20one%20SDLC%20How%20Levi%20Strauss%20reimagined%20development%20on%20GitHub.md">Transcript</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="rail" aria-label="Sommaire">
+      <a href="#histoire"><span class="fr">L'histoire</span><span class="en">The story</span></a>
+      <a href="#bref"><span class="fr">En bref</span><span class="en">In brief</span></a>
+      <span class="group">Points</span>
+      <a href="#p1">01 · <span class="fr">La carte</span><span class="en">The map</span></a>
+      <a href="#p2">02 · 72 %</a>
+      <a href="#p3">03 · <span class="fr">L'atelier</span><span class="en">Workshop</span></a>
+      <a href="#p4">04 · <span class="fr">Douze handoffs</span><span class="en">Handoffs</span></a>
+      <a href="#p5">05 · <span class="fr">Qui décide</span><span class="en">Who decides</span></a>
+      <a href="#p6">06 · <span class="fr">La carte agent</span><span class="en">Agent card</span></a>
+      <a href="#p7">07 · Architecture</a>
+      <a href="#p8">08 · <span class="fr">Le fichier</span><span class="en">The file</span></a>
+      <a href="#p9">09 · <span class="fr">Jusqu'à la prod</span><span class="en">To production</span></a>
+      <a href="#p10">10 · <span class="fr">La PR</span><span class="en">The PR</span></a>
+      <a href="#p11">11 · Standards</a>
+      <a href="#p12">12 · Starter kits</a>
+      <a href="#p13">13 · Marketplace</a>
+      <a href="#p14">14 · <span class="fr">Les règles</span><span class="en">The rules</span></a>
+      <a href="#p15">15 · <span class="fr">Les chiffres</span><span class="en">The numbers</span></a>
+      <a href="#p16">16 · <span class="fr">Retour</span><span class="en">Back</span></a>
+      <a href="#questions">Questions</a>
+    </nav>
+
+    <main>
+      <section class="story" id="histoire">
+        <div>
+          <p><a class="time" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=21s">0:21</a></p>
+          <h2>La même usine, un moteur neuf.<span class="en-title" lang="en">The same factory, a new motor.</span></h2>
+          <p>Elle ouvre sur une histoire que, dit-elle, on n'a peut-être pas entendue. L'économiste Paul David a observé que, lorsque l'électricité est arrivée dans les usines, rien n'a changé. Le sol de l'usine est resté le même. Les façons de travailler sont restées les mêmes. La productivité aussi. On a retiré les moteurs à vapeur, on les a remplacés par des moteurs électriques, et on s'est arrêté là.</p>
+          <p class="en" lang="en">She opens with a story she says you may not have heard. Economist Paul David noticed that when electricity first reached the factories, nothing changed. The floor stayed the same. The ways of working stayed the same. So did productivity. They took out the steam motors, replaced them with electric motors, and stopped there.</p>
+          <p>Il a fallu des décennies pour que la productivité s'envole. Elle a décollé quand on a enfin réimaginé comment une usine devait fonctionner avec l'électricité. C'est là, dit-elle, que nous en sommes avec les agents.</p>
+          <p class="en" lang="en">It took decades for productivity to surge. It took off once people finally reimagined how a factory should work with electricity. That, she says, is where we are with agents.</p>
+          <p>Back Pocket, l'app des stylistes en magasin, a été reconstruit en deux mois et demi. Les agents exécutent, les humains décident, et le flux a été redessiné avant le premier agent.</p>
+          <p class="en" lang="en">Back Pocket, the in-store stylist app, was rebuilt in two and a half months. Agents execute, humans decide, and the workflow was redrawn before the first agent.</p>
+
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">00:03</span> – <span class="stamp">01:47</span><a class="watch" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=3s"><span class="fr">Voir à 00:03</span><span class="en">Watch at 00:03</span></a></div>
+          <p class="spoken">Please welcome Jenny Patchen. Hi everyone, I&#x27;m Jenny Patchen. I&#x27;m so excited to see you here today at Universe. Thanks for joining for my talk. So I&#x27;d like to start with a little story that you may not have heard. Economist Paul David identified that when electricity first came to factories, nothing changed. The factory floor stayed the same. The workflows stayed the same, and productivity unfortunately also stayed the same. They took the old steam motors and they replaced it with the electrical motors and they called it a day. It actually took decades for productivity to surge. And the reason why that happened is because they finally reimagined how the factories should work with electricity. And I think that&#x27;s where we are today with agents. It&#x27;s the same old factory and a new motor. I&#x27;m from Levi Strauss and Company, and I&#x27;m excited to talk to you about how we&#x27;ve reimagined development on GitHub. Back pocket is our app for store stylists. It&#x27;s what they use on the floor to help support our fans who are shopping. It provides capabilities like Endless Aisle. So on the left hand side here, you can see the current state map. This was the beginning of our SDLC before we got started. And all of those post-it notes, you see, those are all pain points.</p>
+        </details>
+        </div>
+        <blockquote class="pull">It's the same old factory and a new motor.</blockquote>
+      </section>
+
+      <section class="brief" id="bref">
+        <h2>En bref<span class="en-title" lang="en">In brief</span></h2>
+        <ul class="stats">
+          <li><strong>72 %</strong><span>plus rapide que l'app précédente<span class="en" lang="en">faster than the previous app</span></span></li>
+          <li><strong>2,5 mois</strong><span>au lieu de neuf<span class="en" lang="en">instead of nine</span></span></li>
+          <li><strong>+51 %</strong><span>de throughput<span class="en" lang="en">throughput</span></span></li>
+          <li><strong>+54 %</strong><span>de pass rate<span class="en" lang="en">pass rate</span></span></li>
+          <li><strong>26 → 69 %</strong><span>de PRs assistées<span class="en" lang="en">AI-assisted PRs</span></span></li>
+        </ul>
+        <ol>
+          <li><p>Levi's n'a pas posé des agents sur l'ancien process. L'équipe a d'abord redessiné le flux, puis a confié l'exécution à des agents et les décisions aux humains.</p><p class="en" lang="en">Levi's did not drop agents onto the old process. The team redesigned the flow first, then gave execution to agents and decisions to humans.</p></li>
+          <li><p>Back Pocket est passé de neuf mois à deux mois et demi, pour un meilleur outil en magasin, en mois plutôt qu'en années.</p><p class="en" lang="en">Back Pocket went from nine months to two and a half, for a better tool on the store floor, in months rather than years.</p></li>
+          <li><p>Dix-sept agents spécialisés, un orchestrateur, des MCP vers Jira, Confluence, New Relic, Playwright et Figma. La sécurité passe en dernier.</p><p class="en" lang="en">Seventeen specialist agents, one orchestrator, MCPs to Jira, Confluence, New Relic, Playwright, and Figma. Security goes last.</p></li>
+          <li><p>Le coût réel a été le changement. La vitesse et la qualité ont monté ensemble.</p><p class="en" lang="en">The real cost was the change. Speed and quality rose together.</p></li>
+          <li><p>Ne pas mettre le moteur neuf dans l'ancienne usine.</p><p class="en" lang="en">Don't put the new motor in the old factory.</p></li>
+        </ol>
+      </section>
+
+      <article class="point" id="p1">
+        <p class="num">01 · <a class="time" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=108s">1:48</a></p>
+        <h3>Le point de départ est une carte couverte de pain points.<span class="en-title" lang="en">The starting point is a wall covered in pain points.</span></h3>
+        <p>Back Pocket sert les stylistes en magasin (Endless Aisle, et le lancement en Asie du Sud-Est). À gauche, la carte de l'état actuel, mai 2026, couverte de post-it. À droite, la nouvelle app. Le talk raconte le trajet entre les deux images.</p>
+        <p class="en" lang="en">Back Pocket serves the stylists on the store floor (Endless Aisle, and the Southeast Asia launch). On the left, the current-state map from May 2026, covered in sticky notes. On the right, the new app. The talk is the journey between the two pictures.</p>
+        <figure>
+          <img src="17%20agents%2C%20one%20SDLC%20How%20Levi%20Strauss%20reimagined%20development%20on%20GitHub.frames/frame-01-48.jpg" alt="Carte post-it de l'état actuel à côté de la nouvelle app Back Pocket." />
+          <figcaption>Carte post-it de l'état actuel, à côté de la nouvelle app.<span class="en" lang="en">Sticky-note map of the current state, beside the new app.</span></figcaption>
+        </figure>
+        <blockquote>This talk is about the journey from the first picture to the second, which took us about two and a half months.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">01:52</span> – <span class="stamp">02:23</span><a class="watch" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=112s"><span class="fr">Voir à 01:52</span><span class="en">Watch at 01:52</span></a></div>
+          <p class="spoken">So we had a lot of opportunities. We wanted to improve through the process. What you see on the right hand side is the new back pocket app launching in Southeast Asia to support our stylists and fans there. This talk is about the journey from the first picture to the second, which took us about two and a half months. Now that sounds fast, but how fast is it actually? 72%. The Legacy Back Pocket app took us nine months to build.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p2">
+        <p class="num">02 · <a class="time" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=145s">2:25</a></p>
+        <h3>72 % plus rapide, pour le styliste et pour le client.<span class="en-title" lang="en">72% faster, for the stylist and for the customer.</span></h3>
+        <p>L'ancienne app a pris neuf mois. La nouvelle, deux mois et demi. Le slide le dit en une ligne : reconstruit en 2,5 mois sur un SDLC agentique sur GitHub. Elle insiste sur le pourquoi : un meilleur outil pour le styliste, une meilleure expérience pour le fan, en mois et non en années.</p>
+        <p class="en" lang="en">The old app took nine months. The new one, two and a half. The slide says it in one line: rebuilt in 2.5 months on an agentic SDLC on GitHub. She insists on the why: a better tool for the stylist, a better experience for the fan, in months rather than years.</p>
+        <figure>
+          <img loading="lazy" src="17%20agents%2C%20one%20SDLC%20How%20Levi%20Strauss%20reimagined%20development%20on%20GitHub.frames/frame-02-25.jpg" alt="72 % plus rapide, avec une styliste en magasin." />
+          <figcaption>72 % plus rapide. Une styliste, en magasin.<span class="en" lang="en">72% faster. A stylist, on the store floor.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">02:30</span> – <span class="stamp">04:37</span><a class="watch" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=150s"><span class="fr">Voir à 02:30</span><span class="en">Watch at 02:30</span></a></div>
+          <p class="spoken">The new version, as I mentioned, took us two and a half, which was a huge improvement. But we didn&#x27;t set out to redesign this SDLC for its own sake. We wanted to make sure that a stylist working on the floor had a better tool in months, not years, and a fan that stylist was supporting was having a better experience in months, not years.</p>
+          <p class="spoken">So how did we get started? First and foremost, we started from our definition of success and we worked backwards. Faster speed to value was one of the first outcomes we knew we wanted to achieve. You saw our post-it notes prior. I&#x27;ll show you a little bit more as we move forward. But we knew that there were inefficiencies in the process. Although the team was passionate and hard working, we knew that there was a lot more we could do to improve, and we thought agents could help us. Higher quality. So of course, automated testing. We knew we could drive improvements there. We also knew that spec driven development could help us reduce ambiguity by shifting some of those conversations to the left, all of which would help reduce any impact on production and also drive improvements in rework.</p>
+          <p class="spoken">Last. We wanted standards built in, not bolted on. Our team has done a ton of work in terms of activating standards across the organization and defining what good looks like for observability, accessibility, security, and other key areas. But all of that only works if an engineer always remembers to apply it.</p>
+          <p class="spoken">We wanted to make the right path, the easy path, and to streamline that for our team. So we&#x27;re going to talk about this in three pieces today. First rewiring the process, then about the platform and last, how we bring it all together. But let&#x27;s start with process. Since this is the part that most AI talks skip. So we started in one room together for three days with our workshop.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p3">
+        <p class="num">03 · <a class="time" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=283s">4:43</a></p>
+        <h3>Le workflow a été dessiné avant le premier agent.<span class="en-title" lang="en">The workflow was drawn before the first agent.</span></h3>
+        <p>Trois jours dans une salle, laptops baissés, produit, engineering, developer velocity et quality engineering. Jour 1 : l'état actuel. Jour 2 : la vision et les outcomes. Jour 3 : les enablers. Le principe affiché : concevoir le flux avant de construire les agents.</p>
+        <p class="en" lang="en">Three days in a room, laptops down, with product, engineering, developer velocity, and quality engineering. Day 1: the current state. Day 2: the vision and the outcomes. Day 3: the enablers. The principle on the wall: design the flow before building any agents.</p>
+        <figure>
+          <img loading="lazy" src="17%20agents%2C%20one%20SDLC%20How%20Levi%20Strauss%20reimagined%20development%20on%20GitHub.frames/frame-04-43.jpg" alt="Atelier papier : le workflow avant les agents." />
+          <figcaption>L'atelier. Le flux, sur papier, avant les agents.<span class="en" lang="en">The workshop. The flow, on paper, before the agents.</span></figcaption>
+        </figure>
+        <blockquote>Since this is the part that most AI talks skip.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">04:43</span> – <span class="stamp">05:47</span><a class="watch" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=283s"><span class="fr">Voir à 04:43</span><span class="en">Watch at 04:43</span></a></div>
+          <p class="spoken">And I know you see a few laptops there, but for the most part they really were down. And we were focused in terms of ideating on paper. And we started with all key members of the team product engineering, developer velocity, quality engineering. Our principle for AI. And we sat and we worked. Day one was really focused in terms of that current state map. Day two was focused in terms of our future state vision and the outcomes we wanted to achieve. And day three was all of the enablers that we needed to put together to get to the start, to the finish, and achieve what we knew we wanted to. In a moment, I&#x27;m going to show you our current state map redrawn. There&#x27;s four sections. First plan. Next build. Then verify and release. And you can see here there&#x27;s quite a lot of steps. There&#x27;s 12 handoffs over six roles. And this process often took months end to end for the team to do.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p4">
+        <p class="num">04 · <a class="time" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=350s">5:50</a></p>
+        <h3>Douze handoffs, six rôles, des mois.<span class="en-title" lang="en">Twelve handoffs, six roles, months.</span></h3>
+        <p>Le process redessiné tient en quatre bandes : Plan, Build, Verify, Release. Douze étapes, six rôles, souvent des mois de bout en bout. Les deux pôles longs : écrire la user story (2 à 4 semaines, parfois des mois de coordination) et la QA / régression (environ trois semaines, toujours à la fin). Le temps part surtout dans l'attente. La question change : comment arrêter d'attendre.</p>
+        <p class="en" lang="en">The redesigned process fits in four bands: Plan, Build, Verify, Release. Twelve steps, six roles, often months end to end. The two long poles: writing the user story (2 to 4 weeks, sometimes months of coordination) and QA / regression (about three weeks, always at the end). Time is mostly spent waiting. The question changes: how do we stop the waiting?</p>
+        <figure>
+          <img loading="lazy" src="17%20agents%2C%20one%20SDLC%20How%20Levi%20Strauss%20reimagined%20development%20on%20GitHub.frames/frame-05-50.jpg" alt="Douze handoffs sur Plan, Build, Verify et Release." />
+          <figcaption>Plan, Build, Verify, Release. Douze étapes.<span class="en" lang="en">Plan, Build, Verify, Release. Twelve steps.</span></figcaption>
+        </figure>
+        <blockquote>How do we stop the waiting?</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">05:51</span> – <span class="stamp">06:58</span><a class="watch" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=351s"><span class="fr">Voir à 05:51</span><span class="en">Watch at 05:51</span></a></div>
+          <p class="spoken">And there were really two long poles in the tent. First writing the user story and second, QA and regression. Writing the user story often took 2 to 4 weeks and again, sometimes months, depending on all of the cross dependencies and cross coordination that had to happen across the organization.</p>
+          <p class="spoken">QE and regression. That usually took three weeks and it always happened at the end of the process. Introducing friction and rework. And what you can see here is that a lot of this process is really focused on waiting. And so this changed the question we asked ourselves, which then wasn&#x27;t how do we make humans work faster? But instead, how do we stop the waiting? And we knew agents could help us do that. And once we could see all of this, we could truly start redesigning the process. So one of our key tenants was always agents start on execution and humans make the decision. And what you see here is a revised McKinsey model. Now, all of the steps that you just saw on the preceding slide, those were all became mapped to outcomes.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p5">
+        <p class="num">05 · <a class="time" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=425s">7:05</a></p>
+        <h3>Les agents exécutent. Les humains décident.<span class="en-title" lang="en">Agents execute. Humans decide.</span></h3>
+        <p>Chaque étape de l'ancien flux est remappée sur un outcome, puis sur quatre colonnes : Outcomes, AI Does, Human Does, Human Decides. L'IA synthétise, rédige, implémente, surveille. L'humain apporte le contexte, juge, gère les parties prenantes. La décision (approuver, rejeter, escalader) reste une colonne à part, pour que la responsabilité ne quitte pas la personne.</p>
+        <p class="en" lang="en">Each step of the old flow is remapped onto an outcome, then onto four columns: Outcomes, AI Does, Human Does, Human Decides. AI synthesizes, drafts, implements, and monitors. The human brings context, judges, and manages stakeholders. The decision (approve, reject, escalate) stays in its own column, so accountability never leaves the person.</p>
+        <figure>
+          <img loading="lazy" src="17%20agents%2C%20one%20SDLC%20How%20Levi%20Strauss%20reimagined%20development%20on%20GitHub.frames/frame-07-05.jpg" alt="Grille en quatre colonnes : outcomes, AI, humain, décision." />
+          <figcaption>Outcomes, AI Does, Human Does, Human Decides.</figcaption>
+        </figure>
+        <blockquote>The human always remains in the driver's seat.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">07:05</span> – <span class="stamp">09:18</span><a class="watch" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=425s"><span class="fr">Voir à 07:05</span><span class="en">Watch at 07:05</span></a></div>
+          <p class="spoken">Now a step as an example would be rights requirements. An outcome would be the requirements are clear, cross-functional and aligned. So you have your first box and you move to the left. So AI does then becomes your next column and your next cell to fill out. And that&#x27;s things like synthesizes, drafts, implements, and monitors, areas where we know agents are going to be the strongest and that they can help take a lot of that lift off the team for activities that really don&#x27;t warrant the judgment of a human being.</p>
+          <p class="spoken">Next, we have human does and this is areas like adds context. Judges manages stakeholders all of the areas where critical thinking, taste, judgment. They all come to the forefront as skills that humans really bring to the table. And last, we had humans decide, approves, rejects, works with, approves, rejects and escalates.</p>
+          <p class="spoken">And this was one of our most important decisions was splitting human decides from human does for the reason that it always kept the accountability with the human. And that was very clear. The human always remains in the driver&#x27;s seat. So next we&#x27;re going to walk through one example of this, of what requirements looks like. So as we talked about, requirements are clear, aligned and cross-functional. What AI does, if you look at the example of requirements is writes testable requirements, captures dependencies. What the human does brings the ideas. Audits what the agent wrote. And what the human does is prioritizes. Approves the requirements that AI does sell is what becomes our requirements agent. So let&#x27;s start breaking that apart in more detail. There&#x27;s really five things you have to be able to answer before you start building agents. So let&#x27;s talk through those first. And continuing with our example of the requirements agent. That would be the trigger which here would be a feature requests arrives.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p6">
+        <p class="num">06 · <a class="time" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=560s">9:20</a></p>
+        <h3>Un agent tient sur une carte.<span class="en-title" lang="en">An agent fits on one card.</span></h3>
+        <p>L'exemple fil rouge est l'agent requirements. Avant de le coder, cinq réponses : le déclencheur (une feature request arrive), l'entrée (le ticket et le template de spec), l'action (écrire, et demander quand c'est ambigu), la sortie (des exigences testables), le handoff (un humain merge la PR d'approbation). Ils utilisent EARS pour que les exigences se prêtent aux tests.</p>
+        <p class="en" lang="en">The through-line example is the requirements agent. Before coding it, five answers: the trigger (a feature request arrives), the input (the ticket and the spec template), the action (write, and ask when it is ambiguous), the output (testable requirements), the handoff (a human merges the approval PR). They use EARS so the requirements lend themselves to tests.</p>
+        <figure>
+          <img loading="lazy" src="17%20agents%2C%20one%20SDLC%20How%20Levi%20Strauss%20reimagined%20development%20on%20GitHub.frames/frame-09-20.jpg" alt="Carte de l'agent requirements : cinq cases sous la colonne AI Does." />
+          <figcaption>Trigger, input, action, output, handoff.</figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">09:22</span> – <span class="stamp">11:33</span><a class="watch" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=562s"><span class="fr">Voir à 09:22</span><span class="en">Watch at 09:22</span></a></div>
+          <p class="spoken">The input would be the request the ticket. Our spec template the action writes testable requirements asks when ambiguous the output clear testable requirements the whole team can build towards and the hand off a human merges the spec approval PR.</p>
+          <p class="spoken">Now let&#x27;s get into the nuts and bolts of the platform. It wouldn&#x27;t be an engineering conversation if we didn&#x27;t have one architecture diagram. So here&#x27;s what we built. You can see on the left hand side where developers work. And it was important to us to really start in the tools our engineering team was already using. So this was tools like GitHub, Copilot CLI, VS Code. We had the orchestration agent routing work across the team, and the team of agents was really the 17 specialist agents, the requirements agent who, of course, draft specs from the ticket, the observability agent who instruments and investigates, the testing agent who writes and runs the tests.</p>
+          <p class="spoken">But there were 14 more that we incorporated in areas like security and accessibility. We also had our MC, and these were the tools that our team was already using. So the requirements agent is of course using Jira as the record of work. The observability agent is using New Relic for telemetry and alerts. The testing agent is using playwright to drive the browser for their tests, and we had more such as GitHub, context seven and Figma. And importantly, when these systems change out, we change the connection. We don&#x27;t change the agent. Copilot cloud agent acts as the engine for all of these agents because they&#x27;re fundamentally specialized Prompts that run on Copilot cloud agent and underpinning everything.</p>
+          <p class="spoken">We had skills in place to help drive reusability of our standards and best practices.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p7">
+        <p class="num">07 · <a class="time" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=700s">11:40</a></p>
+        <h3>Orchestrateur, spécialistes, MCP.<span class="en-title" lang="en">Orchestrator, specialists, MCP.</span></h3>
+        <p>Le diagramme part des outils déjà utilisés : GitHub, Copilot CLI, VS Code. Un orchestrateur route le travail vers dix-sept spécialistes. Les MCP branchent Jira, New Relic, Playwright, GitHub, Context7 et Figma. Quand un système change, on change la connexion, pas l'agent. Copilot cloud agent est le moteur. Les skills portent les standards.</p>
+        <p class="en" lang="en">The diagram starts from the tools already in use: GitHub, Copilot CLI, VS Code. An orchestrator routes work to seventeen specialists. MCPs connect Jira, New Relic, Playwright, GitHub, Context7, and Figma. When a system changes, you change the connection, not the agent. Copilot cloud agent is the engine. Skills carry the standards.</p>
+        <figure>
+          <img loading="lazy" src="17%20agents%2C%20one%20SDLC%20How%20Levi%20Strauss%20reimagined%20development%20on%20GitHub.frames/frame-11-40.jpg" alt="Diagramme : outils, orchestrateur, 17 spécialistes, MCP, Copilot cloud agent, skills." />
+          <figcaption>L'architecture complète, une fois toutes les colonnes affichées.<span class="en" lang="en">The full architecture, once every column has appeared.</span></figcaption>
+        </figure>
+        <blockquote>When these systems change out, we change the connection. We don't change the agent.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">11:42</span> – <span class="stamp">13:04</span><a class="watch" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=702s"><span class="fr">Voir à 11:42</span><span class="en">Watch at 11:42</span></a></div>
+          <p class="spoken">So this may already look very familiar to many of you. But let&#x27;s walk through it. So we&#x27;re all working off a common understanding. And an agent of course is really just a markdown file. And you can see an example here of the requirements agent we&#x27;ve been following throughout our conversation. And there&#x27;s a short header saying what the agent is, plus plain text instructions. And that plain text instructions is really important because it means anyone on the team can read this, anyone on the team can understand it, and anyone can also provide recommendations on how to improve it.</p>
+          <p class="spoken">And of course, everything that&#x27;s here says very clearly what the agent is, what it can do, and what it can&#x27;t do. All of our agents are in the agent&#x27;s folder on the GitHub repo, and that means it&#x27;s automatically in every repo because it&#x27;s at the organizational level with zero setup.</p>
+          <p class="spoken">We manage our agent changes like data, like code changes, with all of them going through a PR. They&#x27;re all reviewed, versioned and auditable, and it&#x27;s the same profile on github.com. Copilot CLI, CLI and VS Code. And you can also see here the MCP Servers are declared in the profile. There&#x27;s Jira and Confluence as tools with this agent can use.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p8">
+        <p class="num">08 · <a class="time" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=785s">13:05</a></p>
+        <h3>Un agent est un fichier Markdown.<span class="en-title" lang="en">An agent is a Markdown file.</span></h3>
+        <p>L'exemple à l'écran est le requirements agent : un en-tête court, des instructions en texte clair, et les serveurs MCP dans le profil. N'importe qui peut le lire et proposer une amélioration. Les agents vivent au niveau de l'organisation, donc dans chaque repo, sans setup. Chaque changement passe par une PR.</p>
+        <p class="en" lang="en">The file on screen is the requirements agent: a short header, plain-language instructions, and the MCP servers in the profile. Anyone can read it and propose an improvement. Agents live at the organization level, so they are in every repo, with no setup. Every change goes through a PR.</p>
+        <figure>
+          <img loading="lazy" src="17%20agents%2C%20one%20SDLC%20How%20Levi%20Strauss%20reimagined%20development%20on%20GitHub.frames/frame-13-05.jpg" alt="Fichier Markdown du requirements agent, avec les serveurs MCP." />
+          <figcaption>Le fichier, et les cinq règles qui vont avec.<span class="en" lang="en">The file, and the five rules that go with it.</span></figcaption>
+        </figure>
+        <blockquote>An agent of course is really just a markdown file.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">13:09</span> – <span class="stamp">13:27</span><a class="watch" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=789s"><span class="fr">Voir à 13:09</span><span class="en">Watch at 13:09</span></a></div>
+          <p class="spoken">Now an agent on its own is great, but where they really start to become powerful is when you chain them together in your workflow. Now, if you&#x27;re looking at this slide, agents are the purple line, humans are the white box, and our signals are in orange. So first, starting with the requirements agent, which of course, as we&#x27;ve talked about is kicking off our requirements spec and test.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p9">
+        <p class="num">09 · <a class="time" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=810s">13:30</a></p>
+        <h3>Deux passages humains. La sécurité en dernier.<span class="en-title" lang="en">Two human gates. Security last.</span></h3>
+        <p>Les agents sont en bleu, les humains en blanc, les signaux en orange. Un humain approuve la spec. Les spécialistes sont souvent optionnels. Les quality gates tournent toujours, dans cet ordre : tests, accessibilité, performance, code review, sécurité. Puis l'observabilité, un déploiement optionnel, et un humain pour merger. New Relic referme la boucle.</p>
+        <p class="en" lang="en">Agents are blue, humans are white, signals are orange. A human approves the spec. Specialists are often optional. The quality gates always run, in this order: tests, accessibility, performance, code review, security. Then observability, an optional deploy, and a human to merge. New Relic closes the loop.</p>
+        <figure>
+          <img loading="lazy" src="17%20agents%2C%20one%20SDLC%20How%20Levi%20Strauss%20reimagined%20development%20on%20GitHub.frames/frame-13-30.jpg" alt="Chaîne de la spec jusqu'à la prod, avec le retour de télémétrie." />
+          <figcaption>De la spec à la prod, et le retour de télémétrie.<span class="en" lang="en">From spec to production, and the telemetry loop.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">13:34</span> – <span class="stamp">16:17</span><a class="watch" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=814s"><span class="fr">Voir à 13:34</span><span class="en">Watch at 13:34</span></a></div>
+          <p class="spoken">And we&#x27;ve done this and we&#x27;ve been using ears for our requirements, which is easy approach to requirement syntax that helps make tests very straightforward. And it&#x27;s one thing I also want to call out here is we really encouraged our agents to ask when anything was ambiguous, and they needed further guidance because it stopped rework later in the process.</p>
+          <p class="spoken">Once this agent kicks this off, it goes to the human to approve the spec PR it then goes once they approve it and the spec is merged to the Copilot cloud agent to kick off the build and open that PR.</p>
+          <p class="spoken">After that, it goes to the specialists and if this is. These are often optional. We don&#x27;t run all 17 specialists every single time. Then it goes to the quality gates and they always run and they always run in this order, which is Tess accessibility Performance, code review and security. And importantly, security always runs last so that it sees all of the changes that every other agent has made in the process. Then it goes to the observability agent who instruments and makes sure that everything is in line so that we have full visibility in New Relic. Once this code is deployed, we have a deployment agent, which is optional and makes recommendations to the engineer on the best way to deploy. At this point, it goes back again to the human being to review and merge the PR before it goes to production with, again, that New Relic telemetry, which helps ensure that we have a continuous cycle of improvement.</p>
+          <p class="spoken">And what I really want to call out here is that, you see, there&#x27;s only two aspects where the human is really involved. Everything else is running by the agent&#x27;s end to end. Now let&#x27;s go through what the reviewer actually sees. And this is an example commit history for our Next.js migration for our developer portal. I&#x27;m going to show you in a moment. And you can see here the initial build the plan and you can see feedback from all of the agents, including security, accessibility, code review and testing. And each one of these agents has provided a fix with a labeled commit. You can&#x27;t see it on this page. But one thing we also provide our engineers is a consolidated summary from each of these agents. So it&#x27;s very straightforward for the engineer to understand exactly what&#x27;s been changed. This is because, of course, the human being remains in the driver&#x27;s seat, as we&#x27;ve talked about, and they then approve and merge.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p10">
+        <p class="num">10 · <a class="time" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=980s">16:20</a></p>
+        <h3>Ce que le reviewer voit.<span class="en-title" lang="en">What the reviewer sees.</span></h3>
+        <p>L'historique de la migration Next.js du portail développeur : le plan initial, puis des commits étiquetés par les agents de test, d'accessibilité, de performance, de code review et de sécurité. Un résumé consolidé dit à l'ingénieur ce qui a changé. C'est lui qui approuve et merge.</p>
+        <p class="en" lang="en">The commit history of the developer portal's Next.js migration: the initial plan, then commits labeled by the testing, accessibility, performance, code review, and security agents. A consolidated summary tells the engineer what changed. The engineer approves and merges.</p>
+        <figure>
+          <img loading="lazy" src="17%20agents%2C%20one%20SDLC%20How%20Levi%20Strauss%20reimagined%20development%20on%20GitHub.frames/frame-16-20.jpg" alt="Historique de commits de la PR, un correctif étiqueté par agent." />
+          <figcaption>Chaque correctif est un commit étiqueté.<span class="en" lang="en">Each fix is a labeled commit.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">16:27</span> – <span class="stamp">17:32</span><a class="watch" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=987s"><span class="fr">Voir à 16:27</span><span class="en">Watch at 16:27</span></a></div>
+          <p class="spoken">Now we&#x27;ve talked a little bit about the importance of standards and how all the work that we&#x27;ve done to try to activate these across the organization. So let&#x27;s dive into these a little bit and how we&#x27;ve incorporated it with our agents. So first security. This agent ensures that best practices for Owasp and common vulnerabilities and exposure are in place. It audits and conducts secret scans which are fixed by severity. Accessibility. This agent checks for wcaG 2.2 AA compliance. They&#x27;re checked in a real browser using playwright, and then it&#x27;s fixed in the PR. Performance. This agent uses playwright as well to measure according to Core Web vitals, how our applications are performing, and importantly, we always want to make sure this is measured, never estimated before it&#x27;s fixed.</p>
+          <p class="spoken">And again, we have observability. This makes sure that any missing instrumentation is added.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p11">
+        <p class="num">11 · <a class="time" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=1055s">17:35</a></p>
+        <h3>Les standards vivent une fois.<span class="en-title" lang="en">Standards live once.</span></h3>
+        <p>Sécurité : OWASP, CVE, secrets, correctifs par sévérité. Accessibilité : WCAG 2.2 AA, dans un vrai navigateur. Performance : Core Web Vitals mesurés, jamais estimés. Observabilité : l'instrumentation manquante est ajoutée, New Relic par défaut. Un nouveau repo démarre déjà aligné.</p>
+        <p class="en" lang="en">Security: OWASP, CVEs, secrets, fixes by severity. Accessibility: WCAG 2.2 AA, in a real browser. Performance: Core Web Vitals measured, never estimated. Observability: missing instrumentation is added, New Relic by default. A new repo starts already aligned.</p>
+        <figure>
+          <img loading="lazy" src="17%20agents%2C%20one%20SDLC%20How%20Levi%20Strauss%20reimagined%20development%20on%20GitHub.frames/frame-17-35.jpg" alt="Quatre cartes : sécurité, accessibilité, performance, observabilité." />
+          <figcaption>Quatre cartes, une fois l'animation terminée.<span class="en" lang="en">Four cards, once the animation has finished.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">17:40</span> – <span class="stamp">17:40</span><a class="watch" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=1060s"><span class="fr">Voir à 17:40</span><span class="en">Watch at 17:40</span></a></div>
+          <p class="spoken">And what we&#x27;re trying to do is ensure that every time we have a new Repo, the team is set up right from the start to incorporate our standards in the right way.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p12">
+        <p class="num">12 · <a class="time" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=1065s">17:45</a></p>
+        <h3>Dix starter kits, et des freins dans la CI.<span class="en-title" lang="en">Ten starter kits, and brakes in CI.</span></h3>
+        <p>Dix starter kits, dont neuf pour les langages courants chez Levi's, de TypeScript à Swift. Ils posent la CI, la doc, les runbooks, <code>agents.md</code> et les instructions Copilot. Dependency review, tests, couverture, préflight New Relic sur chaque PR. Pour les repos existants, un agent compare au template et ouvre des PR.</p>
+        <p class="en" lang="en">Ten starter kits, nine of them for the languages common at Levi's, from TypeScript to Swift. They set up CI, docs, runbooks, <code>agents.md</code>, and the Copilot instructions. Dependency review, tests, coverage, and a New Relic preflight on every PR. For existing repos, an agent compares against the template and opens PRs.</p>
+        <figure>
+          <img loading="lazy" src="17%20agents%2C%20one%20SDLC%20How%20Levi%20Strauss%20reimagined%20development%20on%20GitHub.frames/frame-17-45.jpg" alt="Un nouveau repo démarre agent-ready, avec 10 starter kits." />
+          <figcaption>Chaque nouveau repo démarre agent-ready.<span class="en" lang="en">Every new repo starts agent-ready.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">17:49</span> – <span class="stamp">20:05</span><a class="watch" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=1069s"><span class="fr">Voir à 17:49</span><span class="en">Watch at 17:49</span></a></div>
+          <p class="spoken">So our agent strategy runs in parallel with our Repo strategy. And our Repo templates are really just starter kits that are made available across the organization, so that we have one consistent degree of engineering baseline. Now we have ten starter kits, nine of which are associated with some of the most common programing languages that Ellis and co like TypeScript to Swift. And these help enforce best practices for CI, CD pipeline documentation and runbooks from day one. We have agents built in with agents.md files and Copilot instructions so agents know the Repo as soon as they arrive. And you can only go as fast as you have good brakes. And that&#x27;s why we&#x27;ve built robust gates in our CI. These include dependency reviews, tests, coverage, and New Relic preflight on every PR. Last, we&#x27;re using Copilot Agentic auto fix. And this means where there&#x27;s an issue in the CI workflow, the agent investigates that comes up with a solution and then pushes that to the engineer within the PR for approval.</p>
+          <p class="spoken">Now, noticeably, everything we&#x27;re talking about here is focused on new repos. But we also have this tooling available for existing repos. Of course, we have a lot I&#x27;m sure you do to the agent in this scenario. Assesses the existing repo, looks at the templates, and identifies where there&#x27;s gaps in terms of the approach. It then drafts those PRS and sends it to the engineer for approval. All of this work helps to ensure that we have a strong engineering practice with consistency, maintainability, delivery, confidence, and, of course, readiness for AI assisted development.</p>
+          <p class="spoken">This is our internal marketplace and you&#x27;re going to see four shelves here. This is our Custom agents skills Prompts and MCP Servers. And this is available to every engineer in the company. There&#x27;s 24 agents, 19 skills and 15 MCP Servers. These are all rated by the engineers who use them. You can see that here.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p13">
+        <p class="num">13 · <a class="time" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=1208s">20:08</a></p>
+        <h3>Un marketplace noté par ceux qui s'en servent.<span class="en-title" lang="en">A marketplace rated by the people who use it.</span></h3>
+        <p>Quatre étagères : custom agents, skills, prompts, serveurs MCP. Au moment du talk : 24 agents, 19 skills, 15 serveurs MCP, en un clic dans VS Code et GitHub. Les utilisateurs notent et commentent, pour réutiliser plutôt que réécrire.</p>
+        <p class="en" lang="en">Four shelves: custom agents, skills, prompts, MCP servers. At the time of the talk: 24 agents, 19 skills, 15 MCP servers, one click away in VS Code and GitHub. Users rate and comment, so people reuse instead of rewrite.</p>
+        <figure>
+          <img loading="lazy" src="17%20agents%2C%20one%20SDLC%20How%20Levi%20Strauss%20reimagined%20development%20on%20GitHub.frames/frame-20-08.jpg" alt="Portail interne : liste d'agents notés." />
+          <figcaption>24 agents, 19 skills, 15 serveurs MCP.</figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">20:09</span> – <span class="stamp">23:37</span><a class="watch" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=1209s"><span class="fr">Voir à 20:09</span><span class="en">Watch at 20:09</span></a></div>
+          <p class="spoken">The stars, the ability to leave comments and review. And the goal of that is to ensure that we&#x27;re driving to reusability and accessibility across the organization to reduce time to value. These are shared and VS Code and GitHub as well. And everything here is available with one click. So we&#x27;ve talked about process, we&#x27;ve talked about platform. Let&#x27;s talk about how we bring them together. The tooling was really the easy part and the change management was the heavy lift in terms of the work. And I think that makes sense when you&#x27;re in a moment of time where the changes are seismic in terms of how you&#x27;re expecting a role to transform. And of course, understandably, our team had concerns about that, that we had to work through and support them and build that trust in terms of what all of this meant. And we tried to do this in a few key ways. So first, before day one of the workshop, we sent a Pre-read and we pulled documentation from across the industry in terms of what leading organizations were doing as regards an Agentic SDLC.</p>
+          <p class="spoken">And we made sure that that was visible to the team. We also polled sources like Gartner and McKinsey research as part of this and packaged it up. And the idea for this was to really empower them to think big, bold thoughts and not feel that it had to be mostly the same, but to instead transform the work that we were doing, not just drive small, incremental improvements.</p>
+          <p class="spoken">We had a principal engineer who&#x27;s an expert in AI embedded with the team and supporting them throughout the process. So this meant things like sitting on their stand ups every day, being available on their chat, doing coaching sessions, generally acting like a player coach where he was available to partner with them on anything that was available and anything that they were struggling with.</p>
+          <p class="spoken">We also had hands on training on their own code, so right from the start we were focusing them on things that actually mattered to them versus abstract problems in a sandbox. And last, and this was something we did broadly to support AI adoption at the organization. We&#x27;ve had developer velocity office hours, where anyone on the team can come ask ask questions in a safe space. The team also walks through current capabilities that have just been released that we&#x27;re launching, and walks through key examples that other teams are doing as well. In terms of broader AI adoption. There&#x27;s also been a few things more we&#x27;ve been doing that have been successful. We had an hackathon earlier this year as a way to which was just exclusively focused in terms of like AI use cases. Every team who participated had to use AI, and that was a great opportunity for the teams to learn. We did pre skilling in advance, and then they got to compete. And there was a lot of engagement in terms of being able to do that. And the results were amazing. And a lot of it has actually already moved to production that what the team has developed. We also are planning an AI focused conference next year as well. These are the rules we run on, which are short enough to remember and sharp enough to settle arguments. So first, as we&#x27;ve talked about humans as judgment agents on execution and really making sure that we&#x27;re building this trust across our team, that what we want them to focus on is the ambiguous work, the areas where they really need to come to the table as human beings and bring that judgment, bring that taste, bring that expertise, and we&#x27;ll pass off the route routine, manual tasks to the agents to take care of.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p14">
+        <p class="num">14 · <a class="time" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=1425s">23:45</a></p>
+        <h3>Quatre règles, assez courtes pour clore une dispute.<span class="en-title" lang="en">Four rules, short enough to settle an argument.</span></h3>
+        <p>L'outillage a été la partie facile. Avant l'atelier, une pré-lecture pour autoriser un vrai redessin. Un principal engineer en IA dans les stand-ups. La formation se fait sur leur code. Des office hours, un hackathon, une conférence interne prévue.</p>
+        <p class="en" lang="en">The tooling was the easy part. Before the workshop, a pre-read so the team could redesign for real. A principal AI engineer in the stand-ups. Training happens on their own code. Office hours, a hackathon, an internal conference planned.</p>
+        <p>Les humains portent le jugement, les agents l'exécution. Le repo et le ticket durent, le chat non. Même barre pour les agents et les humains. Chaque action et chaque override est loggé.</p>
+        <p class="en" lang="en">Humans carry judgment, agents carry execution. The repo and the ticket last; chat does not. The same bar for agents and humans. Every action and every override is logged.</p>
+        <figure>
+          <img loading="lazy" src="17%20agents%2C%20one%20SDLC%20How%20Levi%20Strauss%20reimagined%20development%20on%20GitHub.frames/frame-23-45.jpg" alt="Quatre principes : jugement, contexte, même barre, audit." />
+          <figcaption>Les quatre règles affichées.<span class="en" lang="en">The four rules on the slide.</span></figcaption>
+        </figure>
+        <blockquote>Context lives where agents can see it. The repo and the ticket are durable. Chat is not.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">24:04</span> – <span class="stamp">26:00</span><a class="watch" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=1444s"><span class="fr">Voir à 24:04</span><span class="en">Watch at 24:04</span></a></div>
+          <p class="spoken">Next context lives where agents can see it. The Repo and the ticket are durable. Chat is not. Now, of course, as our understanding of agent knowledge continues to evolve. Chad is absolutely going to be part of context, and we&#x27;re not that far away from it, but we&#x27;re not there personally yet. And we weren&#x27;t there when we started with Back Pocket. So we wanted to be honest about this and set it as an expectation for the team. Next, we have the same bar for agents and humans. Everything clears the same gate for good. This makes again, sure that we&#x27;re living up to the standards and what looks like good engineering at Ellis and Co. And last auditable always every agent action and human override is logged. So we always know what&#x27;s happening within the system. So what changed for our engineers and what we measure. Korn ferry did a white paper about six months ago where they talked about the fact that it was actually a lot of the highest performing people on a team who struggled with the adoption for AI. Because if you&#x27;ve been successful your entire career with a set of skills, it becomes very hard to walk away from those skills which have continually given you that success and set you ahead in your organization.</p>
+          <p class="spoken">So there was a lot there for people to unlearn, and it was a big transformation in that way. And so there were things like spec driven development and reviewing agent output critically that we really needed to reinforce rituals as well. Changed stand up is no longer about status.</p>
+          <p class="spoken">It&#x27;s about open discussion and decisions and exceptions. If you look at the numbers on the right hand side, that 51% improvement in throughput we were really pleased with. We expected initially that actually the teams throughput would decline because again, this is a huge change. It&#x27;s a big difference for people. And it&#x27;s fair to think that that&#x27;s an adaptation that they would need a little bit of time to process.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p15">
+        <p class="num">15 · <a class="time" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=1565s">26:05</a></p>
+        <h3>Vitesse et qualité montent ensemble.<span class="en-title" lang="en">Speed and quality rise together.</span></h3>
+        <p>Ce sont souvent les plus performants qui peinent à adopter l'IA, parce qu'il faut désapprendre ce qui a fait leur carrière. Le stand-up parle des décisions et des exceptions. Les chiffres, plus tôt que prévu : +51 % de throughput, +54 % de pass rate, PRs assistées de 26 % à 69 %. Elle pose elle-même le doute : plus de diffs n'est pas plus de valeur. Le MVP est sorti plus vite, et le pass rate a monté en même temps.</p>
+        <p class="en" lang="en">It is often the highest performers who struggle to adopt AI, because they have to unlearn what made their career. The stand-up is about decisions and exceptions. The numbers, earlier than expected: +51% throughput, +54% pass rate, AI-assisted PRs from 26% to 69%. She raises the doubt herself: more diffs is not more value. The MVP shipped faster, and the pass rate rose at the same time.</p>
+        <figure>
+          <img loading="lazy" src="17%20agents%2C%20one%20SDLC%20How%20Levi%20Strauss%20reimagined%20development%20on%20GitHub.frames/frame-26-05.jpg" alt="+51 % de throughput, +54 % de pass rate, PRs assistées de 26 % à 69 %." />
+          <figcaption>Ce qu'ils mesurent.<span class="en" lang="en">What they measure.</span></figcaption>
+        </figure>
+        <p>Le parallèle des agents a été abandonné : il créait des conflits de merge. Ils sont passés à des commentaires, puis un helper agent lit les commentaires et applique les correctifs. L'ambiguïté est remontée tôt. L'atelier de trois jours a depuis été refait en trois heures.</p>
+        <p class="en" lang="en">Running the agents in parallel was abandoned: it created merge conflicts. They switched to comments, then a helper agent reads the comments and applies the fixes. Ambiguity is raised early. The three-day workshop has since been rerun in three hours.</p>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">26:05</span> – <span class="stamp">29:12</span><a class="watch" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=1565s"><span class="fr">Voir à 26:05</span><span class="en">Watch at 26:05</span></a></div>
+          <p class="spoken">So we were really pleased with this number right up front. And the 54% pass rate was also great because that told us that quality was also improving. And in particular, you can think of velocity and quality often as a paradox. Where velocity in declines and quality improves or quality declines and velocity improves. It&#x27;s really irregular that both could increase together. And so these were great results for us that we were really happy with. The other thing I&#x27;d call out as well is, of course, there&#x27;s a conversation of that throughput increasing. And what does that mean in terms of like, is that just generally, you know, agents creating more for the sake of creating more productivity does not necessarily correlate with the outcomes you want to achieve. But we go back to the fact that, again, we released our product so much faster, the MVP versus the legacy M, v p. And we&#x27;re also seeing this high increase in pass rate last that 26% in terms of AI assisted PRS is where the team started. So they already had some engagement and some exposure with AI. And by the end of this very short window, they went up to 69%. And this number has, of course, continued to grow as they&#x27;ve done the work. But this was in line with the period of time that I&#x27;m talking about. And ultimately, we want this, of course, to be 100%. So what we learned and what&#x27;s next? So I showed you the commit history with all of the different agents operating. And what we started out wanting to do was to have that be parallel where each agent could go and execute their tasks. But what we saw was that introduced merge conflicts. So instead we reverted to this approach of having everything parallel to drive that. Now, very recently, we&#x27;ve actually changed that approach again, which is that each of these agents now leave comments and you have a helper agent come at the bottom, look at all of those comments and then fix it.</p>
+          <p class="spoken">And that helps us get to more of that balance between having efficiency and a streamlined process, but without those merge conflicts. So we also talked about ambiguity surfacing early by design. It&#x27;s very common for agents to run ahead with total confidence and then end up giving you something that didn&#x27;t match your intent. So that was something we really wanted to build into the system up front. The first workshop was a big ask. It was three days in the room, and it was about as many hours in terms of preparation heading into it, and then there was more time after that as well. And it was extremely successful, but it was also a lot of time. And so our next step is really thinking through how do we streamline this. And we&#x27;ve continued to bring on new squads. And I&#x27;ve done this workshop in as few as three hours and still had great results. So we know it&#x27;s possible to keep going in this direction. And that&#x27;s where we&#x27;re expecting to see squads continue to onboard faster in the future. So back to where we started. Back to back pocket. As we talked about our conversation today was about the journey from the current state map covered in pain points to our beautiful new app launching now in Southeast Asia.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p16">
+        <p class="num">16 · <a class="time" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=1755s">29:15</a></p>
+        <h3>Retour à Back Pocket.<span class="en-title" lang="en">Back to Back Pocket.</span></h3>
+        <p>Le slide de fin reprend les deux images : la carte de pain points, puis l'app en magasin. 72 %. La demande qu'elle laisse avant de construire des agents : réimaginer le process d'abord. En 1873, Levi's a réimaginé le vêtement de travail. Cette année, le logiciel.</p>
+        <p class="en" lang="en">The closing slide returns to the two pictures: the pain-point map, then the app on the store floor. 72%. The ask she leaves before anyone builds agents: reimagine the process first. In 1873, Levi's reimagined workwear. This year, the software.</p>
+        <figure>
+          <img loading="lazy" src="17%20agents%2C%20one%20SDLC%20How%20Levi%20Strauss%20reimagined%20development%20on%20GitHub.frames/frame-29-15.jpg" alt="Closing : de la carte post-it à l'app en magasin." />
+          <figcaption>De la carte à l'app, une dernière fois.<span class="en" lang="en">From the map to the app, one last time.</span></figcaption>
+        </figure>
+        <blockquote>Don't put the new motor in the old factory.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">29:25</span> – <span class="stamp">29:59</span><a class="watch" href="https://www.youtube.com/watch?v=-GpxKKgoWWg&amp;t=1765s"><span class="fr">Voir à 29:25</span><span class="en">Watch at 29:25</span></a></div>
+          <p class="spoken">And we were really pleased with the 72% improvement that we were able to drive through all of this work. So let me leave you with one ask before you start building agents. Reimagine your process first. Don&#x27;t put the new motor in the old factory. In 1873, we reimagined workwear. This year, we reimagined software with our amazing engineering team at Ellis and Co. Thank you so much for your attention today, and thank you all for joining me. I&#x27;ll be at the after party down the hall in a little bit.</p>
+        </details>
+      </article>
+
+      <section class="questions" id="questions">
+        <h2>Questions ouvertes<span class="en-title" lang="en">Open questions</span></h2>
+        <ol>
+          <li><p>Le helper agent qui lit les commentaires de plusieurs spécialistes : comment tranche-t-il quand deux agents se contredisent, et est-ce que l'ingénieur voit encore le désaccord ?</p><p class="en" lang="en">The helper agent that reads comments from several specialists: how does it decide when two agents contradict each other, and does the engineer still see the disagreement?</p></li>
+          <li><p>Le passage de 26 % à 69 % mesure l'usage. Qu'est-ce qui, dans leurs chiffres, sépare « plus de diffs » et « un meilleur produit en magasin » ?</p><p class="en" lang="en">The move from 26% to 69% measures usage. In their numbers, what separates "more diffs" from "a better product on the store floor"?</p></li>
+          <li><p>L'atelier tient maintenant en trois heures. Ces squads tiennent-elles les mêmes gates que l'équipe Back Pocket après trois jours ?</p><p class="en" lang="en">The workshop now fits in three hours. Do those squads hold the same gates as the Back Pocket team after three days?</p></li>
+        </ol>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <p>Jenny Patchen · GitHub Universe · 8 novembre 2026 · <a href="https://www.youtube.com/watch?v=-GpxKKgoWWg"><span class="fr">voir la vidéo</span><span class="en">watch the talk</span></a></p>
+  </footer>
+
+  <dialog class="player" id="player">
+    <button type="button" class="player-close" id="player-close"><span class="fr">Fermer</span><span class="en">Close</span></button>
+    <div class="player-frame">
+      <iframe id="player-frame" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+    </div>
+  </dialog>
+
+  <div class="lightbox" id="lightbox" hidden>
+    <button type="button" id="lightbox-close"><span class="fr">Fermer</span><span class="en">Close</span></button>
+    <img alt="" id="lightbox-img" />
+  </div>
+  <script>
+    const root = document.documentElement;
+    const nav = document.querySelector(".rail");
+    const langButtons = [...document.querySelectorAll(".lang-switch button")];
+    const applyLang = (lang) => {
+      root.dataset.lang = lang;
+      root.lang = lang;
+      if (nav) nav.setAttribute("aria-label", lang === "en" ? "Contents" : "Sommaire");
+      for (const button of langButtons) {
+        button.setAttribute("aria-pressed", button.dataset.lang === lang ? "true" : "false");
+      }
+      try { localStorage.setItem("digest-lang", lang); } catch (error) { /* private mode */ }
+    };
+    let stored = "fr";
+    try { stored = localStorage.getItem("digest-lang") === "en" ? "en" : "fr"; } catch (error) { stored = "fr"; }
+    applyLang(stored);
+    for (const button of langButtons) {
+      button.addEventListener("click", () => applyLang(button.dataset.lang));
+    }
+
+    const bar = document.getElementById("progress");
+    const onScroll = () => {
+      const height = document.documentElement.scrollHeight - innerHeight;
+      bar.style.transform = "scaleX(" + (height > 0 ? scrollY / height : 0) + ")";
+    };
+    addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    const links = [...document.querySelectorAll(".rail a")];
+    const sections = links.map((link) => document.querySelector(link.getAttribute("href"))).filter(Boolean);
+    const mark = () => {
+      let current = sections[0];
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top < 140) current = section;
+      }
+      for (const link of links) {
+        if (link.getAttribute("href") === "#" + current.id) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      }
+    };
+    addEventListener("scroll", mark, { passive: true });
+    mark();
+
+    const box = document.getElementById("lightbox");
+    const shot = document.getElementById("lightbox-img");
+    const close = () => { box.classList.remove("open"); box.hidden = true; shot.src = ""; };
+    document.getElementById("lightbox-close").addEventListener("click", close);
+    box.addEventListener("click", (event) => { if (event.target === box) close(); });
+    addEventListener("keydown", (event) => { if (event.key === "Escape") close(); });
+    for (const image of document.querySelectorAll("figure img")) {
+      image.addEventListener("click", () => {
+        shot.src = image.src;
+        shot.alt = image.alt;
+        box.hidden = false;
+        box.classList.add("open");
+      });
+    }
+
+    const player = document.getElementById("player");
+    const frame = document.getElementById("player-frame");
+    let playerStart = 0;
+    const playerSrc = (start) => {
+      const lang = document.documentElement.lang === "en" ? "en" : "fr";
+      return "https://www.youtube.com/embed/-GpxKKgoWWg?start=" + start + "&autoplay=1&rel=0&hl=" + lang;
+    };
+    const closePlayer = () => {
+      if (player.open) player.close();
+      frame.src = "";
+    };
+    document.getElementById("player-close").addEventListener("click", closePlayer);
+    player.addEventListener("click", (event) => {
+      const rect = player.getBoundingClientRect();
+      const inside = event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
+      if (!inside) closePlayer();
+    });
+    player.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      closePlayer();
+    });
+    for (const link of document.querySelectorAll("a.watch")) {
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        playerStart = parseInt(new URL(link.href).searchParams.get("t"), 10) || 0;
+        frame.src = playerSrc(playerStart);
+        player.showModal();
+      });
+    }
+    for (const button of langButtons) {
+      button.addEventListener("click", () => {
+        if (player.open) frame.src = playerSrc(playerStart);
+      });
+    }
+  </script>
+</body>
+</html>

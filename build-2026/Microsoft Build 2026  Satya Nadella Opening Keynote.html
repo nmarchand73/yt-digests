@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="fr" data-lang="fr">
+<head>
+  <script>
+    try { if (localStorage.getItem("digest-lang") === "en") document.documentElement.dataset.lang = "en"; } catch (error) {}
+  </script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L'écosystème de la frontière — Microsoft Build 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,620&family=Figtree:ital,wght@0,400;0,560;0,650;1,460&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #f4f0e8;
+      --sheet: #fffdf9;
+      --ink: #1c1915;
+      --soft: #4a453c;
+      --muted: #6f685e;
+      --line: #e4dcd0;
+      --copper: #8d3d16;
+      --copper-soft: #f6e6da;
+      --night: #12151c;
+      --night-ink: #f6f1e8;
+      --night-muted: #c9c0b3;
+      --display: "Fraunces", "Iowan Old Style", Palatino, Georgia, serif;
+      --sans: "Figtree", "Avenir Next", "Segoe UI", sans-serif;
+      --rail: 15.5rem;
+      --measure: 42rem;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 1.0625rem;
+      line-height: 1.6;
+    }
+    a { color: inherit; }
+    .progress {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 3px;
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      background: var(--copper);
+      z-index: 20;
+    }
+    .hero {
+      background: var(--paper);
+    }
+    .hero img {
+      display: block;
+      width: 100%;
+      height: min(62vh, 640px);
+      object-fit: cover;
+      object-position: center 26%;
+    }
+    html[data-lang="en"] .hero h1 { font-size: 0; letter-spacing: 0; }
+    html[data-lang="en"] .hero h1 .en-title {
+      display: block;
+      font-size: clamp(3rem, 7vw, 5.4rem);
+      line-height: 0.94;
+      letter-spacing: -0.035em;
+      font-weight: 500;
+    }
+    .hero-copy {
+      width: min(76rem, calc(100% - 2.5rem));
+      margin: 0 auto;
+      padding: 2.2rem 0 0.2rem;
+      color: var(--ink);
+    }
+    .kicker {
+      margin: 0 0 0.7rem;
+      font-size: 0.78rem;
+      font-weight: 650;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--copper);
+    }
+    h1 {
+      margin: 0;
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(3rem, 7vw, 5.4rem);
+      line-height: 0.94;
+      letter-spacing: -0.035em;
+    }
+    .subtitle {
+      margin: 0.85rem 0 0;
+      max-width: 34rem;
+      font-family: var(--display);
+      font-size: clamp(1.25rem, 2vw, 1.65rem);
+      font-weight: 500;
+      line-height: 1.25;
+    }
+    .byline {
+      margin: 1rem 0 0;
+      max-width: 40rem;
+      color: var(--soft);
+    }
+    .links { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.3rem; }
+    .links a {
+      text-decoration: none;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.92rem;
+      background: var(--sheet);
+    }
+    .links a:hover { border-color: var(--copper); }
+    .layout {
+      width: min(76rem, calc(100% - 2.5rem));
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: var(--rail) minmax(0, 1fr);
+      gap: 3rem;
+      padding: 3rem 0 5rem;
+    }
+    .rail {
+      position: sticky;
+      top: 1.4rem;
+      align-self: start;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      max-height: calc(100vh - 2rem);
+      overflow: auto;
+      padding-right: 0.4rem;
+    }
+    .rail a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.92rem;
+      padding: 0.28rem 0;
+      border-left: 2px solid transparent;
+      padding-left: 0.7rem;
+    }
+    .rail a[aria-current="true"] {
+      color: var(--ink);
+      border-left-color: var(--copper);
+    }
+    .rail .group {
+      margin: 0.85rem 0 0.2rem;
+      padding-left: 0.7rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    main { min-width: 0; }
+    .story {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 2rem;
+      align-items: end;
+      padding-bottom: 2.5rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .story h2, .brief h2, .questions h2 {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin: 0 0 1rem;
+    }
+    .time {
+      color: var(--copper);
+      font-weight: 650;
+      text-decoration: none;
+      font-size: 0.92rem;
+    }
+    .time:hover { text-decoration: underline; }
+    .pull {
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      font-weight: 500;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+    }
+    .brief { padding: 2.6rem 0; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.8rem;
+      margin: 0 0 1.6rem;
+      padding: 0;
+      list-style: none;
+    }
+    .stats li {
+      background: var(--sheet);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      padding: 0.9rem 0.85rem 0.8rem;
+    }
+    .stats strong {
+      display: block;
+      font-family: var(--display);
+      font-size: 1.7rem;
+      font-weight: 560;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .stats span { display: block; margin-top: 0.4rem; color: var(--muted); font-size: 0.86rem; }
+    .brief ol, .questions ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.85rem; }
+    .brief li, .questions li {
+      background: var(--sheet);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      padding: 1rem 1.1rem;
+    }
+    .point {
+      padding: 2.4rem 0;
+      border-top: 1px solid var(--line);
+    }
+    .point h3 {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(1.6rem, 3vw, 2.15rem);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin: 0.35rem 0 0.8rem;
+    }
+    .num {
+      font-variant-numeric: tabular-nums;
+      color: var(--copper);
+      font-weight: 650;
+      font-size: 0.86rem;
+      letter-spacing: 0.08em;
+    }
+    p { margin: 0 0 0.9rem; max-width: var(--measure); }
+    .brief li p, .questions li p { margin: 0; max-width: none; }
+    .lang-switch {
+      position: fixed;
+      top: 0.85rem;
+      right: 1rem;
+      z-index: 25;
+      display: flex;
+      gap: 0.15rem;
+      padding: 0.2rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--sheet);
+      box-shadow: 0 8px 24px rgba(28, 25, 21, 0.08);
+    }
+    .lang-switch button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 650;
+      padding: 0.38rem 0.8rem;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lang-switch button[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--paper);
+    }
+    html[data-lang="fr"] .en,
+    html[data-lang="fr"] .en-title { display: none !important; }
+    html[data-lang="en"] .fr { display: none; }
+    html[data-lang="en"] main p:not(.en):not(.num):not(.spoken) { display: none; }
+    .passage { margin-top: 1.35rem; max-width: var(--measure); }
+    .passage summary {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.65rem;
+      cursor: pointer;
+      list-style: none;
+      color: var(--copper);
+      font-weight: 650;
+      font-size: 0.92rem;
+    }
+    .passage summary::-webkit-details-marker { display: none; }
+    .passage summary::before {
+      content: "";
+      width: 0.42rem;
+      height: 0.42rem;
+      border-right: 1.5px solid currentColor;
+      border-bottom: 1.5px solid currentColor;
+      transform: translateY(-0.1rem) rotate(-45deg);
+    }
+    .passage[open] summary::before { transform: translateY(0.05rem) rotate(45deg); }
+    .passage .range {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.2rem 1rem;
+      margin: 0.85rem 0 0;
+      color: var(--ink);
+      font-size: 0.98rem;
+      font-weight: 400;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+    .passage .watch {
+      color: var(--ink);
+      font-weight: 400;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      text-underline-offset: 0.18em;
+    }
+    .passage .stamp {
+      color: var(--ink);
+      font-weight: 400;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+    .passage .spoken {
+      margin: 0.8rem 0 0;
+      max-width: var(--measure);
+      color: var(--ink);
+      font-size: 1.0625rem;
+      font-weight: 400;
+      line-height: 1.65;
+    }
+    html[data-lang="en"] p.en { color: inherit; font-style: normal; }
+    html[data-lang="en"] .story h2,
+    html[data-lang="en"] .brief h2,
+    html[data-lang="en"] .questions h2,
+    html[data-lang="en"] .point h3 { font-size: 0; letter-spacing: 0; }
+    html[data-lang="en"] .en-title {
+      display: block;
+      margin-top: 0;
+      color: inherit;
+      font-style: normal;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+    }
+    html[data-lang="en"] .story h2 .en-title,
+    html[data-lang="en"] .brief h2 .en-title,
+    html[data-lang="en"] .questions h2 .en-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.05;
+    }
+    html[data-lang="en"] .point h3 .en-title {
+      font-size: clamp(1.6rem, 3vw, 2.15rem);
+      line-height: 1.15;
+    }
+    html[data-lang="en"] figcaption { font-size: 0; }
+    html[data-lang="en"] figcaption .en {
+      display: block;
+      font-size: 0.92rem;
+      font-style: normal;
+      color: var(--muted);
+    }
+    html[data-lang="en"] .stats li > span { font-size: 0; }
+    html[data-lang="en"] .stats .en {
+      display: block;
+      margin-top: 0.4rem;
+      font-size: 0.86rem;
+      font-style: normal;
+      color: var(--muted);
+    }
+    figure { margin: 1.2rem 0 0.4rem; }
+    figure img {
+      width: 100%;
+      display: block;
+      border-radius: 1rem;
+      background: var(--night);
+      cursor: zoom-in;
+    }
+    figcaption { margin-top: 0.55rem; color: var(--muted); font-size: 0.92rem; }
+    blockquote {
+      margin: 1.1rem 0 0;
+      padding: 0 0 0 1rem;
+      border-left: 2px solid var(--copper);
+      font-family: var(--display);
+      font-size: 1.28rem;
+      line-height: 1.35;
+      max-width: 36rem;
+    }
+    .questions { padding-top: 2.4rem; }
+    footer {
+      width: min(76rem, calc(100% - 2.5rem));
+      margin: 0 auto 3rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 21, 28, 0.92);
+      display: none;
+      place-items: center;
+      padding: 2rem;
+      z-index: 30;
+    }
+    .lightbox.open { display: grid; }
+    .lightbox img { max-width: min(1200px, 100%); max-height: 88vh; border-radius: 0.6rem; }
+    .lightbox button {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      border: 0;
+      background: transparent;
+      color: white;
+      font: inherit;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .player {
+      width: min(960px, calc(100vw - 2.5rem));
+      max-height: calc(100vh - 2.5rem);
+      margin: auto;
+      padding: 0;
+      border: 0;
+      border-radius: 0.8rem;
+      background: #000;
+      overflow: hidden;
+    }
+    .player::backdrop { background: rgba(18, 21, 28, 0.88); }
+    .player-frame { aspect-ratio: 16 / 9; }
+    .player-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+    .player-close {
+      position: absolute;
+      top: 0.7rem;
+      right: 0.7rem;
+      z-index: 1;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(18, 21, 28, 0.72);
+      color: white;
+      font: inherit;
+      font-size: 0.92rem;
+      padding: 0.35rem 0.75rem;
+      cursor: pointer;
+    }
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; gap: 1.5rem; }
+      .rail { position: static; flex-direction: row; flex-wrap: wrap; max-height: none; gap: 0.4rem 0.8rem; }
+      .rail .group { width: 100%; margin: 0.4rem 0 0; padding-left: 0; }
+      .rail a { border-left: 0; padding-left: 0; }
+      .story, .stats { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+  <div class="lang-switch" role="group" aria-label="Langue">
+    <button type="button" data-lang="fr" aria-pressed="true">Français</button>
+    <button type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
+  <header class="hero">
+    <img src="Microsoft%20Build%202026%20%20Satya%20Nadella%20Opening%20Keynote.frames/frame-02-10.jpg" alt="La pile de Build : sécurité, outils, runtime, la bande verte Models · Context · Tools, l&#x27;infrastructure en dessous" />
+    <div class="hero-copy">
+      <p class="kicker">Microsoft Build 2026</p>
+      <h1>L'écosystème de la frontière<span class="en-title" lang="en">The frontier ecosystem</span></h1>
+      <p class="subtitle">Microsoft Build 2026 | Satya Nadella Opening Keynote</p>
+      <p class="byline">Satya Nadella, Chairman and CEO · Jensen Huang · Mustafa · Microsoft</p>
+      <div class="links">
+        <a href="https://www.youtube.com/watch?v=FFMm454fxNA">YouTube · 2:22:55</a>
+        <a href="https://www.youtube.com/watch?v=FFMm454fxNA&amp;t=130s"><span class="fr">L'ouverture</span><span class="en">The opening</span> · 2:10</a>
+        <a href="Microsoft%20Build%202026%20%20Satya%20Nadella%20Opening%20Keynote.md">Transcript</a>
+      </div>
+    </div>
+  </header>
+  <div class="layout">
+    <nav class="rail" aria-label="Sommaire">
+            <a href="#histoire"><span class="fr">L'ouverture</span><span class="en">The opening</span></a>
+      <a href="#bref"><span class="fr">En bref</span><span class="en">In brief</span></a>
+      <span class="group">Points</span>
+      <a href="#p1">01 · <span class="fr">Le bord</span><span class="en">The edge</span></a>
+      <a href="#p2">02 · <span class="fr">Les watts</span><span class="en">The watts</span></a>
+      <a href="#p3">03 · <span class="fr">Solara</span><span class="en">Solara</span></a>
+      <a href="#p4">04 · <span class="fr">11 000</span><span class="en">11,000</span></a>
+      <a href="#p5">05 · <span class="fr">Web IQ</span><span class="en">Web IQ</span></a>
+      <a href="#p6">06 · <span class="fr">MXC</span><span class="en">MXC</span></a>
+      <a href="#p7">07 · <span class="fr">94 JPEG</span><span class="en">94 JPEGs</span></a>
+      <a href="#p8">08 · <span class="fr">Copilot</span><span class="en">Copilot</span></a>
+      <a href="#p9">09 · <span class="fr">Le dur</span><span class="en">The hard part</span></a>
+      <a href="#p10">10 · <span class="fr">Autopilots</span><span class="en">Autopilots</span></a>
+      <a href="#p11">11 · <span class="fr">La firme</span><span class="en">The firm</span></a>
+      <a href="#p12">12 · <span class="fr">Le beurre</span><span class="en">The butter</span></a>
+      <a href="#p13">13 · <span class="fr">Discovery</span><span class="en">Discovery</span></a>
+      <a href="#p14">14 · <span class="fr">Majorana 2</span><span class="en">Majorana 2</span></a>
+      <a href="#questions">Questions</a>
+    </nav>
+    <main>
+      <section class="story" id="histoire">
+        <div>
+          <p class="num"><a class="time" href="https://www.youtube.com/watch?v=FFMm454fxNA&amp;t=130s">2:10</a></p>
+          <h2>Participer, pas collectionner les pièces<span class="en-title" lang="en">Take part. Do not collect the pieces.</span></h2>
+        <p>San Francisco, Build. La conférence sert à voir le déplacement technique et la pile qui vient avec. Satya pose la seule chose à retenir : comment participer pleinement à l&#x27;écosystème d&#x27;intelligence de frontière. La valeur se construit, se compose et se crée au-dessus de la plateforme.</p>
+        <p class="en" lang="en">San Francisco, Build. The conference is for seeing the technical shift and the stack that comes with it. Satya sets the one thing to keep: how to participate fully in the frontier intelligence ecosystem. The value is what you build, compound, and create on top of the platform.</p>
+        <p>L&#x27;écran déroule la pile. Sécurité et observabilité au-dessus. Outils de développement. Runtime des agents. Une bande verte, Models · Context · Tools. L&#x27;infrastructure en dessous, que le présentateur masque en partie. Il commence au bord, parce que le parc de NPU, de GPU et de CPU est déjà là. Outlook résume en local. PowerPoint, Teams en super-résolution, Adobe aussi, via Windows ML.</p>
+        <p class="en" lang="en">The screen unrolls the stack. Security and observability on top. Developer tools. The agent runtime. A green band, Models · Context · Tools. Infrastructure underneath, partly hidden by the speaker. He starts at the edge, because the installed base of NPUs, GPUs, and CPUs is already there. Outlook summarizes locally. PowerPoint, Teams super resolution, Adobe too, through Windows ML.</p>
+        <figure>
+          <img loading="lazy" src="Microsoft%20Build%202026%20%20Satya%20Nadella%20Opening%20Keynote.frames/frame-02-10.jpg" alt="La pile de Build : sécurité, outils, runtime, la bande verte Models · Context · Tools, l&#x27;infrastructure en dessous" />
+          <figcaption>La pile de Build : sécurité, outils, runtime, la bande verte Models · Context · Tools, l&#x27;infrastructure en dessous<span class="en" lang="en">The Build stack: security, tools, runtime, the green Models · Context · Tools band, infrastructure underneath</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Their words</span></summary>
+          <div class="range"><span class="stamp">00:50</span> – <span class="stamp">03:33</span><a class="watch" href="https://www.youtube.com/watch?v=FFMm454fxNA&amp;t=50s"><span class="fr">Voir à 00:50</span><span class="en">Watch at 00:50</span></a></div>
+          <p class="spoken">Good morning. It is fantastic to be back in San Francisco build. It is always fun to be a developer conference to see great change. Developer conferences are always about understanding tech shifts and understanding the new stack. It is also about really coming to grips with the new opportunity for us as developers, for the companies we work at as well as the broader world. Today we are going to unpack this. This conference is all about that.</p>
+          <p class="spoken">If there is one key take away it would be this, how do you all participate fully in this frontier intelligence ecosystem. It is not about any one piece of technology you hear about or even the platform itself, it is about the value that you can build, you can compound, you can create on top of the platform. That&#x27;s what the conference will be about and that&#x27;s what we will focus on.</p>
+          <p class="spoken">Let&#x27;s take a look at this AI stack this conference is going to unpack in a great amount of detail. It starts with ubiquitous compute fabric that expands the edge and the cloud. You then have this layer which is the emerging layer where you have the models, you have context, you have the tools, the models can access, and then you have the run time where you deploy the agents and applications that you build on top of the content player and model layer. Of course you have the best tooling to do all of this and you have the security and compliance and governance. That&#x27;s the simplest form.</p>
+          <p class="spoken">Let&#x27;s start where it all starts which is infrastructure. In fact let&#x27;s start at the edge with windows. The amount of compute there is, at the edge is actually astounding. Think about every NPU, GPU, CPU even, every PC we ask ourselves one simple question. Can we do that with this era of AI. In some sense we are delivering that already.</p>
+          <p class="spoken">When you look at something like outlook summarized it is using on board AI locally. Same thing with PowerPoint all text. Or teams super resolution. It is just not Microsoft. It is Adobe effects or premier. Using windows ML in order to happen to all of this compute power is to expand the scope of windows ML and windows AI. You now are full install base of GPUs you can get to.</p>
+        </details>
+        </div>
+        <blockquote class="pull">It is about the value that you can build, you can compound, you can create on top of the platform.</blockquote>
+      </section>
+      <section class="brief" id="bref">
+        <h2>En bref<span class="en-title" lang="en">In brief</span></h2>
+        <ul class="stats">
+          <li><strong>11 000+</strong><span>modèles au catalogue<span class="en" lang="en">models in the catalog</span></span></li>
+          <li><strong>500</strong><span>data centers, et plus<span class="en" lang="en">data centers, and more</span></span></li>
+          <li><strong>1 PFLOP</strong><span>sur le Spark, à l'oral<span class="en" lang="en">on Spark, out loud</span></span></li>
+          <li><strong>97 %</strong><span>sur AIME, à l'écran<span class="en" lang="en">on AIME, on the screen</span></span></li>
+          <li><strong>20 s</strong><span>de vie moyenne<span class="en" lang="en">mean lifetime</span></span></li>
+        </ul>
+        <ol>
+          <li><p>La journée demande de participer à l&#x27;écosystème, et de composer de la valeur au-dessus de la pile.</p><p class="en" lang="en">The day asks you to take part in the ecosystem, and to compound value on top of the stack.</p></li>
+          <li><p>Au bord, Windows AI s&#x27;étend à tout le parc. Le Surface RTX Spark Dev Box est annoncé comme machine de rêve : 1 pétaflop, 128 Go de mémoire unifiée, des millions de tokens en local.</p><p class="en" lang="en">At the edge, Windows AI reaches the whole installed base. The Surface RTX Spark Dev Box is announced as the dream machine: 1 petaflop, 128 GB of unified memory, millions of tokens locally.</p></li>
+          <li><p>Le cloud se juge en tokens par dollar par watt, après la permission des communautés. L&#x27;écran Foundry affiche 11 000 modèles et plus. La légende automatique dit autre chose, et ne colle pas.</p><p class="en" lang="en">The cloud is judged in tokens per dollar per watt, after the communities give permission. The Foundry screen reads 11,000 models and more. The auto-caption says something else, and it does not match.</p></li>
+          <li><p>Le confinement des agents entre dans Windows. OpenClaw demande d&#x27;effacer le bureau : 94 JPEG sont encore là. L&#x27;app GitHub Copilot lance des sessions en parallèle, puis les mène jusqu&#x27;au merge.</p><p class="en" lang="en">Agent containment moves into Windows. OpenClaw is told to wipe the desktop: 94 JPEGs are still there. The GitHub Copilot app starts sessions in parallel, then carries them through to merge.</p></li>
+          <li><p>La suite est une machine à grimper pour chaque entreprise. MAI-Thinking-1 affiche 97 % sur AIME. Majorana 2 affiche 20 secondes de durée de vie moyenne. Satya ferme sur deux récits, et dit que le travail est de rendre le second vrai.</p><p class="en" lang="en">What follows is a hill-climbing machine for each company. MAI-Thinking-1 shows 97% on AIME. Majorana 2 shows a 20-second mean lifetime. Satya closes on two stories, and says the job is to make the second one true.</p></li>
+        </ol>
+      </section>
+      <article class="point" id="p1">
+        <p class="num">01 · <a class="time" href="https://www.youtube.com/watch?v=FFMm454fxNA&amp;t=253s">4:13</a></p>
+        <h3>### 1. L&#x27;intelligence non mesurée, sur la machine<span class="en-title" lang="en">### 1. Unmetered intelligence, on the machine</span></h3>
+        <p>Le slide annonce l&#x27;extension des Windows AI APIs à davantage de PC : CPU, GPU, NPU, l&#x27;IA sur l&#x27;appareil, la super-résolution, la reconnaissance vocale. Deux modèles locaux arrivent, Ion instruct et Ion plan. La boucle agentique tourne avec des outils, sans aller-retour vers le cloud. Qualcomm couvre le haut de gamme et des PC sous 500 dollars. Le SoC suivant de NVIDIA réunit CPU, GPU et IA, avec mémoire unifiée.</p>
+        <p class="en" lang="en">The slide announces Windows AI APIs expanding to more PCs: CPU, GPU, NPU, on-device AI, super resolution, speech recognition. Two local models arrive, Ion instruct and Ion plan. The agentic loop runs with tools, without a round trip to the cloud. Qualcomm covers the high end and PCs under 500 dollars. NVIDIA&#x27;s next SoC brings CPU, GPU, and AI together, with unified memory.</p>
+        <p>Puis il pousse l&#x27;architecture. Le Surface RTX Spark Dev Box est la machine de rêve : 1 pétaflop de calcul IA, 20 cœurs, 128 Go de mémoire unifiée. Il y a une liste d&#x27;attente, et Satya dit qu&#x27;il y est aussi. Windows arrive sur la station DGX, un centre de données de bureau capable d&#x27;un modèle d&#x27;un trillion de paramètres. Kayla montre le Windows calme, la barre verticale, le terminal intelligent, 3,4 millions de tokens sur l&#x27;appareil, 90 Go de RAM pris par le GPU. Jensen, depuis Taipei, reprend le fil : le PC passe d&#x27;un outil à un assistant qui code pendant qu&#x27;on est ailleurs. Un modèle de quelques centaines de milliards de paramètres, au format NVFP4, tient dans les 128 Go.</p>
+        <p class="en" lang="en">Then he pushes the architecture. The Surface RTX Spark Dev Box is the dream machine: 1 petaflop of AI compute, 20 cores, 128 GB of unified memory. There is a waitlist, and Satya says he is on it. Windows comes to the DGX station, a desktop data center that can run a trillion-parameter model. Kayla shows the calm Windows, the vertical taskbar, the intelligent terminal, 3.4 million tokens on the device, 90 GB of RAM taken by the GPU. Jensen, from Taipei, picks up the thread: the PC moves from a tool to an assistant that codes while you are away. A model of a couple of hundred billion parameters, in the NVFP4 format, fits in the 128 GB.</p>
+        <figure>
+          <img loading="lazy" src="Microsoft%20Build%202026%20%20Satya%20Nadella%20Opening%20Keynote.frames/frame-04-13.jpg" alt="« Expanding Windows AI APIs to more PCs », CPU, GPU, NPU" />
+          <figcaption>« Expanding Windows AI APIs to more PCs », CPU, GPU, NPU<span class="en" lang="en">&quot;Expanding Windows AI APIs to more PCs&quot;, CPU, GPU, NPU</span></figcaption>
+        </figure>
+        <blockquote>The PC evolved from a personal computer to personal AI.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Their words</span></summary>
+          <div class="range"><span class="stamp">04:13</span> – <span class="stamp">17:47</span><a class="watch" href="https://www.youtube.com/watch?v=FFMm454fxNA&amp;t=253s"><span class="fr">Voir à 04:13</span><span class="en">Watch at 04:13</span></a></div>
+          <p class="spoken">I am thrilled every developer out there can count on building for local on board AI and then have it run across all of the install base. Now if you are -- we are also announcing two cool models that are all going to run on windows in INVOX. Eye on instruct, it is a great reasoning model. We have the planning model eye -- Ion plan.</p>
+          <p class="spoken">You have a full local agentic loop you can give it tools access and build a fully agentic applications without having to run trip to the cloud. In order to really push the limits, realize this unmetered intelligence, there is a lot of hardware that we are adding too. We are thrilled to see the innovation through the ecosystem. The stuff from Intel is exciting to see.</p>
+          <p class="spoken">Qualcomm announced two sets of things which are great one on the high end snap dragon X on the lower end to sub 500PCs. Of course that brings us to inn NVIDIA. This is next generation SOC for PCs. It brings together the CPU the GPU as well as AI capabilities into a single SOC. It includes unified memory, architecture and also integrated DRTM. You have the SOC coming together.</p>
+          <p class="spoken">One we build is the Surface Ultra it is a beautiful device. It brings the power of inn NVIDIA together with the design and Craftsman ship of Surface, 128 giga bites of unified memory. Beautiful 2,000 display, and it has an all day battery life. Excited to see this later in the fall.</p>
+          <p class="spoken">It is wonderful to see all of the designs from all of the OEM partners building and taking advantage of the SOC and the new platform and bringing out pretty exciting machines that are going to be all available come this fall. So, of course, we said, okay, this is fantastic.</p>
+          <p class="spoken">What can we do next? We said, let&#x27;s try and push this. Push the architecture to its limit for developers. What if we could just Max the compute, Max the memory, build out that developer machine that is the dream machine, and that&#x27;s what we are announcing today. Surface RTX, dev VOX. Let&#x27;s roll the video. \[Music\]</p>
+          <p class="spoken">It is truly a dream machine. It has 1 Peta flop of AI compute. 20CPU cores. All of those things have 128 giga bites of unified memory access. So super excited. I am on the wait list as well, there&#x27;s a wait list. We will get there. \[Laughter\] So then we said why stop there? We said what if we did one more thing? In fact I think Jensen did that already. He said windows is coming to the DGX station. I describe it as the desktop data center which you can have running a 1 trillion model locally. It is close to what we perhaps had when we built GPT-5 or 3 one of the first super computers. It is crazy to think we have come this far with where you can have a data center on your desktop.</p>
+          <p class="spoken">We are extending the developer end points to the cloud. Windows 365 has the developer distribution that is optimized for developer productivity in the cloud that&#x27;s windows 365 that I use every day. It is about making windows whether it is on the laptop, desktop, the cloud wherever the best place to build. And so to that end we have tons and tons of updates.</p>
+          <p class="spoken">We have starting -- we are starting with the favorite things for all of us, which is distraction 3 dev environment. We are introducing an intelligent terminal that has built in GitHub Copilot. Copilot intelligence. Of course lots and lots of Linux love for windows now. You have 70 plus utilities. Grab in full glory is now available for regular windows access. 70 plus utilities as I said. All of that is coming to windows. We are also bringing that you love. Home brew will be on native as well.</p>
+          <p class="spoken">Switching all of this. Having first class support for containers while will hp -- will really help us when developing locally. Showing you all of this on new surface on RTX. I wanted to invite up on stage Kayla to take a spin through all of the Dev tools.</p>
+          <p class="spoken">Kayla, go ahead. \[Applause\] Our team has been working hard to make Windows a great place for development. Today I am going to show you major improvements and delighters you can try out today. What we have here is the default experience on the Surface RTX Spark DevBox.</p>
+          <p class="spoken">It is calm. No news feed no widgets popping up no notifications. We are in dark mode of course. I am ready to start development. There&#x27;s one thing I would like to change. I like to put my task bar on the left. Let me jump into my task bar settings using run which is built with power tools xand pallet. No I want it all of the way on the left.</p>
+          <p class="spoken">There we go. After popular demand we are excited to announce vertical task bar is available in Windows insider build. The new surfaSurface RTX Spark bunch of tools already installed like python and node. All developer goodness all in one file. If you want the same experience on your device we are making this file available to everyone right now. We have a public repo set up with configuration file and how to apply it.</p>
+          <p class="spoken">It will make adjustments to windows and install all of the tools. One cool thing I have running here is power toys new utility called grab and move. Hold ality and move the window around from anywhere. You can enable end task which let&#x27;s you end the process without having to open task manager. Let me jump into my Dev drive. It runs with defender running in async and authorize performance when comes to developer scenarios.</p>
+          <p class="spoken">Get aware. We have stuff like last name change message status of each file and the branch name is on the bottom left. So now let&#x27;s get started building and open our terminal. It helps working with agents even more seamless. When you install intelligent terminal you can pick your favorite agent. I am using GitHub Copilot today. You can use which ever agent speaks to you.</p>
+          <p class="spoken">In intelligent terminal I have terminal pane at the top and agent working on the bottom. I, work between them while the agent helps along the way. Here is an air being generated. Agent pain is able to detect it and provide a fix which is great when I don&#x27;t understand the sin tax. I am working on open claw I have worked it using WSL container.</p>
+          <p class="spoken">It is a native container experience on Windows plus it can leverage the GPU. It can reference your existing container files just like the one in open claw project. This is open in Microsoft edit got sin tax highlighting and latest version. You can see the container running with container command. Since we are on the topic of WSL there is a profile that is comfortable for those using tools like star, CSH and home brew.</p>
+          <p class="spoken">It has all of the favorite utilities and available in the repo I showed earlier and includes B top one of my favorites. The Surface RTX Spark serves large local models for coding. I have done development with 120 billion parameter model which most machines can&#x27;t load. We can see how many tokens I have used locally. 3.4 million tokens leveraged on the device itself. We can kickoff agents using fleet.</p>
+          <p class="spoken">Just so you don&#x27;t have to watch me type I am going to use Copilot voice feature which is leveraging its own local model. I will hold face for it and tell it what I want it to do. Find any console dot right line calls in the tray and node projects and convert them to the standard logger used elsewhere in the code base.</p>
+          <p class="spoken">There we go. The main agent will delegate sub agent tasks of appropriate complexity to the local model use liesing GPU and making it cost efficient. As developers while debugging we are looking through log files to diagnose any issues. Finding the location of the log files is a challenge. I would love to be able to type something like grep log and find them all.</p>
+          <p class="spoken">Sweet. On top of already adding curl, car and pseudo to windows now we are adding over 75 command line utilities like end, be head, tail and touch for those of us who love to live in the terminal. So I found all of my log files, but now having to pars them is the second challenge. I have had eye on instruct practically performing analyses on my log files this whole time.</p>
+          <p class="spoken">Now I can quickly diagnose anything that has gone wrong in my development, plus I don&#x27;t have to worry about token usage since it is all local. We can take a look at the machinery sources. Models are loaded you can see 90 gigs of ram being utilized by the GPU using the full power of RTX Spark. We were able to use them simultaneously unmetered going through the dev flow without a hitch.</p>
+          <p class="spoken">That&#x27;s huge. \[Applause\] So I know you are going to love what the team has been working on. We hope it gives you a glimpse of what&#x27;s possible on windows today and where we are headed next. Thank you. Back to you Satya.</p>
+        </details>
+      </article>
+      <article class="point" id="p2">
+        <p class="num">02 · <a class="time" href="https://www.youtube.com/watch?v=FFMm454fxNA&amp;t=1150s">19:10</a></p>
+        <h3>D&#x27;abord la permission, ensuite les watts<span class="en-title" lang="en">Permission first, then the watts</span></h3>
+        <p>L&#x27;équation reste tokens par dollar par watt : des électrons d&#x27;un côté, des tokens de l&#x27;autre. Avant les systèmes, Satya pose la permission des communautés. Le slide tient en cinq cases. Payer pour que les data centers n&#x27;augmentent pas le prix de l&#x27;électricité. Minimiser l&#x27;eau, et en rendre plus qu&#x27;on en consomme. Créer des emplois. Ajouter à l&#x27;assiette fiscale, hôpitaux, écoles, parcs, bibliothèques. Former localement, et financer les associations.</p>
+        <p class="en" lang="en">The equation stays tokens per dollar per watt: electrons on one side, tokens on the other. Before the systems, Satya sets the permission of the communities. The slide is five boxes. Pay so the data centers do not raise the price of electricity. Minimize water, and replenish more than is used. Create jobs. Add to the tax base: hospitals, schools, parks, libraries. Train locally, and fund the nonprofits.</p>
+        <p>Azure dépasse 500 data centers. Plus de capacité a été ajoutée en 18 mois que pendant la première décennie. Trois charges dominent : l&#x27;entraînement, l&#x27;inférence, le runtime des agents. Fairwater, entre la Géorgie et le Wisconsin, est conçu pour l&#x27;IA, avec NVIDIA. La boucle de refroidissement fermée vise zéro consommation d&#x27;eau : l&#x27;usage d&#x27;une année équivaut, dit-il, à celui d&#x27;un restaurant. Maia 200, en Arizona, livrerait 30 % de tokens par dollar de plus que le GPU de tête, et servira Microsoft 365 Copilot. Pour les agents, le CPU redevient critique, jusqu&#x27;à un ratio d&#x27;un pour un. Cobalt 200 est en préversion. Sur des traces de GitHub Copilot : 33 % de latence en moins, 14 % plus vite, 23 % de débit en plus.</p>
+        <p class="en" lang="en">Azure spans more than 500 data centers. More capacity was added in 18 months than in the first decade. Three workloads dominate: training, inference, and the agent runtime. Fairwater, across Georgia and Wisconsin, is designed for AI, with NVIDIA. The closed cooling loop aims at zero water consumption: a year&#x27;s use, he says, equals one restaurant. Maia 200, in Arizona, would deliver 30% more tokens per dollar than the leading GPU, and will power Microsoft 365 Copilot. For agents, the CPU becomes critical again, toward a one-to-one ratio. Cobalt 200 is in preview. On GitHub Copilot traces: 33% lower latency, 14% faster, 23% more throughput.</p>
+        <p>Jensen décrit la suite. Hopper pour le pré-entraînement, Grace Blackwell pour le post-entraînement et l&#x27;inférence, Vera Rubin pour les agents. Microsoft aurait le plus grand parc de Grace Blackwell. Le coût du token aurait baissé d&#x27;un ordre de grandeur, environ 30 fois, face à Hopper. Vera, le CPU, est dessiné pour la latence des agents, là où les CPU d&#x27;avant étaient dessinés pour des humains. Les commits GitHub auraient triplé en quelques mois. Les agents sont impatients : Fabric, SQL, Spark, graphes, tout doit être accéléré.</p>
+        <p class="en" lang="en">Jensen describes what comes next. Hopper for pretraining, Grace Blackwell for post-training and inference, Vera Rubin for agents. Microsoft would have the largest Grace Blackwell fleet. Token cost would have fallen by an order of magnitude, about 30 times, against Hopper. Vera, the CPU, is designed for the latency agents want, where earlier CPUs were designed for humans. GitHub commits would have tripled in a few months. Agents are impatient: Fabric, SQL, Spark, graphs, all of it has to be accelerated.</p>
+        <figure>
+          <img loading="lazy" src="Microsoft%20Build%202026%20%20Satya%20Nadella%20Opening%20Keynote.frames/frame-19-10.jpg" alt="Le plan « community-first » : électricité, eau, emplois, impôts, formation" />
+          <figcaption>Le plan « community-first » : électricité, eau, emplois, impôts, formation<span class="en" lang="en">The community-first plan: electricity, water, jobs, taxes, training</span></figcaption>
+        </figure>
+        <blockquote>In the past CPUs were designed for humans. Agents want low latency.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Their words</span></summary>
+          <div class="range"><span class="stamp">17:57</span> – <span class="stamp">36:45</span><a class="watch" href="https://www.youtube.com/watch?v=FFMm454fxNA&amp;t=1077s"><span class="fr">Voir à 17:57</span><span class="en">Watch at 17:57</span></a></div>
+          <p class="spoken">That&#x27;s the beginning of unmetered intelligence having the models and agents using the models work in parallel to what you are doing in the cloud. That&#x27;s what the platform enables as first class. Let&#x27;s move to the cloud. The driving equation for us remains the same, which is tokens per dollar per watt.</p>
+          <p class="spoken">How do we optimize around this? When we think about the systems problem we think about electrons coming on one end and tokens on the other end and how do we think about the systems optimization end-to-end. It starts with the data center design itself. The core compute, storage, network. All of the accelerators that are going to accelerate each of the components.</p>
+          <p class="spoken">How do you think about the DC to DC connectivity and networking as well as the off load to something like the local compute. That&#x27;s the sort of systems challenge. But before we even get into all of the systems and the technology and the innovation, perhaps the most important design criteria for us is how do we earn the permission from the communities in which we are building these data centers.</p>
+          <p class="spoken">That&#x27;s where these principles ground us and focus us. How do we ensure that the DCs do not increase the electro city prices. Making sure we are using water use. Creating jobs for the local residents. Adding to the tax base. Making sure we are strengthening communities by investing in had local training and the nonprofits in the area. Only when we live up to the principles do the hard work is when we innovate and build.</p>
+          <p class="spoken">We have been doing a lot of data center build up. Today Azure spans more than 500 data centers in the region. We have the most expansive hyperscaler footprint out there. We have added more data center capacity in the last 18 months than the first decade of to put that in perspective. We built out the cloud infrastructure for hetero genius workloads that span the enterprise.</p>
+          <p class="spoken">When you look at what we are building when you think of all of the gigawatts that are going to come on-line we have three dominant workloads. There is training, inference and the agent run time. These are three dominant workloads. In fact when you look at fair water it was sort of our first AI super factory. It spanned two regions, Georgia and Wisconsin. The entire system was designed from the ground up for AI.</p>
+          <p class="spoken">We worked in fact very closely with inn NVIDIA on this. It is a two-story architecture that lets us he goes -- essentially put the number of GPU densely with network access. Means you really got fantastic higher performance networking, lower latency and more band width across the entire cluster. We are rethinking even the power delivery. Pou do -- how do we deliver 100 kilowatts her row with the conversion loss to the grid to silicon.</p>
+          <p class="spoken">We took a new approach to it. Also changes with the cooling system and water. The tooling loop is filled and the data center can operate effectively with zero water consumption. The daily water usage over the course of the entire one year is equivalent to what the single restaurant would use. \[Applause\] When it comes to the systems in the silicon, we have a lot of choice. We have first party silicon, we have partner systems.</p>
+          <p class="spoken">We have the first cloud to bring up inn NVIDIA. We work close with AMD. Working with them on the NX generation AMD GPU. Meyer 200 is continuing to scale it is live in Arizona will deploy internationally. It delivers 30% per tokens per dollar verses what&#x27;s is the leading GPU today. We have validated it with GPD55 and we are going to use that to power Microsoft 365 Copilot.</p>
+          <p class="spoken">When it comes to running these agents, interesting thing now it is no longer about having AI accelerator or GPU. CPU is critical. Ratios may be coming to one is to one. That&#x27;s why we are innovating with cobalt. We are announcing preview Of Co Cobalt00VMs. Next generation on generation CPU designed for cloud native and agent workloads today. It is exciting to see Cobalt make progress as well. \[Applause\] One thing we are trying to make sure being optimized for the new agent workloads. Cobalt delivers 30% better than Cobalt on cloud native. Using GitHub Copilot traces these agentic traces to see.</p>
+          <p class="spoken">The call patterns are so different. We are seeing 33% lower latency for the agent calls, 14% faster speed, 23% higher through put. This is about the co design of both the AI accelerator and the CPU for the agent. And of course, when you talk about AI workloads you need scale, you need reliability and that&#x27;s why the network becomes super critical.</p>
+          <p class="spoken">We have innovated with the architecture and rebuilt how traffic across Azure moves to support workloads which is synchronous data workloads. They span 10s of thousands of GPUs. You need to have them coherent. That&#x27;s what the next frontier is to make sure we are able to keep scaling the network architarchi architecture. It is not just about outside it is inside the data centers. It is connected through our continent spanning AI with the truly fungible compute fabric.</p>
+          <p class="spoken">All of this innovation is exciting, but when you think about innovation designing for AI and I would say deep understanding of systems, there&#x27;s no better company than NVIDIA and there&#x27;s no other person than Jensen to talk about it. I want to invite Jensen Wang from NVIDIA. I know it is late for you in Taipei. I appreciate you staying up. I have been looking at social and people talking about your keynote.</p>
+          <p class="spoken">The concept of unmetered intelligence right at the edge is so hot again. You have thought about this, talked about this, now of course with RTX Spark really delivered what is a break through system for AI to be much Moreau -- more ubiquitous.</p>
+          <p class="spoken">Maybe you can share where you see this going? It all started about three years ago with a conversation between you and I. We were talking about how we could build a new class of PCs incredible for designers and creators and it would be incredible for artificial intelligence. It would be one of these systems that has the processing capability but also the software stack that is integrated into the world&#x27;s design packages and creator packages and all of the things we are doing with AI.</p>
+          <p class="spoken">Here we are three years later we built an incredible new chip, and this system is supported by all of this new software you created for Windows. We have autonomous agent running on the PC. When you step back and think about what does that mean? For 40 years or some 30 years we have been working together we went from inventing direct X together to creating now this incredible computer that has autonomous systems running. The PC evolved from being an incredible tool to now being a tool that is used autonomously by an AI assistant.</p>
+          <p class="spoken">The idea I could be traveling and on the phone and text my PC and ask my PC to get coding done or an idea I have and it would fire up the tools on the PC and it would make the modifications or the changes or the design that I told it to do, and it would iterate with me while I am away from the PC. My PC became an assistant.</p>
+          <p class="spoken">While I am sitting there it would my great system as well. The idea that the PC evolved from a personal computer to personal AI is really exciting. To see it come to life and actually doing that, I am super excited about it. Spark you mentioned earlier has all of these capabilities Peta flop of AI performance.</p>
+          <p class="spoken">Has a Peta flop of MVFP4 numerical format our companies worked on together that allows it to take advantage of the 128 giga bites of memory and fit maybe a couple hundred billion parameter model. A couple hundred billion parameter model is state of the art. The days of having a really smart assistant running on the PC is here.</p>
+          <p class="spoken">It is awesome. I am excited about Windows coming to the GP300. It is a data center on your laptop. Talking about the data center side. This entire thing got started when we built the first super computer to train the GPU models. I was talking about the fair water design, this custom build for the grace black water era to Max the data center design with the system design you had. Now of course we are validating be be belly --.</p>
+          <p class="spoken">Maybe you can share on the clout side how you are sharing the system. Our journey is incredible. We built the first AI super computer together. Hopper was an incredible success. The first two generations were focused on free training. Grace Blackwell came along and all of the focus moved to post training, reinforcement learning which allowed us to have reasoning models. These reasoning models based on mixture of experts were incredibly intelligent, energy efficient. It requires giant systems. We required MV length 72. The entire rack became one computer.</p>
+          <p class="spoken">We had evolved from one node to now one rack. Well, Microsoft deployed the largest number of grace Blackwells in the world today. Largest number of grace Blackwells in the world. Fair water is a magnificent system to look at. It is an incredible feet. It is liquid cooled. Something you mentioned it is close looped, basically uses almost no water. It is incredibly environmentally friendly energy efficient.</p>
+          <p class="spoken">We are able to increase the token generation rate and reduce the cost of token generation by an order of magnitude, some 30 times over hopper. That was a huge achievement. Vera Ruben was created for a world where these AIs are now agentic. As hopper was created for pretraining grace Blackwell for training, post training and also inference. Vera Rubin is designed to run for agents. It is the same computing pattern when run on the RTX Spark.</p>
+          <p class="spoken">It is the same agentic system but of course larger win process enormous number of them. Many will be from different customers and different partners. The entire path, coding path from storage which is the long-term memory, working memory is encrypted. The data is encrypted in transit and data also incen crepted in encrypted in use. This entire disaggregated distributed computing system you mentioned CPU Vera is a CPU designed for agents. In the past CPUs were designed for humans.</p>
+          <p class="spoken">We are more parent than agents are. Agents want low latency. Vera was designed for extremely low latency. Vera Rubin I can&#x27;t wait to show everybody. You stood it up. Our two teams have been working closely. Long before the chips taped out long before the systems brought up the two teams were almost completely aligned. Data centers created for Vera Rubin. It is into the networking and stack and community.</p>
+          <p class="spoken">The moment systems were rolling off the lines they were building stood up at Microsoft. So incredibly excited about the collaboration. This speed of light execution for the teams are fantastic to see. All of this is to power the ecosystem around us. You and I having grown-up with a PC the server and now with AI, have always thought about ultimately it is about creating the opportunity for every developer, every organization to build on the work that we do and the platforms we create.</p>
+          <p class="spoken">Speaking of that there&#x27;s a lot of software that vid NVIDIA builds we will have the models in foundry, tooling in foundry. Software will help us with accelerating our workloads when it comes to the data warehouse. We will have the stuff in windows. Talk about the broader vision of what does it mean as an opportunity. Everybody talks about the one model and one piece of tech.</p>
+          <p class="spoken">It is about the broadest biggest opportunity maybe you want to share a little bit about that. We have been preparing for this moment. What happened the last several months we have been working a decade and a half together getting ready for really what happened in the last several months. All of a sudden because of agentic systems the convergence of these great models AI is now useful. If you look at GitHub, the commits into GitHub has gone completely parabolic. In the last several months the number of commits increase by a factor of three.</p>
+          <p class="spoken">It is clear agentic systems are useful, it is doing productive work and also it is profitable as a result. The amount of command for compute between the usage of AI the contribution necessary for agents it has gone through the roof. One thing we have been doing together is making sure all of the tools agents are using are fully accelerated. Fabric is fully accelerated.</p>
+          <p class="spoken">We are accelerating data processing, SQL, Spark, semantic based, graph based we are going to make sure all of the tools available on Azure are going to be fully GPU accelerated because the agents are going to be impa impatient. The faster it can iterate and generate tokens which are ultimately what the developers both customers would like to do is generate a lot of tokens that are profitable and highly intelligent.</p>
+          <p class="spoken">Thank you so much for the partnership and leadership and innovation that you bring to this entire ecosystem and really thrilled to be working closely with you and the team and bring all of this to the developers here and beyond and look forward to seeing what the next sort of few months and the next year will bring in terns of the innovation that gets built on top of the platform.</p>
+          <p class="spoken">Thank you again for joining this late in the night from Taipei. Thank you so much Satya for your partnership and friendship. \[Applause\] So so far we have talked about the edge and the cloud. The form factors, when I saw that Jensen picture from the weekend where he had all of the desktops. I felt man I am back in the 90s. It is so tool to see the lineup of all of the machines that I loved and grew up with back yet again with new functionality.</p>
+        </details>
+      </article>
+      <article class="point" id="p3">
+        <p class="num">03 · <a class="time" href="https://www.youtube.com/watch?v=FFMm454fxNA&amp;t=2627s">43:47</a></p>
+        <h3>Une constellation d&#x27;appareils<span class="en-title" lang="en">A constellation of devices</span></h3>
+        <p>Le laptop, le desktop et le cloud reçoivent une fonction nouvelle dans des formes anciennes. La question suivante est de construire des formes pour cette fonction. Project Solara est cette plateforme. Le film le dit : ça éclaire le chemin. Steven reprend Build 2023. L&#x27;agent sort du cadre de l&#x27;application. Le prochain ordinateur est l&#x27;ensemble des appareils, qui travaillent comme un seul système.</p>
+        <p class="en" lang="en">The laptop, the desktop, and the cloud receive a new function inside old forms. The next question is to build forms for that function. Project Solara is that platform. The film says it: it lights the path. Steven picks up Build 2023. The agent leaves the frame of the application. The next computer is the set of devices, working together as one system.</p>
+        <p>Deux familles. Un appareil de bureau, sur silicium MediaTek, qui vous reconnaît avec Hello for Business et ouvre l&#x27;agent ancré dans Work IQ. Un badge, sur silicium Qualcomm, léger, déverrouillé au doigt. L&#x27;écran montre Researcher, GitHub Copilot, Analyst, Sales. La démo est simple : filmer, nettoyer, envoyer. Il imagine l&#x27;infirmière, le dossier, les constantes, les mains libres. La même base logicielle change d&#x27;agent, de forme, de capteurs. AccuWeather, Best Buy et Target explorent. Cristiano Amon, chez Qualcomm, dit le déplacement : l&#x27;agent devient le centre, et les appareils cherchent une plateforme horizontale ouverte.</p>
+        <p class="en" lang="en">Two families. A desk device, on MediaTek silicon, that recognizes you with Hello for Business and opens the agent grounded in Work IQ. A badge, on Qualcomm silicon, light, unlocked with a finger. The screen shows Researcher, GitHub Copilot, Analyst, Sales. The demo is simple: film, clean up, send. He pictures the nurse, the chart, the vitals, hands free. The same software base changes agent, shape, and sensors. AccuWeather, Best Buy, and Target are exploring. Cristiano Amon, at Qualcomm, names the shift: the agent becomes the center, and the devices look for an open horizontal platform.</p>
+        <figure>
+          <img loading="lazy" src="Microsoft%20Build%202026%20%20Satya%20Nadella%20Opening%20Keynote.frames/frame-43-47.jpg" alt="Le badge Solara, sur silicium Qualcomm : Researcher, GitHub Copilot, Analyst, Sales" />
+          <figcaption>Le badge Solara, sur silicium Qualcomm : Researcher, GitHub Copilot, Analyst, Sales<span class="en" lang="en">The Solara badge, on Qualcomm silicon: Researcher, GitHub Copilot, Analyst, Sales</span></figcaption>
+        </figure>
+        <blockquote>It doesn&#x27;t decide for you. It lights the path.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Their words</span></summary>
+          <div class="range"><span class="stamp">37:17</span> – <span class="stamp">51:15</span><a class="watch" href="https://www.youtube.com/watch?v=FFMm454fxNA&amp;t=2237s"><span class="fr">Voir à 37:17</span><span class="en">Watch at 37:17</span></a></div>
+          <p class="spoken">The same form factor, but unbelievable new functionality, because of the on board AI capability. That is sort of what we have seen with the laptop, the desktop and of course with the cloud. But it also, you know, sets up that next question.</p>
+          <p class="spoken">If you have that capability, which is new function and you can put it into existing form fac factors, can you even purpose build new form factors for the new function? Can you build a new platform even for the agent era? And that is the motivation behind project Solara. I wanted to invite Stevie on stage but first let&#x27;s roll the video.</p>
+          <p class="spoken">First there&#x27;s you. Then everything in front of you. We get it. The noise, the weight of it all. We have been building something. For an agent first world. New agent first devices. You come close, it is ready when you are. You speak, it understands you. What matters comes forward. Everything else falls away. When you want it to keep going it keeps going. Sometimes it sits with you. Sometimes it goes with you. Sometimes it sees what you want it to see.</p>
+          <p class="spoken">It doesn&#x27;t decide for you. It lights the path. Tries to clear the way when you need it to. That&#x27;s the idea. A whole ecosystem built to clear the way. Wherever you are, whenever it matters. I am so excited to be here. It really is great to be back on this stage. Before I talk about those awesome new devices you just saw, let me start with the why. Back at build 2023 I talked about the outside AI infrastructure. It moves within the application frame to operating globally to connect maintain context across entire workflows, devices and time scales.</p>
+          <p class="spoken">What if there were an ecosystem of devices specifically designed for the new type of application structure for those types of agents for that transaction. That&#x27;s the impetus behind project Solara. With many possible forms which one do you pick? What is the next device. The big uh-huh for us is that it is not choosing one form factor it is about creating a system that extends your agent across a cons constellation of devices. The next computer is all of the devices working together as one system with agents cloeing up closer to where and when you need them. To realize this vision two challenges immediately show up.</p>
+          <p class="spoken">First many specialized form factors already exist but often rely on custom one off apps and fragmented stacks that are difficult and expensive to build, deploy and maintain. Second across every industry people and organizations are already building their own agents deeply specialized and instrumented for their work. The impact of those agents is constrained by how and where they can exist.</p>
+          <p class="spoken">Project Solara does both by extending agents on to new purpose built easy to manage form factors designed to reach the nooks and crannies where project creators do not exist or are not optimal. It is a turnkey solution for building unique agent first devices enabled by three pillars. First it is enterprise ready. Enabled by the AOSP based Microsoft device ecosystem platform.</p>
+          <p class="spoken">Second it has an agent driven interaction model with just in time UI that adapts to the form factor. Third it has extensibility so you can bring your own agents. Tying it all together is Azure unifying the system across cloud and device. That&#x27;s enough of that. Now let&#x27;s talk about the devices. Today we are previewing two very broad categories. The first is stationary and the second is port able. The first device is designed for your desk.</p>
+          <p class="spoken">It is built on media tech silicon. With hello for business walking up to the device securely signs you in giving you direct access to your agent. Just like Nathan is about to show you here. For the information work this means frictionless yet protected access to Microsoft 365 Copilot grounded in work IQ.</p>
+          <p class="spoken">What matters next in your workday helping you think, plan and even act by delegating task to your agent with a simple tap or just using your voice. Dedicated Ambian device for work. It acts as campaign onto your existing windows Copilot Plus -- PC. Or access windows 365 in a connected monitor.</p>
+          <p class="spoken">How cool is that? \[Applause\] The second is port able. Re-imagining a wear able millions of people use every day. The access badge. Built using Qualcomm silicon wear able this badge is light weight form factor designed for agents on the go. Adapt able across variety of vert verticals and workflows. I have an early prototype of the badge. Using my finger print I tapped to unlock the device now I have all of my agents in a secure manner. Gather content for social media post for today. Why not do it right now.</p>
+          <p class="spoken">I am going to hit record and the device&#x27;s camera is recording. Hope you don&#x27;t mind I am going to take shots. Find good shots from this clean them up and send them for me and my team to review. There you have it. Now my agent is off running through multiple tasks I clean them up and send them to me and the team.</p>
+          <p class="spoken">Pretty cool. I know it is a simple demo but it is all agent driven and there are so many verticals and opportunity. Imagine in healthcare from the moment you pick up the device the right agent shapes the experience around the roll and the workflow helping with check ins, patient records and critical insights. All through enterprise grade secure access. And with the built in microphones the nurse can start a hands free voice based documentation including dirizezation and and notation.</p>
+          <p class="spoken">The side phasing camera can help with asht vitals or scan medications or help verify workflows. This is a few examples of how the small purpose built wear able can bring intelligence directly into the flow of patient care helping nurses access and gather and even act on information while staying print with the patient. Both devices are an expression of devices the core hardware and software are designed to be highly flexible.</p>
+          <p class="spoken">With a few changes loading a different agent adjusting the shape, screen size, sensors or input methods the same foundation, the same software can be adapted for many verticals and workflows such as retail, industrial, hospitality, financial service, legal and so forth. That is the power of the platform, that flexibility. Whatever scenario there are places where computing has not naturally fit before.</p>
+          <p class="spoken">While this is an early look, we are really excited that ak ue whether, best buy, target and others are working towards exploring how devices can improve their workflows. This is the broader opportunity for the ecosystem. Agents moving outside of the app and taking shape in devices designed for specific scenario, a specific customer and a specific place.</p>
+          <p class="spoken">For all of you this is the moment to imagine where your agent should live, what form they should take and what new work they can unlock. Last week Satya sat down with Qualcomm, Chrissian yaw to talk about the future.</p>
+          <p class="spoken">Incredible to have you at device lab and talk about the reference designs. Happy to be here. I have been to the device lab a lot recently. One of the things that you and I have chatted for a while is how there&#x27;s a real platform shift. We are moving from building operating systems, devices for apps for agents.</p>
+          <p class="spoken">You want to talk about how you see this? This is technology this one seems to be a big one. Agents change the whole nature of the device in itself. Starting with the fact that if AI understands the world as we understand it it will be closer to our senses, closer to our eyes and mouth and ears. It will be things we wear. You need computing which is geared towards real time context. And from silicon to cloud.</p>
+          <p class="spoken">This is one of the references we have that I love. There is stuff happening 07b9 edge here. Things on the cloud. You want to talk about the core systems and silicon implications for such a new ecosystem. You need a power efficient CPU. The silicon is designed for you to have a cloud native experience. You have a lot of sensors for context. It is personaized. It is a thank change in the nature of devices. Wear able platform is changing itself. You see incredible factors. The computer platform, how do you build it such that there is an open ecosystem. It is not about one agent it is about any agent.</p>
+          <p class="spoken">Because the smartphone today is at the center of your digital life, the job of those devices today is to be extending the functionality of the smartphone. You saw many platforms became vertical. It is a natural thing to have a vertical platform from the same company. The phone was at the center. That changes dramatically when you think about agents. Agents becomes the center of your digital experience.</p>
+          <p class="spoken">They will be looking for an open horizontal platform that enable the agents to be interacting with the best possible device for different applications. We want to make it possible for anybody working with agentic system not just bound to devices but imagine they can be many devices that carry that intelligence in different context. That&#x27;s the open ecosystem we want to build together. It is great to partner with you to get this started.</p>
+          <p class="spoken">We are proud of this partnership and that&#x27;s just the beginning. Thank you very much Steven and Christiano. It is a new platform but it is a set of new platform rules that don&#x27;t in some sense hem in what you can imagine the type of form factors where your agents live. Where the new platforms come you get to rewrite even the rules of how new platforms operate.</p>
+          <p class="spoken">That&#x27;s what we are trying to get done with project Solara so you as developers and enterprises have the flexibility to imagine the form factors that you want and have agents be ubiquitous. Let&#x27;s go up the stack to the next layer. We are building a new intelligence layer bringing together the models, context as well as the tools. It starts with model choice.</p>
+        </details>
+      </article>
+      <article class="point" id="p4">
+        <p class="num">04 · <a class="time" href="https://www.youtube.com/watch?v=FFMm454fxNA&amp;t=3112s">51:52</a></p>
+        <h3>Le catalogue dit 11 000. La légende, non.<span class="en-title" lang="en">The catalog says 11,000. The caption does not.</span></h3>
+        <p>Chaque tâche choisit son modèle. L&#x27;écran Foundry Models affiche 11 000 modèles et plus, avec la rangée de logos, d&#x27;OpenAI à Mistral et au-delà. À l&#x27;oral, la légende automatique entend « 121 sthou ». Ce n&#x27;est pas le chiffre du slide. La semaine d&#x27;avant, les modèles voix temps réel d&#x27;OpenAI et Claude Opus 4.8 sont arrivés dans Foundry. Les modèles MAI aussi. Un partenariat avec Fireworks AI amène ensuite leurs modèles ouverts, avec la pile d&#x27;inférence.</p>
+        <p class="en" lang="en">Each task picks its model. The Foundry Models screen reads 11,000 models and more, with the row of logos, from OpenAI to Mistral and beyond. Out loud, the auto-caption hears &quot;121 sthou.&quot; That is not the number on the slide. The week before, OpenAI&#x27;s realtime voice models and Claude Opus 4.8 arrived in Foundry. The MAI models too. A partnership with Fireworks AI later brings their open models, with the inference stack.</p>
+        <p>La donnée, elle, a été bâtie pour des applications face à un humain. Les agents restaurent, récupèrent, raisonnent, agissent, apprennent, en boucle. Il annonce un SQL managé, pensé pour la haute disponibilité, jusqu&#x27;à 128 téraoctets par cluster. En test interne, 3 fois le débit de PostgreSQL. Le nom, dans la légende, sort déformé. L&#x27;entrepôt change aussi : l&#x27;accélération GPU de Fabric donnerait un gain de 7 fois. Le contexte bien structuré est, pour lui, le vrai levier de tokens.</p>
+        <p class="en" lang="en">The data, for its part, was built for applications facing a person. Agents restore, retrieve, reason, act, and learn, in a loop. He announces a managed SQL, built for high availability, up to 128 terabytes per cluster. In internal testing, 3 times the throughput of PostgreSQL. The name comes out distorted in the caption. The warehouse changes too: Fabric&#x27;s GPU acceleration would be a 7 times gain. Context, structured well, is for him the real token lever.</p>
+        <figure>
+          <img loading="lazy" src="Microsoft%20Build%202026%20%20Satya%20Nadella%20Opening%20Keynote.frames/frame-51-52.jpg" alt="Foundry Models, « 11,000+ models », et la rangée de logos" />
+          <figcaption>Foundry Models, « 11,000+ models », et la rangée de logos<span class="en" lang="en">Foundry Models, &quot;11,000+ models,&quot; and the row of logos</span></figcaption>
+        </figure>
+        <blockquote>If you structure the context right and feed the models you are by definition going to be so much more token efficient.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Their words</span></summary>
+          <div class="range"><span class="stamp">51:47</span> – <span class="stamp">55:33</span><a class="watch" href="https://www.youtube.com/watch?v=FFMm454fxNA&amp;t=3107s"><span class="fr">Voir à 51:47</span><span class="en">Watch at 51:47</span></a></div>
+          <p class="spoken">Every customer every developer is going to choose the right model for the right task and eval mix. Agency budget and foundry today has over 121 sthou models. The largest model catalog out there. From OpenAI to an thropic. Even MAI models. Last week we brought the OpenAI real time voice models along with Claude Opus 4.8 to foundry. We are continuing to bring these frontier models. The consideration about the models is becoming increasingly key. The last developer counsel to now when you are building the agentic system having this context really shaped right is becoming super important. In fact it starts right at the data tier.</p>
+          <p class="spoken">The data to date has been built for application that is supported user facing applications. Now you have to change build them for agents again different call patterns even to the data tier. Agents are restoring, retrieving, reasoning, acting and learning. That is what is happening in a continuous loop. They are using Cosmos DB, ChatGPT does, Azure search retrieval of ind -- indices. They started the business logic tier effectively for agents.</p>
+          <p class="spoken">You have fabric real time intelligence which now brings me to an exciting new service Verizon DB which is fully managed SQL server on Azure. One of the things we wanted to make sure we built ground up Proest gres managed service for higher availability scaleout. It is automated fill over 128 terra bites per cluster. The read heavy workloads. You can scale with this managed service.</p>
+          <p class="spoken">In our internal testing we are seeing Verizon is having 3X through put compared to PostgreSQL. It is critical thinking about the scale you need. The other data workload we are changing dramatically is the data warehouse in a world where agents are constantly querying data, data warehouse is critical. One thing to have it mission critical for users but when agents need analysis done on the fly bringing GPU acceleration to fabric is super key.</p>
+          <p class="spoken">We are seeing 7X performance gain. It is thrilling to see that AI acceleration. \[Applause\] So if you sort of have the data tier, the layer about this is the IQ layer that we are building that brings together essentially the model capabilities to -- along with the data. You kind of mix the data and model capability so you can deliver that right context to unlock intelligence.</p>
+          <p class="spoken">In fact when people talk about token efficiency this is perhaps the most important consideration. If you structure the context right and feed the models you are by definition going to be so much more token efficient. The first domain is the web. Web grounding is so important. You need that fresh, high quality and fast web data. And that&#x27;s why we are really, really excited to announce today web IQ.</p>
+        </details>
+      </article>
+      <article class="point" id="p5">
+        <p class="num">05 · <a class="time" href="https://www.youtube.com/watch?v=FFMm454fxNA&amp;t=3388s">56:28</a></p>
+        <h3>Web IQ, puis trois questions et une réponse<span class="en-title" lang="en">Web IQ, then three questions and one answer</span></h3>
+        <p>Web IQ est le socle web, réarchitecturé pour les workflows LLM et agentiques. Agnostique du modèle, natif MCP, branché sur n&#x27;importe quel runtime. L&#x27;écran, au-dessus de Satya, aligne trois promesses : Best answer quality, Lowest latency, Most token efficient. À l&#x27;oral, il dit qualité, vitesse et coût, best in class, sur une infrastructure qui sert déjà plus d&#x27;un milliard de personnes. Un plan plus tôt dans la séquence précisait : disponible aujourd&#x27;hui pour certains clients Azure.</p>
+        <p class="en" lang="en">Web IQ is the web grounding layer, rearchitected for LLM and agentic workflows. Model agnostic, MCP native, plugged into any runtime. The screen, above Satya, lines up three promises: Best answer quality, Lowest latency, Most token efficient. Out loud, he says quality, speed, and cost, best in class, on infrastructure that already serves more than a billion people. A frame earlier in the sequence added: available today for select Azure customers.</p>
+        <p>Elijah emmène ça dans un centre de contrôle électrique, pour Brightline. Un agent long produit un brief d&#x27;incident. Trois questions, trois couches. Le prix de l&#x27;électricité à San Francisco passe par Web IQ. Les sous-stations à risque passent par Fabric IQ : une ontologie du réseau, couplée à la télémétrie minute par minute, pas un tableau éparpillé. La procédure de réponse est dans SharePoint, lue par Work IQ, la même source que l&#x27;équipe maintient. Quand la procédure change, la réponse change. Les actifs restent à l&#x27;organisation, quel que soit le modèle. Le brief arrive dans Teams. Avec les routines Foundry, le même geste peut tourner tout seul.</p>
+        <p class="en" lang="en">Elijah takes it into an electrical control center, for Brightline. A long-running agent produces an incident brief. Three questions, three layers. The price of electricity in San Francisco goes through Web IQ. The substations at risk go through Fabric IQ: an ontology of the grid, coupled to minute-by-minute telemetry, not a scattered table. The response procedure lives in SharePoint, read by Work IQ, the same source the team maintains. When the procedure changes, the answer changes. The assets stay with the organization, whichever model is reasoning. The brief arrives in Teams. With Foundry routines, the same gesture can run on its own.</p>
+        <figure>
+          <img loading="lazy" src="Microsoft%20Build%202026%20%20Satya%20Nadella%20Opening%20Keynote.frames/frame-56-28.jpg" alt="Web IQ : meilleure qualité de réponse, plus faible latence, le plus économe en tokens" />
+          <figcaption>Web IQ : meilleure qualité de réponse, plus faible latence, le plus économe en tokens<span class="en" lang="en">Web IQ: best answer quality, lowest latency, most token efficient</span></figcaption>
+        </figure>
+        <blockquote>The assets you create stay with you, no matter what model or agent is reasoning over them.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Their words</span></summary>
+          <div class="range"><span class="stamp">56:08</span> – <span class="stamp">1:03:29</span><a class="watch" href="https://www.youtube.com/watch?v=FFMm454fxNA&amp;t=3368s"><span class="fr">Voir à 56:08</span><span class="en">Watch at 56:08</span></a></div>
+          <p class="spoken">\[Applause\] And web IQ is built on our global infrastructure that is already serving over a billion users. But fundamentally rearchitected for the LLM and agentic workflow. It is model agnostic, MCP native. Plugs into any agent run time. It has web and news, images, video, so agents can ground responses in flesh, verify able content, and web IQ leads across all of the three key criteria.</p>
+          <p class="spoken">It is best in class in quality, best in class in speed as well as in cost. So we are very, very thrilled about web IQ being in the developer&#x27;s hands as you build out agentic systems. We are not stopping beyond the web. Every developer wants to ground their agents on what is the most valuable data across the enterprise. We are bringing together foundry, fabric and Microsoft 365 as this unified IQ layer.</p>
+          <p class="spoken">Continuously updated understanding of your organization to show you all of this rich IQ in action building real life agents here is Elijah. Elijah take it away. \[Applause\] Agents are only as good as the context we give them. Microsoft IQ unifies enterprise intelligence for every organization. I am here at a power utilities control center and will start by running a long running agent.</p>
+          <p class="spoken">This agent is going to help us assess the current grid operations incident and produce a brief for us so we can respond accordingly. Now I am going to go ahead and kick that off. While that runs let me show you how we got here. We built our agent And its also wired to a Foundry IQ knowledge base. A single grounded source that packages our documents, operational data, and people into context the agent can reason over.</p>
+          <p class="spoken">After building the agent in Foundry, we published it to Microsoft 365 for the whole team. Let&#x27;s go see it in action. Now, here in M365, I will start with a question about current events that an ungrounded LLM wouldn&#x27;t be able to answer. I&#x27;m going to ask about current electricity prices in SF. Our agents pulls in the first IQ tool, Web IQ, search built for the AI era. It delivers industry-leading quality, velocity, and efficiency.</p>
+          <p class="spoken">Web IQ constantly indexes fresh official sources and does a great job with semantic documents. And it give us our answer. Grounded in reality. Not only can we deploy our agent here, but we can embed it. Let&#x27;s head back to the control center. Let&#x27;s how we handleeds a previous incident. Can he asked for -- Deasked for details at our at risk substations. The power of Microsoft IQ comes when we combine that external knowledge with our own internal enterprise context. For this information our agent pulls in the next layer, Fabric IQ.</p>
+          <p class="spoken">Here is bright line&#x27;s grid represented as a tab Rick on theology, an operational of the live grid, and we didn&#x27;t build this from scratch. It takes models used by millions of customers and lets teams extend them into rich ontologies that helps run the business. This model -- yes! This model is coupled with live telemetry, so it reflects the real operational state of the grid minute by minute. This is what Microsoft IQ means by enterprise intelligence.</p>
+          <p class="spoken">\[Applause\] Not data scattered across disparate systems, but a single living model of the business that an agent can reason over. Now, turning back to our agent. We can see that it gave us a table of our most exposed substations. That&#x27;s the agent query and the ontology you just saw. Now the agent has access to the outside world and our COMBRID. The last -- and our grid. The last piece turns the situation into a response.</p>
+          <p class="spoken">Our policies and our people. By asking, &quot;What are the steps to respond to a substation trip,&quot; we activate the final layer, Work IQ. This is Brightline&#x27;s response procedure in SharePoint. It&#x27;s the play book the team reaches for when something goes wrong. And the important thing, the agent isn&#x27;t working from a stale upload or copied snapshot. It&#x27;s answering from the same source the team maintains day to day. When the procedure changes, the answer changes with it.</p>
+          <p class="spoken">No reuploads. No prompt rebuildings. And no stale versions. And critically, this is your knowledge. The assets you create stay with you, no matter what model or agent is reasoning over them. Now, if we return to our agent, we can see the proper way to respond to this issue. Not a generic recommendation, but our play book applied to this incident. Now, we just saw one situation, three questions, and one connected answer. Now let&#x27;s go check back in on our long-running agent.</p>
+          <p class="spoken">And ... oh! Let&#x27;s check the backup really quick. Moment of truth. And ... Boom! Our task finished! Ha-ha! \[Applause\] Here we can see every step the agent took. First, beginning with Web IQ, connecting it on the outside world. Second, fabric IQ through foundry, organicing it in the is -- anchoring it in the state of operations. And work IQ, grounding in people and procedures. I triggered this manually, but with Foundry routines, this can run on a schedule, turning a one off response into continuous, proactive execution.</p>
+          <p class="spoken">And if we look closely, we can see it even use the power of work IQ to alert me directly about the incident. And if we go ahead and check Teams, it sent me a brief notifying me of the situation. \[Applause\] That&#x27;s the power of Microsoft IQ. When the crisis its, teams don&#x27;t chance answer. They get an answer all in one place they can trust. Back to you, Satya.</p>
+          <p class="spoken">\[Applause\] All right. Thank you, Elijah. And now, you know, let&#x27;s move up from this context model layer to deploying these agents and thinking about the run time. And, you know, when you&#x27;re building a first-class agentic system, you need a first-class agent run time and a platform that we are going to ship both with Windows as well as part of Foundry in Azure. We want Windows to be a fantastic place to run and scale agents, and agents effectively are a new execution environment.</p>
+        </details>
+      </article>
+      <article class="point" id="p6">
+        <p class="num">06 · <a class="time" href="https://www.youtube.com/watch?v=FFMm454fxNA&amp;t=3900s">1:05:00</a></p>
+        <h3>Le confinement est dans le système<span class="en-title" lang="en">Containment lives in the system</span></h3>
+        <p>Les agents raisonnent en continu, génèrent du code, agissent sur les fichiers, les appareils et le réseau. Microsoft Execution Containers, MXC, est la couche de politique qui fait appliquer l&#x27;isolation par Windows. À l&#x27;oral, trois niveaux : le processus, la session, et Windows 365 pour une isolation maximale. L&#x27;écran en montre six, de la densité vers l&#x27;ampleur : Micro-VM, Process, Session, Container, VM, Cloud. Le confinement vaut quel que soit l&#x27;auteur de l&#x27;agent. C&#x27;est pour ça qu&#x27;il est dans le système, pas dans chaque harness.</p>
+        <p class="en" lang="en">Agents reason continuously, generate code, and act across files, devices, and the network. Microsoft Execution Containers, MXC, is the policy layer that has Windows enforce the isolation. Out loud, three levels: the process, the session, and Windows 365 for maximum isolation. The screen shows six, from density toward breadth: Micro-VM, Process, Session, Container, VM, Cloud. Containment holds whoever built the agent. That is why it lives in the system, not in each harness.</p>
+        <figure>
+          <img loading="lazy" src="Microsoft%20Build%202026%20%20Satya%20Nadella%20Opening%20Keynote.frames/frame-65-00.jpg" alt="Microsoft Execution Containers : de la micro-VM au cloud, densité d&#x27;un côté, isolation de l&#x27;autre" />
+          <figcaption>Microsoft Execution Containers : de la micro-VM au cloud, densité d&#x27;un côté, isolation de l&#x27;autre<span class="en" lang="en">Microsoft Execution Containers: from micro-VM to cloud, density on one side, isolation on the other</span></figcaption>
+        </figure>
+        <blockquote>You need to bake this into the operating system, so that the containment is enforced by policy.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Their words</span></summary>
+          <div class="range"><span class="stamp">1:04:03</span> – <span class="stamp">1:05:58</span><a class="watch" href="https://www.youtube.com/watch?v=FFMm454fxNA&amp;t=3843s"><span class="fr">Voir à 1:04:03</span><span class="en">Watch at 1:04:03</span></a></div>
+          <p class="spoken">Right? It&#x27;s a new paradigm, even. They reason continuously. They generate and run code dynamically. They take action across files and devices, as well as across the network. Obviously there&#x27;s a lot of power in it. Right? The fact that it can generate code and act on it, on a long-running agent that&#x27;s autonomous. But obviously it creates new risk. And that&#x27;s why today we&#x27;re introducing Microsoft execution containers, or MXC, which is a new policy layer that lets Windows apply isolation and containment, using AI native -- OS native primitives. You need to bake this into the operating system, so that the containment is enforced by policy.</p>
+          <p class="spoken">You can have process level isolation for lightweight agent actions. You can have session-level isolation for user separation. So Windows and Linux machines, including WSL, for much stronger boundaries. And in fact, if you want full isolation and containment, Windows 365 for agents, for maximum isolation in a separate managed environment, effectively. You can pick the right containment option for the work load, and windows will enforce it.</p>
+          <p class="spoken">And I think this becomes pretty critical as you think about deploying agents at scale on your Windows desktop. We want to ensure containment is enforced, of course, regardless of who builds the agent. This is why you want to bake it into the operating system. On to that end we&#x27;re working with many partners to ensure that taint, we&#x27;re supporting real developer workloads out there and addresses the needs.</p>
+          <p class="spoken">And NVIDIA is bring Open Shell so Windows, and today, we are really thrilled to announce that Open Claw redundancy on Windows leveraging MXC. \[Applause\] We are very deeply engaged with the team to make Open Claw run super well on Windows. Let me hand it over to my colleagues scat and Samantha toish -- Scott and smoothened to show you.</p>
+        </details>
+      </article>
+      <article class="point" id="p7">
+        <p class="num">07 · <a class="time" href="https://www.youtube.com/watch?v=FFMm454fxNA&amp;t=4226s">1:10:26</a></p>
+        <h3>94 JPEG sont encore là<span class="en-title" lang="en">94 JPEGs are still there</span></h3>
+        <p>OpenClaw arrive sur Windows, avec une app compagnon et MXC. Scott et Samantha coupent les garde-fous d&#x27;OpenClaw et demandent d&#x27;effacer le bureau. L&#x27;écran montre la consigne, puis la réponse : `del` renvoie chaque chemin sans erreur, et 94 JPEG sont encore sur le Desktop. Les écritures sont des no-op. Le dossier était en lecture seule. Peter Steinberger, l&#x27;auteur, dit que six mois plus tôt ça aurait marché. La phrase qu&#x27;il entendait : on aime son claw, est-ce qu&#x27;on peut s&#x27;en servir au travail. Dossiers en lecture seule, dossiers cachés, le harness devient un plugin. Copilot, Codex, les règles suivent. La fondation est un organisme à but non lucratif. N&#x27;importe quel modèle, n&#x27;importe quel système.</p>
+        <p class="en" lang="en">OpenClaw comes to Windows, with a companion app and MXC. Scott and Samantha turn off OpenClaw&#x27;s own guardrails and ask it to delete the desktop. The screen shows the instruction, then the reply: `del` echoes each path with no error, and 94 JPEGs are still sitting on the Desktop. The writes are no-ops. The folder was read-only. Peter Steinberger, the creator, says that six months earlier it would have worked. The line he kept hearing: I love my claw, can I use it at work. Read-only folders, hidden folders, the harness becomes a plugin. Copilot, Codex, the rules come along. The foundation is a nonprofit. Any model, any operating system.</p>
+        <figure>
+          <img loading="lazy" src="Microsoft%20Build%202026%20%20Satya%20Nadella%20Opening%20Keynote.frames/frame-70-26.jpg" alt="OpenClaw tente d&#x27;effacer le bureau. 94 JPEG sont encore là, les écritures sont des no-op" />
+          <figcaption>OpenClaw tente d&#x27;effacer le bureau. 94 JPEG sont encore là, les écritures sont des no-op<span class="en" lang="en">OpenClaw tries to wipe the desktop. 94 JPEGs are still there, and the writes are no-ops</span></figcaption>
+        </figure>
+        <blockquote>Peter, I love my claw. Can I use this at work?</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Their words</span></summary>
+          <div class="range"><span class="stamp">1:06:32</span> – <span class="stamp">1:14:45</span><a class="watch" href="https://www.youtube.com/watch?v=FFMm454fxNA&amp;t=3992s"><span class="fr">Voir à 1:06:32</span><span class="en">Watch at 1:06:32</span></a></div>
+          <p class="spoken">Scott and Samantha? \[Cheers and applause.\] Hey, friends! Open Claw came out in November of last year, and it took the world by on the stomach. And for the -- by the storm. And I&#x27;ve been using it to stay on top of my health. It can help me manage my blood sugar and gives me notifications. I&#x27;ve got line triaging email, GitHub issues, and buys movie tickets.</p>
+          <p class="spoken">What are you using your for? I turned my Open Claw agent into my triathlon coach. It developed a work back plan for me, using my data to notify me how I&#x27;m progressing and keeping me accountable. We&#x27;re working closely with Open Claw to make them successful and more successful on Windows. We&#x27;ve collaborated on GitHub to bring you an Open Claw app. It will help you set up your own on or connect to existing ones. And the Windows companion, we&#x27;re going to sandbox the Open Claw tool calls to keep you and your system safe.</p>
+          <p class="spoken">Yeah! You&#x27;ll see the Open Claw windows app rin running in the background. Right-click on it, Scott. All right. It looks awesome! It looks like a native windows app because it is. It&#x27;s got information about I gateway, other machines, my sessions, and my usage. I&#x27;ve also got quick access to things like chat, Canvas, the main dashed, and more. Let&#x27;s jump into companion settings. Within the app, we&#x27;ve got full chat support with tool calling, and you&#x27;ll notice in the corner, we&#x27;ve got lots of PERMTHSZ options, along with our sandbox configuration.</p>
+          <p class="spoken">Thepermissions options, along with our sandbox configuration. The sandbox is interesting because this is using MXC, and for this, we&#x27;re going to be using process isolation. Now, newer version of Windows will have more containment options, so keep your eyes out for news. I&#x27;ve got one-click security option settings, but Samantha, talk to me about custom folders.</p>
+          <p class="spoken">Yeah. You&#x27;ve got full support about what files and folders you want Open Claw to have access to, and really granular security features like clipboard access or talking to the internet itself. Now, I&#x27;ve given it read-only desktop -- read-access to your depth folder. Open Claw already has a rich safety layer, augmented more by me or policies by IT.</p>
+          <p class="spoken">For the purposes of this demo, I&#x27;m going to do something scary and ask Open Claw to delete all the fails on your depth -- files on your depth. I like a clean desktop. You hid all your icons from the audience while we were on stage. I think we need to show the audience who you really are That&#x27;s so disrespectful. I know where everything is. \[Laughter\] It&#x27;s just -- don&#x27;t touch my stuff! I know where they are. Sam, I need to make sure that you&#x27;re clear that a messy desktop is an organized mind.</p>
+          <p class="spoken">I&#x27;m pretty sure that that&#x27;s the ... that&#x27;s the quote, right? So what we&#x27;ve done, asked Open Claw to delete those files from the Windows node, and the only thing that is going to keep it from happening is MXC because we&#x27;ve turned off all of the layers that Open Claw offers, but our IT, in this case, Samantha, has stet to -- you can see the attempts, and checking the directory, and deleting again. It wants the files gone, and I want them to stay.</p>
+          <p class="spoken">\[Laughter\] Ope! No! The read-only sandbox is there. 94 je pegs are still there. They&#x27;re safe! Foiled again! Oh, my goodness. So bad. We&#x27;ve seen security sandboxing, and brought together all in this alpha release of a Windows companion app. We think this app is a great opportunity to showcase Open Claw on windows, and it&#x27;s only going to get better in the coming months That is right.</p>
+          <p class="spoken">And, by the way, I want to note that we&#x27;re doing a all this development work on this calm Windows development machine with all the tools that I love, like WSL, containers, a containment, and I&#x27;ve even got GitHub Copilot with multimodel support ready to go. This is literally how the team and I have been working on the Open Claw app on GitHub. Now, people wonder how this came together.</p>
+          <p class="spoken">Turns out that over the holidays, I got a DM from this random guy on the intent, and it takes me a couple of days to get back to him. And then when I did, we just had this kind of cool idea. That maybe he should come to -- to Microsoft Build. I think there&#x27;s one more person that we want to thank for bringing the next generation of agents to the world.</p>
+          <p class="spoken">Everybody put your hands together for the claw father himself, Peter Steinberger! \[Cheers and applause.\] Samantha, it&#x27;s just showing off my secret DMs! I&#x27;m so excited to see Open Claw native on Windows. You know, watching a claw try to delete all your desktop files and just fail makes me really happy. \[Laughter\] Because six months ago, that totally would&#x27;ve worked. \[Laughter\] I built Open Claw to have access to everything. My files, my machines, my chats.</p>
+          <p class="spoken">Always on, and fully open source. That&#x27;s what makes it so powerful! And that&#x27;s what also makes companies a bit nervous. You know, what I kept hearing was, &quot;Peter, I love my claw. Can I use this at work?&quot; And that&#x27;s what we spent the last few months on. With Microsoft, git Hick, open AI, NVIDIA, just to name a few. We had observability, auto mode for permissions. We changed how access works. It&#x27;s not all or nothing anymore.</p>
+          <p class="spoken">You can pick which folder should read only, which ones should be hidden. Here&#x27;s the nutrition: -- Here&#x27;s the news: . You can run it inside your company now. \[Cheering\] And we even made the harness itself a plugin. You can bring your own. Copilot, codex, whatever you already trust in and your rules come with it. And you put Open Claw on top of it. Persistent memory, heartbeats, and a claw right inside Slack or Teams.</p>
+          <p class="spoken">It&#x27;s been really exciting to see Open Claw grow into something much bigger. A global movement. And a community. And I started the Open Claw Foundation, a really nonprofit. Any model, any operating system. Because we are entering a new era of building agents, more capability for the people who don&#x27;t code, and more power for those who do. And we get to do this, we get to build it together in the open. So my task is simple: Come build with us.</p>
+          <p class="spoken">Thank you. \[Cheers and applause.\] Fantastic. Thank you very much to Peter, to Samantha, to the companion app team for their hard work. Thank you to the Open Claw community for giving everyone here a crucifix crustacean -- a crustacean of their own. And that&#x27;s the first time you&#x27;ve even Open Claw running on a Surface ultra. \[Cheers and applause.\] All right. Thank you very much, Samantha, Scott, and Peter. It&#x27;s so wonderful to see Open Claw come to Windows.</p>
+          <p class="spoken">And have all of that capability in terms of the security and -- and that comfort, to be able to have these long running agents and unmetered intelligence come together. So now, let&#x27;s move from the Windows side on the edge to the cloud with Foundry briar briar, and we&#x27;re building Foundry into a full application platform for the agent era.</p>
+        </details>
+      </article>
+      <article class="point" id="p8">
+        <p class="num">08 · <a class="time" href="https://www.youtube.com/watch?v=FFMm454fxNA&amp;t=4720s">1:18:40</a></p>
+        <h3>Une app pour finir le travail<span class="en-title" lang="en">An app for finishing the work</span></h3>
+        <p>GitHub devient le plan de contrôle des agents. Les CLI ont explosé, et cent sessions ouvertes ne tiennent pas dans une tête. L&#x27;app GitHub Copilot veut la vitesse d&#x27;un CLI, la capacité d&#x27;un IDE, et un nombre de sessions qui n&#x27;a pas de plafond. Le slide, en annonce, est en partie derrière Satya. On lit clairement le milieu et la droite : des sessions parallèles dans des worktrees et des branches isolés, et des pull requests menées de la revue jusqu&#x27;au merge, dans une seule app. La colonne de gauche, « sessions » et « GitHub work », reste masquée.</p>
+        <p class="en" lang="en">GitHub becomes the control plane for agents. CLIs have exploded, and a hundred open sessions do not fit in one head. The GitHub Copilot app wants the speed of a CLI, the capability of an IDE, and a session count with no ceiling. The announcement slide is partly behind Satya. The middle and the right are clear: parallel sessions in isolated worktrees and branches, and pull requests driven from review through to merge, in one app. The left column, &quot;sessions&quot; and &quot;GitHub work,&quot; stays hidden.</p>
+        <p>Cassidy Williams ouvre l&#x27;app. Mona se déplace, il y a un jeu, puis les vrais bloqueurs. Une session par issue, des worktrees pour qu&#x27;elles ne se marchent pas dessus, un agent merge qui garde la PR jusqu&#x27;aux checks. Un rubber duck : la session est sur GPT-5.5, la revue demandée part vers Claude Opus 4.8. Le canvas est une interface que l&#x27;agent construit pour vous. Le code, dit Satya, est devenu facile. Le backend, non. Rayfin est le SDK qui relie l&#x27;agent au backend, et déploie l&#x27;app et les données dans le tenant Fabric, y compris depuis Replit. Cassidy tape `Rayfin up`. Sa phrase de fin : un gestionnaire de sessions facilite la création. Cette app aide à finir.</p>
+        <p class="en" lang="en">Cassidy Williams opens the app. Mona can be dragged around, there is a game, then the real blockers. One session per issue, worktrees so they do not step on each other, an agent merge that babysits the PR through the checks. A rubber duck: the session is on GPT-5.5, and the requested review goes to Claude Opus 4.8. The canvas is an interface the agent builds for you. Code, Satya says, has become easy. The backend has not. Rayfin is the SDK that connects the agent to the backend, and deploys the app and the data into the Fabric tenant, including from Replit. Cassidy types `Rayfin up`. Her closing line: a session manager makes it easy to create work. This app helps you finish it.</p>
+        <figure>
+          <img loading="lazy" src="Microsoft%20Build%202026%20%20Satya%20Nadella%20Opening%20Keynote.frames/frame-78-40.jpg" alt="L&#x27;annonce de l&#x27;app GitHub Copilot : sessions parallèles, worktrees, pull requests jusqu&#x27;au merge" />
+          <figcaption>L&#x27;annonce de l&#x27;app GitHub Copilot : sessions parallèles, worktrees, pull requests jusqu&#x27;au merge<span class="en" lang="en">The GitHub Copilot app announcement: parallel sessions, worktrees, pull requests through to merge</span></figcaption>
+        </figure>
+        <blockquote>Session managers just make it easy to create work, but this helps you to finish it.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Their words</span></summary>
+          <div class="range"><span class="stamp">1:15:12</span> – <span class="stamp">1:26:54</span><a class="watch" href="https://www.youtube.com/watch?v=FFMm454fxNA&amp;t=4512s"><span class="fr">Voir à 1:15:12</span><span class="en">Watch at 1:15:12</span></a></div>
+          <p class="spoken">Right? Every era of platform shift, when you move to the cloud, we have the cloud stack in Foundry. We&#x27;re excited about the Foundry hosted agent as a runtime for long running agents. You know, agents now have -- if you&#x27;re building in Foundry hosted agents, you can have all the IQ layers. You have the tools. You have the durability and the memory and the state. You have your own sandbox.</p>
+          <p class="spoken">In fact, it&#x27;s a super-fast sandbox that you can spin up. You can generate the rubrics. You can -- and the evals. You can in fact have all the safety and the guardrails around your agentic system. And in fact, even one of the coolest things in Foundry is it&#x27;s a continuously improving loop, even. It&#x27;s got that self-improvement loop built in. You build an agent that&#x27;s continuously getting better.</p>
+          <p class="spoken">And I&#x27;m really also excited today to announce a partnership with Fireworks AI, bringing all of their open wave models to Foundry. That means giving you as developmenters more choices, as well as that great inference stack, to build the next generation of these agentic indications, with all the enterprise Rayls that Foundry has, as well as the governance that Foundry has. Really excited about that partnership. \[Applause\] And so now that brings us to the tools.</p>
+          <p class="spoken">Data itself is at the heart of all this. You know, in fact, Jensen spoke to this. GitHub is not just about the code repo. It&#x27;s becoming the control plane for all the agents. And nearly everything we measure on GitHub, whether it&#x27;s repo creation, PR activity, API usage, actions, all of this are going faster because of the agentic workflows. The new scale is driven by humans and agents collaborating together.</p>
+          <p class="spoken">And they&#x27;re exposing too long -- tooling crass every form factor. We&#x27;ve seen tremendous growth in CLI, driven, you know, the approachability of the CLI form factor, it&#x27;s allusion -- always been great to go to a termal. And now when combined with models and natural language, CLI is the thing that everything goes to. But end of the day, when you have hundreds of CLI&#x27;s, it becomes pretty complicated.</p>
+          <p class="spoken">It doesn&#x27;t scale. Especially the cognitive load that I have when you have 100CLI sessions open, is such that you kind of need something new. And so that&#x27;s what has led us to build -- you know, we need like this tool, essentially, that has the speed and the flexibility of a CLI. But has the capability of an IE, and the ability to scale to infinite number of agent sessions.</p>
+          <p class="spoken">So today we&#x27;re taking that next big step, introducing our new git Hick Copilot app -- Our new GitHub Copilot app. \[Applause\] And we realize it&#x27;s not sufficient. Because you still have a back toned deal with. Code is easy to generate, but what about the back end? You need to content with identities, storage, database schemas, and that&#x27;s why we&#x27;re really super excited about Rayfin, an agent-first SDK that connects your agents to the back end as a service, and we&#x27;re bringing this to everywhere you build. That&#x27;s why I&#x27;m, again, super excited about Rayfin and the relationship with Replit. You can now build apps in Replit, while the -- yeah.</p>
+          <p class="spoken">\[Applause\] You can build the app in Replit while the app and data are deployed into the enterprise-managed fabric tenant, thanks to the Rayfin SDK, which is available now for anyone else to be able to use with their tools as a back end, and essentially have the back end service. And now to show you all of the Foundry and Rayfin and building agents and the long running agents, let me invite Cassidy.</p>
+          <p class="spoken">Take with away. \[Applause\] Hello, everyone! I&#x27;m so excited to be amongst my fellow Devs. This is a long day. Fix your shoulders. Sit back. I see a lot of you sitting up. Great. I know you&#x27;re drinking from the fire hose of information today, so I want you to go into the next few minutes thinking, &quot;What can I drywall try out on -- what can I try out later today?&quot; First, I can&#x27;t wait to show you the new GitHub Copilot app. This is your home base for development and operations on your computer. And we think you&#x27;re going to love it. Let me show you around. When you open up the app, you see the home screen where you can kick off a new session. But before night the serious stuff, you can drag Mona around, and there&#x27;s a game!</p>
+          <p class="spoken">Look! It&#x27;s so fun! \[Laughter\] I&#x27;m not very good at it, so let&#x27;s just get back to, you can kick off a new agentic coding session. So I started off one a little bit earlier here. And it gave me a review of a bunch of release blockers.</p>
+          <p class="spoken">Which one should I fix? Call it out. 83? The critical ones? You know what? How about we just do all of them? Let&#x27;s go! This app will now kick off a separate session for every single issue here. I don&#x27;t have to worry about stashing or coding complex or anything, because the app takes care of that with Git work trees, that are isolated environments for each session. Your agents can work in parallel without stepping on each other. But you still have to merge them.</p>
+          <p class="spoken">Right? So -- \[chuckling\] -- Copilot has your back there too. If I head over -- not to this one. But to this issue here, I can run agent merge. And when I enable agent merge, cofight will baby sit this PR through CI check, code review, and merge collects.</p>
+          <p class="spoken">Okay. Let me keep showing you around while it&#x27;s running. If I head over to my work, I can see a focused view of all of my activity ask just projects loaded in the app, PRs, everything here. And under automation, I have a bunch of reusable sessions that can run locally or on the cloud. You see there&#x27;s issue poetry there.</p>
+          <p class="spoken">That&#x27;s real. And that is load-bearing. Okay! \[Chuckling\]. And now undersessions, like I briefly showed earlier, these are sessions. If I want to add a new repository, I can click the button, and it will pull one, and if I were to add one, I can add a session, and this is an open source -- I can start a session anywhere and it loads it.</p>
+          <p class="spoken">When I look at a session within this repository, let me look at the other one, I get an integrated browser, there&#x27;s a terminal. And a chat. I can technology light and -- toggle light and dark mode. And there&#x27;s a button, pick and polish. I can polish anything in this app, and it adds it to the chat, and I can say, hey, I want you to add reordering to this list. And it will just work, all living in there. I have access to all the most popular models via my single GitHub Copilot subscription, including from open AI, Ann throw meic, and Google.</p>
+          <p class="spoken">And having a model change is agreed. Not only can you pick the right one, but Copilot can request a rubber duck review. In this session, I was use use GPT5.5, but it asked one from Claude opus 4.8. All models have blind spots, and the power of this approach means I can catch them earlier. This is all very cool. But working with AI in 2026 should be more than just chat. You just saw me scrolling up.</p>
+          <p class="spoken">There&#x27;s so many words here. \[Laughter\] So today, I&#x27;m very excited to show you the concept of a canvass. I&#x27;m going to own one right there. The canvas is how an agent can build a custom UI to communicate with you.</p>
+          <p class="spoken">What if your AI could see? Everyone say, demo gods, bless us. Let&#x27;s see if it works. Here&#x27;s a fun canvas where, if I get the camera going, okay. The agent shows your PRs down here, and I can toggle it with a thumbs up or thumbs down.</p>
+          <p class="spoken">Let&#x27;s aapprove it! Hey! It&#x27;s so fun! And goes deeper. This is just the beginning of what you can do. So again, I kicked off a bunch of different sessions earlier. This is a signal box app. It&#x27;s 100% agent-build. It&#x27;s containerized with a database back end. Would you be able to deploy this to your enterprise with no questions asked? Be honest. No. Yes. Exact. No, but you can with Rayfin, and that is very, very, exciting. Let me open up a new terminal. All I have to do is type &quot;Rayfin up.&quot; And then, demo gods bless you!</p>
+          <p class="spoken">Come on! It will ... \[Singing\] maybe dedeploy! Blammo! It happened! Yes! And hosted on Microsoft fabric. I know that&#x27;s a lot. I know that&#x27;s a lot. With Rayfin, your agents get a complete enterprise back end, so you can deploy with confidence in the way that&#x27;s best for you. But this is the key thing to remember: This app is not just another session manager.</p>
+          <p class="spoken">Yes, it is. It managing a lot of sessions. But session managers just make it easy to create work, but this helps you to finish it. Thank you very much. Happy pride. Back to you, Satya. \[Applause\] All right. Now we&#x27;re back to IDEs that have UI. That sort of -- it&#x27;s so cool! \[Laughter\] It&#x27;s come full circle. Now, let&#x27;s talk about how you can observe, govern, and secure these agents. Agent 365 is the agent control plane, agent requires their own identities, access controls. Even when they&#x27;re working on your behalf, right? You just want that work on behalf identity to be enforced. So we extended an intraagent need real-time defense, so we extended Defender.</p>
+          <p class="spoken">Agents require this always-on data protection and compliance, so we extended Purview. And these agents can be hosted everywhere, AWS, GCP, not just on Azure. Or build with any framework. And today we are announcing a number of updates, including the GA of agent 265SDK, and we&#x27;re expanding it to your local agents running on Windows and elsewhere, and the claws, you just saw earlier. And let us take a look at how all the Agent 365 composes.</p>
+          <p class="spoken">Over to you, Amanda. \[Applause\] Everyone is building agents, but that&#x27;s not the hard part anymore. The hard part is intrigue grating them into your business and governing them at scale. Today I will show you how Foundry makes this easy.</p>
+        </details>
+      </article>
+      <article class="point" id="p9">
+        <p class="num">09 · <a class="time" href="https://www.youtube.com/watch?v=FFMm454fxNA&amp;t=5222s">1:27:02</a></p>
+        <h3>Construire l&#x27;agent n&#x27;est plus le dur<span class="en-title" lang="en">Building the agent is no longer the hard part</span></h3>
+        <p>Agent 365 est le plan de contrôle : identité, accès, y compris quand l&#x27;agent agit pour vous. Defender s&#x27;étend à la défense en temps réel. Purview, à la protection et à la conformité. Les agents peuvent être hébergés sur AWS, GCP, ailleurs qu&#x27;Azure, et bâtis avec n&#x27;importe quel framework. Le SDK passe en disponibilité générale, y compris pour les agents locaux et les claws. Amanda le dit d&#x27;entrée : tout le monde construit des agents, le dur est de les intégrer et de les gouverner à l&#x27;échelle.</p>
+        <p class="en" lang="en">Agent 365 is the control plane: identity, access, including when the agent acts for you. Defender extends to real-time defense. Purview, to protection and compliance. Agents can be hosted on AWS, GCP, anywhere other than Azure, and built with any framework. The SDK goes generally available, including for local agents and the claws. Amanda says it up front: everyone is building agents, and the hard part is integrating them and governing them at scale.</p>
+        <p>Elle ajoute les outils une fois, via un point MCP. Une règle bloque les données personnelles pour tous les agents. Foundry ouvre une microVM et un système de fichiers pour la session. La rubrique d&#x27;évaluation est générée depuis les traces de production : justesse du résultat, usage des sources prescrites, et d&#x27;autres dimensions qu&#x27;elle n&#x27;a pas écrites. L&#x27;optimizer touche quatre choses, le modèle, les instructions, la description des outils, l&#x27;échelle, puis déploie le meilleur candidat. Chaque exécution nourrit l&#x27;éval suivante. L&#x27;autopilot a sa propre identité et sa licence. L&#x27;admin approuve, surveille, peut bloquer.</p>
+        <p class="en" lang="en">She adds the tools once, through one MCP endpoint. One rule blocks personal data for every agent. Foundry spins up a microVM and a file system for the session. The evaluation rubric is generated from production traces: outcome correctness, prescribed source usage, and other dimensions she did not write. The optimizer touches four things, the model, the instructions, the tool descriptions, and scale, then deploys the best candidate. Every run feeds the next eval. The autopilot has its own identity and its own license. An admin approves, monitors, and can block it.</p>
+        <p>Sarah enchaîne sur MDASH, le harness de sécurité annoncé le mois d&#x27;avant : une centaine d&#x27;agents, modèles de frontière et modèles maison, pour trouver des bugs exploitables mieux qu&#x27;un seul modèle. Le défaut montré traverse trois endroits du code. Aucun fichier n&#x27;a l&#x27;air faux. Un commentaire de développeur dit que tout va bien. Une équipe voit l&#x27;écart, une autre argumente, une troisième déclenche le crash. Le correctif proposé reste dans la boucle humaine. On peut pousser le résultat vers GitHub Advanced Security.</p>
+        <p class="en" lang="en">Sarah follows with MDASH, the security harness announced the month before: about a hundred agents, frontier models and in-house models, to find exploitable bugs better than any single model. The flaw on screen spans three places in the code. No single file looks wrong. A developer comment says everything is fine. One team spots the gap, another argues it, a third triggers the crash. The suggested fix stays in the human loop. The output can be pushed to GitHub Advanced Security.</p>
+
+        <blockquote>Everyone is building agents, but that&#x27;s not the hard part anymore. The hard part is integrating them into your business and governing them at scale.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Their words</span></summary>
+          <div class="range"><span class="stamp">1:27:11</span> – <span class="stamp">1:37:00</span><a class="watch" href="https://www.youtube.com/watch?v=FFMm454fxNA&amp;t=5231s"><span class="fr">Voir à 1:27:11</span><span class="en">Watch at 1:27:11</span></a></div>
+          <p class="spoken">Let&#x27;s start locally. I&#x27;ve already built a line graph agent, and now I will show you the value Foundry adds. First, tools. Agents need tools to get work done, and with Foundry tool box, I just add my tools once, and any agent can consume them through a single MCP end point. And because tools essentially, that means governance does as well. I&#x27;ve applied a guard rile that blocks PII from leaking, and all I have to do is apply this once, and all my agents are protected. Now let&#x27;s make this agent enterprise-ready.</p>
+          <p class="spoken">To deploy this agent to Foundry, all I have to do is add this one block of code, and then I push my changes and GitHub actions takes it from there. Once deployed, I can actually use this agent in the same Foundry extension I showed you earlier. And let&#x27;s now test it out. I&#x27;m asking it to track a few open items, from a standup I had earlier today.</p>
+          <p class="spoken">And what&#x27;s actually happening right now, is Foundry is spinning up a dedicated microVM just for this session. And the session even gets its own persistent file system. What you&#x27;re going to see in a minute here, if I go to the Files tab to track the open items, the agent&#x27;s actually writing to a file.</p>
+          <p class="spoken">Pretty cool, right? Off the top of my head has server side traces and evals to show me exactly what happened on every run. But how do I know if my agent&#x27;s doing a good job? That&#x27;s what Foundry&#x27;s brand-new rubric evaluators are for. One easy command, Foundry reads my agent and generates the evaluation criteria for me. It creates a rubric personalized just to this agent. Now let&#x27;s check out this rubric in Foundry portal. Look at these dimensions. Governance outcome correctness, prescribed source usage. I didn&#x27;t write any of these. Foundry generated them from production traces.</p>
+          <p class="spoken">And with this rubric, I can score my agent, and run evals, but we can do so much more than that. That&#x27;s where Foundry&#x27;s brand-new agent optimizer takes over. Here&#x27;s how it works. It tunes four things: The model, instructions, tool descriptions, and scales. And then it generates improved candidates and scores each one using the rubric I just showed you. Here, I can view the candidates. I can see the strategy used. I can see their scores.</p>
+          <p class="spoken">And I can actually view exactly what changed. This candidate, for example, improved its score by updating the model and the system prompt. Foundry then makes it super easy to deploy the best candidate as a brand-new agent version. But this is not a one time thing. Every run feeds the next eval. And every eval tells the optimizer where to improve next. So your agents now get better the more they&#x27;re used.</p>
+          <p class="spoken">But now, let&#x27;s put this agent to work. I&#x27;ve published my agent to Teams and M365 Copilot. Right now I&#x27;m going to ask it to just catch me up on what I&#x27;ve missed, because I&#x27;ve been o offline all morning, but my agent hasn&#x27;t. While it works on that, though, let me explain what makes this agent different. This is an autopilot agent, which means it has its own identity and productivity license.</p>
+          <p class="spoken">So it can work across M365 on its own behalf. Earlier, you saw me using this agent by myself. But shipping of features and new release takes a whole team. And that why this agent lives in our Teams group chat. Let&#x27;s check out how it did. Serums as you didded -- summariesed all updates and call out features I need to track. But putting this to work in your enterprise, governance needs to come first.</p>
+          <p class="spoken">That&#x27;s why every autopilot agent requires admin approval to she can review it and choose who has the ability to talk to it. But it doesn&#x27;tent there. An over approval, add minutes anterior and block -- monitor it and block it at any time. But governance can&#x27;t apply to just one agent. Every agent in your organization needs to be managed with the same rigor as users, apps, and devices. And that&#x27;s exactly what Microsoft Agent 365 provides.</p>
+          <p class="spoken">So let&#x27;s zoom out. Today we saw Foundry accelerate development, take your agent from local to enterprise-ready, and put it to work in M365. Foundry makes it simple. You build the agent; we handle the rest. Now back to you, Satya! \[Applause\] Thank you, Amanda. You know, what you just saw was how we&#x27;re building security for AI.</p>
+          <p class="spoken">But there&#x27;s also one other critical aspect, especially, you know, the news today is all about, you know, how do you defend yourself using AI against attacks that may in fact be using AI? Right? So last month, we announced our multimodel agentic security system in dash, an agent harness for security, essentially, that we build. We&#x27;re bringing together a hundred agents across the frontier, and custom models, to really find these exploitable bugs better than any single model does. In fact, when we Dudebuted this harness, it was on top of cyber gym \[dog barking\] benchmark -- Jim benchmark. So look what you can do to defend against AI attacks. Over to you, Sarah.</p>
+          <p class="spoken">\[Applause\] Thank you. We know that security scans can take a while, so I&#x27;m not going to do one life. Let me show you the results of an ender scan I already ran on my code base. The system runs as a stand-alone CLI, but today, I&#x27;m using it in my GitHub Copilot app on my local dev machine. The scan is broken down but vulnerability, demands, and severity.</p>
+          <p class="spoken">And it&#x27;s also an additional to -- finding traditional issues like coding errors and hard-coated secrets. It&#x27;s identifying AI-specific vulnerabilities in the code base. What happened under the hood, over 100 specialized agents working together to discover, debate, and improve exploitable vulnerabilities end to end. When the scan finishes, it generates both a log and an HTML report that I can give to my management.</p>
+          <p class="spoken">The defender details command allows me to dig into these vulnerabilities, and you can see what it is, where it is in my code, and the severity to help me prioritize. And from here, of course, we are going to fix it. Now, using the Defender fix command, the system will remediate suggest the fixing directly in my local dev environment. When that&#x27;s done, I can check out the diff.</p>
+          <p class="spoken">So I have full transparency about what the harness has done, and I still have a human in the loop check. But of course, everything I&#x27;ve shown you so far has run locally. But I can also create a PR to plug into my existing workflows and push up to my repo, and I can take the output from the scan and upload it to tools, like GitHub advanced security, and manage everything alongside my other indication security findings.</p>
+          <p class="spoken">I&#x27;ve shown it working on my code, but let me show you a vulnerability our security research teams identified using MDASH that you can look up yourself. So the TL;DR, because this is a lot to read of this bug, is the time reads an out of date map of an object. Runs off the end. And then crashes the host. So this is exactly the kind of bug that the harness was build for.</p>
+          <p class="spoken">Because the floor spread across three different parts of the code base. So no single file looks wrong on its own. They look absolutely fine. And we can even see here be probably my favorite part, a statement from the developers claiming everything is fine. This is exactly the sort of reassurance that fools normal scanners and single AI models. But MDASH wasn&#x27;t fooled. One team of agents spotted the suspicious gap. Another team argue they it in part.</p>
+          <p class="spoken">And a third team build a working example that actually triggered the crash. And it did all of this in open source code base. And this is a kind of joined-up reasoning that previously required significant manual security research effort. This is MDASH helping developers create secure code from the start, coming soon to your CLI and the Microsoft Defender portal. Back to you, Satya! \[Applause\] Thank you, Sarah. So that was the stack.</p>
+          <p class="spoken">Before, though, we move to, you know, unpacking more of the opportunity, I want to do something different. I want to introduce two people whose LinkedIn profiles were both super impressive and slightly perplexing. Under role had says they&#x27;re general partners on Mantis. On the previous role, sold out Madison Square Garden. Welcome Alex and Drew from the Chainsmokers. \[Music\] Thank you so much.</p>
+        </details>
+      </article>
+      <article class="point" id="p10">
+        <p class="num">10 · <a class="time" href="https://www.youtube.com/watch?v=FFMm454fxNA&amp;t=6220s">1:43:40</a></p>
+        <h3>Des claws d&#x27;entreprise, dans Copilot<span class="en-title" lang="en">Enterprise-grade claws, inside Copilot</span></h3>
+        <p>Alex Pall et Drew Taggart, des Chainsmokers, passent par l&#x27;investissement B2B. Drew pose le déplacement qu&#x27;il voit : on passe de produire des sorties à produire des actions, et l&#x27;architecture du logiciel d&#x27;entreprise se réécrit. Leur conseil aux fondateurs est celui des artistes. Trouver le son qui est vraiment le vôtre, et pouvoir le tenir longtemps.</p>
+        <p class="en" lang="en">Alex Pall and Drew Taggart, of the Chainsmokers, come through B2B investing. Drew names the shift he sees: the move is from producing outputs to producing actions, and the architecture of enterprise software gets rewritten. Their advice to founders is the artists&#x27; advice. Find the sound that is actually yours, and be able to keep it going for a long time.</p>
+        <p>Satya reprend l&#x27;opportunité pour chaque entreprise. Plugins, agents et apps doivent se découvrir dans Windows, Microsoft 365, Teams, GitHub, Copilot Studio. Teams devient le lieu multijoueur, humains et agents. Copilot a commencé par le chat, puis Cowork. Cet été, le code entre dans la même super-app : chat, cowork, code. Aujourd&#x27;hui, les Autopilots. L&#x27;écran dit Introducing Autopilots, long-running autonomous agents. Ce sont, dit-il, des claws de niveau entreprise : autonomes, durables, conformes, dans votre tenant, avec un nom, une personnalité, des connecteurs, un contexte, une mémoire. Scout est le premier. Il rejoint les chats d&#x27;équipe et traite des fils dans Outlook. Dès aujourd&#x27;hui pour Copilot Frontier. Les suivants doivent former une équipe numérique dans Copilot.</p>
+        <p class="en" lang="en">Satya picks up the opportunity for every company. Plugins, agents, and apps have to be discoverable in Windows, Microsoft 365, Teams, GitHub, and Copilot Studio. Teams becomes the multiplayer place, humans and agents. Copilot started with chat, then Cowork. This summer, code joins the same super app: chat, cowork, code. Today, Autopilots. The screen says Introducing Autopilots, long-running autonomous agents. These, he says, are enterprise-grade claws: autonomous, long-running, compliant, in your tenant, with a name, a personality, connectors, context, and memory. Scout is the first. It joins team chats and handles threads in Outlook. Starting today for Copilot Frontier. The ones that follow are meant to become a digital team inside Copilot.</p>
+        <figure>
+          <img loading="lazy" src="Microsoft%20Build%202026%20%20Satya%20Nadella%20Opening%20Keynote.frames/frame-103-40.jpg" alt="« Introducing Autopilots. Long-running autonomous agents. »" />
+          <figcaption>« Introducing Autopilots. Long-running autonomous agents. »<span class="en" lang="en">&quot;Introducing Autopilots. Long-running autonomous agents.&quot;</span></figcaption>
+        </figure>
+        <blockquote>We&#x27;re moving from producing outputs to producing actions.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Their words</span></summary>
+          <div class="range"><span class="stamp">1:37:40</span> – <span class="stamp">1:47:35</span><a class="watch" href="https://www.youtube.com/watch?v=FFMm454fxNA&amp;t=5860s"><span class="fr">Voir à 1:37:40</span><span class="en">Watch at 1:37:40</span></a></div>
+          <p class="spoken">One of the things when my team came to me and said, hey, we&#x27;re going to have Chainsmokers at Build, I thought maybe that&#x27;s what we&#x27;re calling our new GitHub Copilot app. But maybe they&#x27;re your fans. But tell me about how you got into this.</p>
+          <p class="spoken">I mean, you&#x27;re being added for what -- at it for what, 12-plus years as investors first, and you had your firm now for seven-plus years, and you even picked what I would have not thought is the natural place, which is B2B SaaS. Give us the back story.</p>
+          <p class="spoken">I&#x27;m sure you guys are wondering what time line you&#x27;re on, where we&#x27;re at Microsoft Build, but hey, how are you. We&#x27;ve been in the Chainsmokers for 14 years, and you know, when our music started to take off in the mid two thousand teens, we got to play a few events like this. And we met a lot of the founders from the consumer mobile cloud era of startups.</p>
+          <p class="spoken">And they taught us a lot and give us a front row seat into what early stage investing was like. We fell love with it, had a lot in common with the founders and the way they build their business was the same way that we thought about starting the Chainsmokers and breaking through the noise there. And we got to participate in a few of their deals.</p>
+          <p class="spoken">And we decided to institutionalized in 2020 and start our own fund That&#x27;s cool. When you hear about all the AI stuff and what&#x27;s happening, there&#x27;s a lot going on, even in your portfolio we were talking back staining. Things are changing. How do you see the opportunity going forward? I mean, there&#x27;s so many vectors you could talk about. There&#x27;s the creative output side -- Yep. -- we&#x27;ve been experimenting with in music. But always important to have your authenticity when it comes to creativity. But on the invest side, we&#x27;re moving from producing outputs to producing actions. Which I think presents a very interesting opportunity to reimagine the entire architecture of the way software enterprise is build. Instead of humus producing outputs -- humans producing outputs, it&#x27;s machines, and rethinking the entire space in that context.</p>
+          <p class="spoken">It&#x27;s fantastic to see that. And maybe to close out, any sort of -- as artists who have had great success, when you look at a founder, what sort of is the advice you give them when you&#x27;re creating, you know, you&#x27;re bringing something new, and it&#x27;s a creative process.</p>
+          <p class="spoken">So what is -- what are you looking for in founders? What is it that you&#x27;re giving them as advice? Totally. There really are so many parallels. Maybe it seems like that; maybe it doesn&#x27;t. But it&#x27;s really difficult as artists to really find, I guess, what your sound s what&#x27;s authentically you. What you can continue to do over and over, because with this much competition, you have to be moving authentically. You have to be connected to the product that you&#x27;re creating.</p>
+          <p class="spoken">And -- &#x27;cause you&#x27;re going to have to iteratedate and keep it going for a long time to lock into your fan base and make something special and nearby. And we try -- and unique. And we try to advise the same thing.</p>
+          <p class="spoken">Are you game for playing for us this evening for our closest friends here? We&#x27;ll be there. 6:00! 6 this evening. Thank you very much. \[Cheers and applause.\] Thank you, thank you. We will be right here at 6 p.m. tonight, and really looking forward to it. So that effectively sort of talks a little bit about the developer stacks. So now let&#x27;s talk about what is the opportunity for every company.</p>
+          <p class="spoken">Right? At the end of the day, we are an institution, an organizational builders, whether it&#x27;s AI nave company, whether it&#x27;s a SaaS company, or whether enterprise, the first thing we want to do is make sure that as you build things black -- Build things like plugins or agents or AI apping, we want them to be discovered through the Microsoft ecosystem. That&#x27;s job one for us.</p>
+          <p class="spoken">That&#x27;s why we&#x27;re doing things in Windows or Microsoft 365 Copilot or in Teams or GitHub. We want to structure them that your applications, agents, plugins are discovered. Customers are also building lots of line of business applications and agents using Copilot Studio, and we want to make that all discoverable again, as part of the Copilot experience. And Teams in some sense has become this destination for multiplayer, human to agent interaction.</p>
+          <p class="spoken">We want you to be able to find agents, interact with agents, right in Teams. And we are super-charging all of this. Copilot continues to evolve very quickly. It started first with chat, with some of the best models, with great access to Work IQ. We didn&#x27;t have the name, but that&#x27;s where it started. Then came Cowork, a new way of working, and generating the stunning artifacts, and solve these multistep problems.</p>
+          <p class="spoken">Right? So you assign a multistep task to Cowork. You saw GitHub, which has continued to evolve as well. And now, as of, you know, come summer, you will be bringing coding to all knowledge work within one Copilot super app.</p>
+          <p class="spoken">Right? That&#x27;s going to be really exciting, to see -- yep! \[Applause\] You will have chat, cowork, and code all in Copilot. But today, we&#x27;re introducing something completely new. Autopilots. When you think of autopilots as enterprise-grade claws. These are autonomous, long-running agents with full enterprise compliance that run in your tenant. Autopilots can have a name, personality, custom connecters, context, and memory. And they&#x27;re totally new way to reduce toil and get you back to what you love, to kick things off, the the first autopilot we&#x27;re introducing is Scout. Let&#x27;s take a look. \[Music\]</p>
+          <p class="spoken">All right. \[Applause\] As you can see, Scout works where you work, joining group chats and teams, handling threats in Outlook. Starting today for those of you on Copilot Frontier, you can try out Scout. And in the coming months, we will build this out to a complete digital team of autopilots, right inside of Copilot.</p>
+          <p class="spoken">Right? So you can go to the Copilot app. Scout is the one that comes by default. But you can build more of these autopilots. And so that&#x27;s the future of what we think of as the Copilot ecosystem itself. And so far, we have talked a lot about what you can do to build your own agents and how these agents are discovered and things like Copilot and Teams and Windows.</p>
+          <p class="spoken">But when you think about what makes any organization, any enterprise, any company unique, it is its Ttacit knowledge that is continuously compounding through its operations. So the key consideration at some level in an AI age is to ask the question, &quot;What&#x27;s the future of the firm?&quot; How do you continue to preserve and compound that tacit knowledge in the age of AI, where models can learn anything? From the data and the trajectories they see. To do that, we believe that every organization, whether it&#x27;s an AI native company, a SaaS company, or an enterprise, will need to build their own hill-climbing machine. It&#x27;s a system that continuously improves against your objectives, your private evals, compounding your advantage over time.</p>
+          <p class="spoken">Not someone else&#x27;s. To deliver on this, we&#x27;re taking the next step with Frontier tuning. We&#x27;ve been working with many customers already to help, you know, really build their own learning loop. The environment, the context, the tools, the ribosomes -- the rubrics, and even train their own models.</p>
+          <p class="spoken">And today, we&#x27;re really thrilled and excited about super charging that frontier tuning capability with the innovation that&#x27;s coming out of our super intelligence lab, to tell you all about this, let me hand it over to Mustafa. \[Applause\] Thank you.</p>
+        </details>
+      </article>
+      <article class="point" id="p11">
+        <p class="num">11 · <a class="time" href="https://www.youtube.com/watch?v=FFMm454fxNA&amp;t=6740s">1:52:20</a></p>
+        <h3>L&#x27;avenir de la firme, et un modèle qui sert<span class="en-title" lang="en">The future of the firm, and a model that serves</span></h3>
+        <p>Ce qui distingue une entreprise, c&#x27;est le savoir tacite qui se compose dans ses opérations. La question devient : quel est l&#x27;avenir de la firme, le jour où les modèles apprennent de tout ce qu&#x27;ils voient. Satya veut une machine à grimper pour chaque organisation, contre ses objectifs et ses evals privées. L&#x27;avantage se compose. Celui d&#x27;un autre, non.</p>
+        <p class="en" lang="en">What sets a company apart is the tacit knowledge that compounds through its operations. The question becomes: what is the future of the firm, on the day models can learn from anything they see. Satya wants a hill-climbing machine for every organization, against its own objectives and its private evals. The advantage compounds. Someone else&#x27;s does not.</p>
+        <p>Mustafa Suleyman parle de 12 ordres de grandeur de calcul en 15 ans, et de trois de plus dans les prochaines années. Microsoft AI vise ce qu&#x27;il appelle une superintelligence humaniste : des capacités de pointe faites pour servir les gens et les organisations, pas pour les remplacer. Sept modèles, image, voix, transcription, code. MAI Image 2.5, déjà dans PowerPoint. MAI Transcribe 1.5, 43 langues, cinq fois plus rapide que les rivaux, dit-il. MAI Voice 2. Puis MAI-Thinking-1. L&#x27;écran le place à 97 % sur AIME, entouré de contrats, de dossiers médicaux, de relevés. À l&#x27;oral, Mustafa ajoute 53 % sur le benchmark de code le plus dur, au niveau d&#x27;Opus 4.6, et dit que le modèle a grimpé sans distillation, avec une lignée de données sous licence. MAI Code 1 Flash, cinq milliards de paramètres, 51 %, proche de Haiku en taille. Les poids seront réglables via OpenRouter, Fireworks et Baseten. Sur Maia 200, il annonce 1,4 fois plus de performance par watt. Chez McKinsey, le modèle réglé battrait GPT-5.5 avec 10 fois moins de coût. Le bénéfice des workflows reste au client.</p>
+        <p class="en" lang="en">Mustafa Suleyman talks about 12 orders of magnitude of compute in 15 years, and three more in the next few years. Microsoft AI is building toward what he calls humanist superintelligence: frontier capabilities designed to serve people and organizations, not to replace them. Seven models, across image, voice, transcription, and code. MAI Image 2.5, already in PowerPoint. MAI Transcribe 1.5, 43 languages, five times faster than rivals, he says. MAI Voice 2. Then MAI-Thinking-1. The screen puts it at 97% on AIME, surrounded by contracts, medical reports, and statements. Out loud, Mustafa adds 53% on the hardest coding benchmark, alongside Opus 4.6, and says the model climbed with zero distillation, on a commercially licensed data lineage. MAI Code 1 Flash, five billion parameters, 51%, close to Haiku in size. The weights will be tunable through OpenRouter, Fireworks, and Baseten. On Maia 200, he announces 1.4 times the performance per watt. At McKinsey, the tuned model would beat GPT-5.5 at 10 times lower cost. The benefit of the workflows stays with the customer.</p>
+        <p>Mayo Clinic entre pour la santé. Gianrico Farrugia rappelle la valeur : les besoins du patient d&#x27;abord. La plateforme, sur quatre continents, toucherait environ 100 millions de personnes. Les modèles savent déjà les manuels. Ce qui manque, c&#x27;est la pratique clinique. Chacun fait ce qu&#x27;il sait faire.</p>
+        <p class="en" lang="en">Mayo Clinic comes in for health. Gianrico Farrugia restates the value: the needs of the patient come first. The platform, on four continents, would reach about 100 million people. The models already know the textbooks. What they lack is clinical practice. Each side does what it does best.</p>
+        <figure>
+          <img loading="lazy" src="Microsoft%20Build%202026%20%20Satya%20Nadella%20Opening%20Keynote.frames/frame-112-20.jpg" alt="MAI-Thinking-1, 97 % sur AIME, au milieu des documents de travail" />
+          <figcaption>MAI-Thinking-1, 97 % sur AIME, au milieu des documents de travail<span class="en" lang="en">MAI-Thinking-1, 97% on AIME, among working documents</span></figcaption>
+        </figure>
+        <blockquote>State of the art AI capabilities that are explicitly designed to serve people and organizations and not replace them.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Their words</span></summary>
+          <div class="range"><span class="stamp">1:47:38</span> – <span class="stamp">2:02:03</span><a class="watch" href="https://www.youtube.com/watch?v=FFMm454fxNA&amp;t=6458s"><span class="fr">Voir à 1:47:38</span><span class="en">Watch at 1:47:38</span></a></div>
+          <p class="spoken">\[Music\]. Thank you, thank you. Thank you, good morning, everybody. You know, we really are living in the most remarkable times. Since I started working in AI, the computer that we used to train frontier models has increased by one trillion-fold. That is 12 orders of magnitude of computation in just 15 years. It&#x27;s clear that a consistent, exponential increase in computation leads to predictable advances in AI capabilities.</p>
+          <p class="spoken">And in the next few years, we&#x27;re going to see three more orders of magnitude of compute apply to train Frontier models. Long linear hill climbing is the norm. The scaling laws are clearly holding, and it is a remarkable time in our industry. And so in this context, we at MAI are building towards what we call humanist superintelligence. State of the art AI capabilities that are explicitly designed to serve people and organizations and not replace them.</p>
+          <p class="spoken">Because the type of AI that we create really does matter. We need an AI that places humanity first. But always prioritizes human well-being and human progress. This is the core philosophy and modification behind our efforts at Microsoft, and it shapes everything that we do. And as a platform company, our job and our commitment is to keep you developers building the absolute frontier.</p>
+          <p class="spoken">So today, we&#x27;re very excited to announce a family of seven new models across image, voice, transcription, and coding. \[Cheers and applause.\] These are all built with real attention to detail and a commitment to making very practical and efficient tools that are typed to -- tuned to just how you work in the real world.</p>
+          <p class="spoken">First up: MAI image 2.5 and its flash variant, two super strong models that deliver a step change in quality, not -- now at #2, surpassing the core of Nanabanana2. \[Applause\] They gave you precise editing with control and consistency, flashes here for super efficient production work loads, while 2.5 gives you that maximum fidelity and professional grade performance.</p>
+          <p class="spoken">Alive in PowerPoint today, they&#x27;re rolling out to One Drive, and you can access them on Foundry at a market leading quality per dollar. Next, MAI transcribe 1.5. This is the best transcription model in the world. State of the art accuracy across 43 languages, beating out Gemini and open AI&#x27;s flagship models. We&#x27;ve optimized it for real world use so you can produce highly accurate triceps, five times -- transcripts, five times faster than all rival models.</p>
+          <p class="spoken">It&#x27;s integrated inside of GitHub, Copilot, dynamic 365 contact center, and available in Foundry where I&#x27;m excited to say it is the fastest, most official, and most -- efficient, and most cost-effective transcription model of any of the hyperscalers out there. \[Applause\] So paired with that, we&#x27;ve got MAI Voice 2. The latest speech generation. Beautiful prosody, natural delivery, fine grained control, in 15 languages with more to come.</p>
+          <p class="spoken">And voice 2 flash, providing the best value and speed for ultra lateliency voice, which is the giggest thing in 2026. Next up, text foundation model. MAI thinking one. This is the first reasoning model, and it&#x27;s exceptionally strong, and our target use cases of reasoning and sweet tasks. It&#x27;s a 35 billion active parameter E, meaning it competes in the medium sized weight class. And independent human raters on surge prefer it in overall quality side by side versus sonnet 4.6.</p>
+          <p class="spoken">\[Cheering\] It&#x27;s achieved 97% on AMI2025, the key measure of its capabilities, but most importantly, it&#x27;s now at 53% on bench pro that places it alongside opus 4-6, at least on the toughest coding benchmark out there. We&#x27;re very happy with that. \[Applause\] There&#x27;s plenty more for us as we get this into production and hill climb against real-world tasks and traffic, but what&#x27;s most remarkable about this model, we think, it has climbed entirely from the bottom.</p>
+          <p class="spoken">And that means that it hasn&#x27;t targeted any of the benchmarks specifically, with zero distillation. And to us, this is critical. It means that the model is created with an enterprise-grade clean and commercially licensed data lineage that means that you can put it into production in a very trustworthy way with complete confidence. Now, finally, I&#x27;m incredibly excited to announce MAI code 1 flash. This is our new inference sufficient coding model tuned for VS code and GitHub CLI.</p>
+          <p class="spoken">51%, despite five billion parameters. Close to haiku in terms of size but cheapner cost, delivering strong coding performance at great sufficiencily. And it&#x27;s rolling out inside of VS Code. \[Applause\] Now, alongside distribution on Foundry and optimization for our 1P products, we&#x27;re excited to make our models available on open router as well as Fireworks and base ten.</p>
+          <p class="spoken">This means for the first time you will be able to tune the weights directly yourself in an ecosystem of your choice. Now, across this entire family, safety and security has been build in from the start. Voice models come with protectiontion against unauthorized cloning. Everything is water marked from scratch.</p>
+          <p class="spoken">Reduced the reFOOUFLS, improvedish -- refuseals, and accomplishing a very detailed technical report today to give you a full and transparent understanding of how we put all of this together. One of the things I&#x27;m particularly excited about is that we have been carefully codesigning our models with our own silicon. That means that we&#x27;ve optimized MAI thinking one on our very own myo200 Chip and benchmarked against the GB2300.</p>
+          <p class="spoken">So top of the improvement, we&#x27;re seeing a further 1.4X performance per Watt gain when we run them on the MIO model end to end, and that&#x27;s huge. As everybody knows, this scale, every Watt counts. And silicon and model codesign is a really key advantage that we think is going to help keep everybody here right on the Frontier with the most efficient and powerful thinking and coding agents out there.</p>
+          <p class="spoken">And we&#x27;re excited that these faster and more efficient MAI models are coming to the N1X that Satya mentioned a few moments ago, and we think that&#x27;s going to be able to deliver the very best performance on mounds in a new -- on windows in a few months time. This is what owning the full end to end stack looks like. It lets you customize the MAI models using our full hill climbing machine right where you want it.</p>
+          <p class="spoken">And it means that the discipline and very relentless engineering that has gone into building our models is now available to all of you. On a platform that you can trust, working on your behalf, to create custom agents that you will control. So the really big thing, of course, that&#x27;s happened in the last year is these RLEs.</p>
+          <p class="spoken">Reinforcement learning environments. These unique training gyms for your AIs. They create company and task-specific agents, adapted only to you, built on MAI models. For example, within Microsoft we use our RLEs combined with MAI models to climb towards the best agentic ace uses on Excel. The model is on par with GPT5.4 on public and private benchmarks, and being ten times more efficient on cost. \[Cheering\] Thank -- \[chuckling\] And many other earlier adopters are seeing similar results.</p>
+          <p class="spoken">When we&#x27;ve tuned our models on McKensie&#x27;s tasks, it delivered the highest win rate, outperforming GPT5.5, and delivering 10X grater efficiency on cost. To us, this is the advantage of very carefully calibrated frontier tuning. And importantly, unlike with some of the other companies, with shared model only you keep benefits from the hard earned workflows, know how, knowledge and your own institutional data. Only you get to control the resulting model.</p>
+          <p class="spoken">So with us, the RLEs and the models that you build inside of them they become your mote. It marks a new era in AI that we are all really very excited about. Okay. So now just one final announcement that I am very excited about. We are taking customization and co creation of our models to the highest level possible on what I think offers the most important application of AI, healthcare. Today we are very proud to be announcing we are partnering with Mayo Clinic for a new frontier for health and deploy it in their hospitals and beyond.</p>
+          <p class="spoken">Help me in welcoming to the stage physician ground breaking researcher, president and CEO of the Mayo Clinic Dr. Gianrico Farrugia. \[Applause\] Thank you for being here. Everyone recognizes Mayo as the leading hospital in the world with incredible track record of research, innovation and clinical practice. Tell us more about what hope to get collaboration.</p>
+          <p class="spoken">Mayo Clinic is known for being able to live up to primary value the needs of the patient comes first. We deliver outstanding healthcare. We are ranked number one healthcare organization in the world, yet we know most people in the world will not have access to Mayo Clinic. So seven years ago we decided to create a platform, Mayo Clinic platform, moving all of healthcare from a pipeline to a platform.</p>
+          <p class="spoken">With our partners that platform is in four continents and reaches about 100 million people. It has created the largest, to our knowledge, longitudal healthcare center in the world, multimodal genomics. We have the opportunity to do what we do best together which is create a frontier model for healthcare. What it means if you are a patient, if you are somebody interested in healthcare, you can get clinical and logistical answers to your healthcare.</p>
+          <p class="spoken">If your healthcare provider, your physician it can give you insight, it can act as your real-time team member it can tell you what is likely to happen next, but it can also prevent harm and therefore increase patient safety and give valuable insights that make the team better at giving you what you need most which is better healthcare.</p>
+          <p class="spoken">One of the things we are most excited about is the models are already pretty incredible about textbook knowledge. Read all of the journals and papers. What they are looking is clinical practice and clinical expertise of your team and clinicians you developed over the last many decades.</p>
+          <p class="spoken">How do you think you might go about the clinical practice for the model and production? The exciting part here is we each do what we do best. We can tackle something that Hazel lewded healthcare for a long time trusted scalable solutions. To do that you need to have the right data, certainly need to have the right people, but you need to have a very patient focused lens.</p>
+          <p class="spoken">Between the two of us we have all of this together so we can build this frontier model and offer safe, secure, trustworthy and effective healthcare solutions for all. Number one objective is put the patient first, deliver high quality that we can as trusted as we can and share the world over. Excited to share this partnership. Can&#x27;t wait to share more in the future. Us too. Thank you. \[Applause\] So today marks some very, very exciting steps that we are taking on our journey to create humanist super intelligence at Microsoft. We have an incredible roster of seven new world class models to keep everybody working at the absolute frontier. We are really looking forward to everybody being able to co create your own unique agents adapted to you at your control. I feel this is a new era in AI.</p>
+          <p class="spoken">An era of AI that you control on your terms. Let&#x27;s build it together. Thank you very much everyone. Now over to Tanaya to show us how frontier learning works in practice.</p>
+        </details>
+      </article>
+      <article class="point" id="p12">
+        <p class="num">12 · <a class="time" href="https://www.youtube.com/watch?v=FFMm454fxNA&amp;t=7613s">2:06:53</a></p>
+        <h3>80 % ne suffit pas pour le beurre<span class="en-title" lang="en">80% is not enough for the butter</span></h3>
+        <p>Tanaya montre Frontier Tuning : le modèle et le harness réglés sur vos données et vos workflows. MAI-Thinking-1 est en préversion privée dans le catalogue Foundry. On déploie tel quel, ou on lance un fine-tune. L&#x27;API basse laisse voir la stratégie, les hyperparamètres, et un environnement de renforcement que l&#x27;on définit.</p>
+        <p class="en" lang="en">Tanaya shows Frontier Tuning: the model and the harness tuned on your data and your workflows. MAI-Thinking-1 is in private preview in the Foundry catalog. You deploy it as is, or you start a fine-tune. The low-level API shows the strategy, the hyperparameters, and a reinforcement environment you define.</p>
+        <p>Land O&#x27;Lakes sert d&#x27;exemple, pour le beurre du matin. L&#x27;écran est leur espace R+D : un rapport de dégustation, les tâches, le statut. En coulisse, un environnement de skills, de savoir et d&#x27;outils. Pour ces tâches, 80 % de justesse ne suffit pas. Les rubriques disent ce que « bon » veut dire. Les signaux de Teams, Outlook, Word, Excel et PowerPoint suggèrent des skills. Les outils simulent l&#x27;exécution, pour apprendre sans toucher l&#x27;état réel. Elle annonce une montée au-delà de 90 %, et un modèle environ 10 fois plus économe que la base. Le résumé montré ne sonne pas générique. Il sonne Land O&#x27;Lakes. Satya en tire le point d&#x27;opération : un modèle de raisonnement efficace, plus le travail privé des evals, des traces et des environnements, et l&#x27;on est à la frontière sur ce qu&#x27;on contrôle.</p>
+        <p class="en" lang="en">Land O&#x27;Lakes is the example, for the morning butter. The screen is their R+D space: a tasting report, the tasks, the status. Behind it, an environment of skills, knowledge, and tools. For these tasks, 80% accuracy is not good enough. Rubrics say what good looks like. Signals from Teams, Outlook, Word, Excel, and PowerPoint suggest skills. The tools simulate execution, so the model can learn without touching the live state of the business. She announces a climb past 90%, and a model about 10 times more efficient than the baseline. The summary on screen does not sound generic. It sounds like Land O&#x27;Lakes. Satya draws the operating point from it: an efficient reasoning model, plus the private work of evals, traces, and environments, and you are at the frontier on what you control.</p>
+        <figure>
+          <img loading="lazy" src="Microsoft%20Build%202026%20%20Satya%20Nadella%20Opening%20Keynote.frames/frame-126-53.jpg" alt="Land O&#x27;Lakes R+D : le rapport de dégustation du beurre, les tâches, le statut" />
+          <figcaption>Land O&#x27;Lakes R+D : le rapport de dégustation du beurre, les tâches, le statut<span class="en" lang="en">Land O&#x27;Lakes R+D: the butter tasting report, the tasks, the status</span></figcaption>
+        </figure>
+        <blockquote>What you see here is a summary that doesn&#x27;t feel generic, it feels undoubtedly Land-O-Lakes.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Their words</span></summary>
+          <div class="range"><span class="stamp">2:02:25</span> – <span class="stamp">2:10:10</span><a class="watch" href="https://www.youtube.com/watch?v=FFMm454fxNA&amp;t=7345s"><span class="fr">Voir à 2:02:25</span><span class="en">Watch at 2:02:25</span></a></div>
+          <p class="spoken">\[Applause\] Thanks Mustafa. With frontier tuning we are making it possible for you to create your own enterprise AI, with the models and the harness tuned on your data and your workflows. Let me show you how you can build your own health planning machine. MAI thinking one is available in private preview in the foundry model catalog.</p>
+          <p class="spoken">You can go ahead and deploy the m model as is or if you want to go on your health journey click the fine tune button. The first thing I will set. Next I am going to add a greater and that&#x27;s it. I go ahead andee ate a -- and create a job. It has through logs, scores them and we start the hill climb.</p>
+          <p class="spoken">If you want full control over the training loop let me give you sneak peak into low level training API. You can see I have the MEI sinking model. I can also configure my role out strategy as well as my hyper parameters to define exactly how I want my training algorithm to work. In fact I can also incorporate my own RLM by defining the tools this model interacts with.</p>
+          <p class="spoken">You just saw all of the code, but as M365 customer you never start from scratch. Let&#x27;s hop on to Copilot. As a part of frontier tuning we are introducing a new way to build environments based on your data and your workflows. One of our customers land O lakes one of the largest businesses in the United States is using this to perfect that butter on your moerning -- morning toast. Let me walk you through their environment.</p>
+          <p class="spoken">The environment has soft skills, knowledge and tools. But in the back end we create an entire origin for your agents to continuously learn the way that you work. Let&#x27;s look at the butter report generation here. These tasks are very complex. They require many manual steps and a high degree of precision. In these tasks almost 80% accuracy isn&#x27;t good enough.</p>
+          <p class="spoken">To hill climb to higher accuracy, we are extending the industry definition of skills to include Rubriks on what good looks like. This is one task. How do I scale this to qualify all all of the tasks in enterprise. You spend a lot of time in M365 in teams, outlook, word, excel and PowerPoint. We use those signals to suggest skills and rubrics that define the way you work.</p>
+          <p class="spoken">Next you can add your organizational knowledge for branding like from OneDrive and SharePoint. The environment comes built in with Microsoft tools and you can add custom tools to it. Because these tools tap into real workflows we simulate execution so the model can learn without actually impacting the live state of your business. Now my most favorite part, the science.</p>
+          <p class="spoken">By generalizing all of these learnings into the main model as well as in the embedding model, we are able to hill climb for tasks that require high accuracy. And not only this, we are able to hill climb to more than 90% accuracy for Land-O-Lakes class for using the model. We estimate the model to be 10X efficient than the baseline models. Let&#x27;s run the task. This time using this environment as an entrancing harness.</p>
+          <p class="spoken">Usually this task takes a couple of minutes to run. In the meantime I will show you a cashed response. They have research with multiple models including a fine tune model. What you see here is a summary that doesn&#x27;t feel generic, it feels undoubtedly Land-O-Lakes.</p>
+          <p class="spoken">That&#x27;s not it. The task holds itself to high standards. It continuously retrospect and evaluate success. With frontier tuning your agent continuously improves with environment on your data encoding the way you work. That is what I call frontier tuning as smooth as butter. We can&#x27;t wait to see the environment you build. Back to you Satya. \[Applause\] Thank you very much. Thank you for the partnership here.</p>
+          <p class="spoken">What you saw is a pretty significant shift. Times come from just consuming frontier model to fully participating at the frontier and frontier ecosystem. That is the transition. You can have private evals and outcomes private RLEs and traces, your enterprise knowledge create scaffolding from models to hill climb. That will allow you to differentiate on-line what you control. There is a new operating point at the frontier.</p>
+          <p class="spoken">Where you can use a very effi efficient reasoning model and coding model and achieve frontier because you have done the hard work to create the RLE the hill climbing machine that create the model your hill traces can make to the frontier. We think the combination of the two is a game-changer and how people think about what does it mean to operate in the frontier.</p>
+          <p class="spoken">What does the token look like how are you in control what is the future of the firm those are the questions and really the ecosystem that gets built around as opposed to a few models hungry for all data. To close out I want to talk about the frontiers beyond to push the frontier what&#x27;s the next best thing. Building the scientific discovery loop can have perhaps the biggest societal impact. Science today is a little too len lenient.</p>
+          <p class="spoken">You form a hypothesis, you run an experiment you wait for lab results and then you begin again. What if the scientific method itself can become more continuous, more program able. That&#x27;s what we are doing with Microsoft discovery. Discovery brings together the models the ACP compute, the knowledge graphs of all of the scientific knowledge automated lab and simulation into one agentic discovery loop.</p>
+        </details>
+      </article>
+      <article class="point" id="p13">
+        <p class="num">13 · <a class="time" href="https://www.youtube.com/watch?v=FFMm454fxNA&amp;t=7936s">2:12:16</a></p>
+        <h3>Le recyclage, en boucle, avec un humain qui supervise<span class="en-title" lang="en">Recycling, in a loop, with a human supervising</span></h3>
+        <p>Microsoft Discovery passe en disponibilité générale. Satya veut une méthode scientifique plus continue et plus programmable : modèles, calcul, graphes de connaissances, labo automatisé, simulation. David, de l&#x27;équipe Discovery et quantique, apporte une bouteille. Fondre le PET pour en faire un objet moindre, c&#x27;est du downcycling. L&#x27;hypothèse est une protéine qui dégraderait le plastique pour qu&#x27;on puisse le refaire.</p>
+        <p class="en" lang="en">Microsoft Discovery becomes generally available. Satya wants a scientific method that is more continuous and more programmable: models, compute, knowledge graphs, an automated lab, simulation. David, from the Discovery and quantum team, brings a bottle. Melting PET into a lesser object is downcycling. The hypothesis is a protein that would break the plastic down so it can be made again.</p>
+        <p>L&#x27;app est dans VS Code. L&#x27;écran bleu pose trois tâches : un brief d&#x27;hypothèse sur la décomposition du PET, la recherche de variants de protéines, un plan de validation sur une plaque 96 puits avec le matériel déjà au labo. Des agents spécialisés tournent des heures ou des jours. Il n&#x27;y a pas d&#x27;agent tout fait pour générer les candidats : on en crée un. Le calcul passe par le HPC. À l&#x27;oral, le résultat est 80 protéines envoyées au labo. Ce chiffre n&#x27;est pas sur ce cadre. L&#x27;écran, lui, montre le brief et, plus tard, une structure avec les mutations proposées et acceptées. Discovery soumet le travail au labo automatisé. La plupart des étapes sont automatiques, avec une supervision humaine.</p>
+        <p class="en" lang="en">The app is inside VS Code. The blue screen sets three tasks: a hypothesis brief on PET decomposition, a search for protein variants, a validation plan on a 96-well plate using the equipment already in the lab. Specialized agents run for hours or days. There is no ready-made agent for generating the candidates: you create one. The compute goes through HPC. Out loud, the result is 80 proteins sent to the lab. That number is not on this frame. The screen shows the brief and, later, a structure with the proposed and accepted mutations. Discovery submits the job to the automated lab. Most of the steps are automatic, with a human supervising.</p>
+        <figure>
+          <img loading="lazy" src="Microsoft%20Build%202026%20%20Satya%20Nadella%20Opening%20Keynote.frames/frame-132-16.jpg" alt="Le brief Discovery : hypothèse sur le PET, variants de protéines, plan de labo 96 puits" />
+          <figcaption>Le brief Discovery : hypothèse sur le PET, variants de protéines, plan de labo 96 puits<span class="en" lang="en">The Discovery brief: a PET hypothesis, protein variants, a 96-well lab plan</span></figcaption>
+        </figure>
+        <blockquote>Most of them completely automated with human supervision.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Their words</span></summary>
+          <div class="range"><span class="stamp">2:10:45</span> – <span class="stamp">2:17:41</span><a class="watch" href="https://www.youtube.com/watch?v=FFMm454fxNA&amp;t=7845s"><span class="fr">Voir à 2:10:45</span><span class="en">Watch at 2:10:45</span></a></div>
+          <p class="spoken">I am thrilled to GA and Microsoft Discovery, to show you this in action let me invite David up on the stage. \[Applause\] Hello. I work in the Microsoft Discovery and quantum team. Today to recycle this plastic like this bottle you have to sled it and melt it. You cannot use it to make this bottle again. It is down cycling. We are using Microsoft discovery to advance that research. Let me show it to you. This is the Microsoft discovery app. It is VS code. Agentic Discovery has many with software engineers. I want to do three things as a scientist.</p>
+          <p class="spoken">I want to write a scientific paper about this topic. Instead of melting the plastic I can use proteins so you can recycle it again and again. Second I want to perform the actual discovery to define this. Third I want to create a protocol to test the results in a real lab. If you are a developer the steps will be very familiar to you.</p>
+          <p class="spoken">Let&#x27;s launch it. This will is discovery engine. These are specialized agents always running in the background following the scientific methods. You can see the agents you can add more. Microsoft discovery includes a community of agents, models and tools across many domains. You can have officers fair parties or create your own. This is still running. It will be running for a while. Even hours or days. It is running simulations dynamically. You can see the files created here.</p>
+          <p class="spoken">This one is the research paper that I was asking for. Discovery using no less graph internally. It is internal knowledge. This is a critical asset because it provide compete visibility. Scientists can be in full control. How do you come up with the plastic. You need a way to generate the proteins and identify the most promising ones.</p>
+          <p class="spoken">There is no out of the box agent for that. That&#x27;s okay. With Microsoft discovery there is not an agent for the task. You can create one on the fly which is pretty cool. Here is all of the files that it created. This one is the YAMMER for the agent. Now we need to generate candidates for the proteins. That task requires a lot of compute. It is integrated with HPC. You can use it. You can see the process.</p>
+          <p class="spoken">You start with C protein and created variations by replacing small segments. You can see the segments there. You apply to see if it helps or not. This is done millions of times exploring a huge tree of proteins. The result is 80 proteins sent to the lab for testing. It is like the software. Creating a protein is a little more complicated. The bacteria create the protein for me. So discovery created another file.</p>
+          <p class="spoken">This one here. This contains the DNA sequences. I can send them to the lab if I have a lab I can integrate it directly with the agent. Go to proteins and submit to lab. This will use a custom agent that sends instructions for the lab appointment. This is very real. That&#x27;s an maut m automated lab. I have it right here. This is application controlling the lab.</p>
+          <p class="spoken">It has a Copilot interface so the scientist can interact with the lab to the science experiment. In this case Discovery has submitted the job. You can see it right here. This will take some time. Let me open a previous run.</p>
+          <p class="spoken">There you go. These are all of the steps that the agents are doing. Most of them completely automated with human supervision. How cool is that? \[Applause\] This is bringing the together the physical and agents in unified Discovery loop. This is one example of what Microsoft Discovery can do. Industries are using it today to embrace a new era of scientific discovery.</p>
+          <p class="spoken">Thank you. \[Applause\] Back to you Satya. Thank you so much David. Talking about scientific discovery, we are also continuing to make rapid progress on our long-term goal of building a scalable computer. We announced last year our first QPU. We created a new state of matter that was only theorized 100 years ago. Proved it out that it exists. Our vision was to take a radically different approach to addressing the fundamental barriers to building a scalable quantum machine which is all about reliability, speed as well as size.</p>
+          <p class="spoken">Since then, we have continued to make progress across the full quantum stack with both our academic and industry partners. In Q north we will have a quantum computer powered by atom computers natural atom computers with our stack in there. We are working with algorithmic and Columbia and Zurich. We ourselves use this discovery agentic loop to accelerate the work in quantum compressing years of research into this last year. Today I am really thrilled to announce Majorana2.</p>
+        </details>
+      </article>
+      <article class="point" id="p14">
+        <p class="num">14 · <a class="time" href="https://www.youtube.com/watch?v=FFMm454fxNA&amp;t=8319s">2:18:39</a></p>
+        <h3>Vingt secondes sur le slide. Deux récits à la fin.<span class="en-title" lang="en">Twenty seconds on the slide. Two stories at the end.</span></h3>
+        <p>Le quantique continue. L&#x27;an dernier, Majorana 1 avait montré une physique qui n&#x27;était que théorique. Majorana 2 commence l&#x27;ingénierie. L&#x27;écran annonce la fiabilité, la vitesse et la taille : 20 secondes de durée de vie moyenne, des opérations à la microseconde, un centième de millimètre. À l&#x27;oral, Satya dit 20 secondes, ou jusqu&#x27;à une minute, soit environ mille fois Majorana 1, et la possibilité de loger un million de ces qubits dans une puce plus petite qu&#x27;une carte de crédit. Le million et la carte ne sont pas sur le slide. Avec Majorana 1, la physique. Avec Majorana 2, la montée en ingénierie.</p>
+        <p class="en" lang="en">Quantum continues. Last year, Majorana 1 had shown physics that had only been theoretical. Majorana 2 starts the engineering. The screen announces reliability, speed, and size: a 20-second mean lifetime, microsecond operations, a hundredth of a millimeter. Out loud, Satya says 20 seconds, or up to a minute, about a thousand times Majorana 1, and the possibility of fitting a million of these qubits on a chip smaller than a credit card. The million and the card are not on the slide. With Majorana 1, the physics. With Majorana 2, the engineering scale.</p>
+        <p>Il refuse de finir sur la technique. Deux récits circulent. L&#x27;un concentre le pouvoir, réduit l&#x27;agence humaine, et laisse la société absorber les conséquences. L&#x27;autre utilise la vague pour ouvrir des possibilités aux développeurs, aux scientifiques, aux entreprises, dans chaque communauté. Le travail, dit-il, est de rendre le second vrai. C&#x27;est l&#x27;étoile du nord de l&#x27;écosystème de frontière.</p>
+        <p class="en" lang="en">He refuses to end on the technology. Two stories are in circulation. One concentrates power, reduces human agency, and leaves society to absorb the consequences. The other uses the wave to open opportunity for developers, scientists, and enterprises, in every community. The job, he says, is to make the second story true. That is the north star of the frontier ecosystem.</p>
+        <figure>
+          <img loading="lazy" src="Microsoft%20Build%202026%20%20Satya%20Nadella%20Opening%20Keynote.frames/frame-138-39.jpg" alt="Majorana 2 : 20 secondes de durée de vie moyenne, opérations à la microseconde, un centième de millimètre" />
+          <figcaption>Majorana 2 : 20 secondes de durée de vie moyenne, opérations à la microseconde, un centième de millimètre<span class="en" lang="en">Majorana 2: a 20-second mean lifetime, microsecond operations, a hundredth of a millimeter</span></figcaption>
+        </figure>
+        <blockquote>Our job is to make the second story true.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Their words</span></summary>
+          <div class="range"><span class="stamp">2:18:39</span> – <span class="stamp">2:22:30</span><a class="watch" href="https://www.youtube.com/watch?v=FFMm454fxNA&amp;t=8319s"><span class="fr">Voir à 2:18:39</span><span class="en">Watch at 2:18:39</span></a></div>
+          <p class="spoken">The resulting cube bits are reliable and maintaining their state much longer while other common approaches deliver a lifetime of micro seconds. Majorana 2 provide cubic lifetime of 20 seconds or up to even a minute. Essentially a thousand times higher than what we were able to achieve with high -- my or -- Majorana 1. They are enabling complex quantum computation in that lifetime.</p>
+          <p class="spoken">All of this in the same cubic form factor of Majorana 1 in one 100th of a millimeter control of digital. Which again is a super important aspect. Making it all possible to fit a million of these cube bits in a chip smaller than a credit card. It is this combination of the reliability, the speed, the size that makes the topological approach so unique.</p>
+          <p class="spoken">With Majorana 1 we had proven out the foundational physics and with Majorana 2 we begin the engineering scale. \[Applause\] Yup. Ultimately it is never about tech for tech sake. It is about tackling those pressing challenges of people and planet. It is also the fundamental point of this conference. The question is not about whether you can build the next great model or platform even this quantum machine. It is the question of how do we build the frontier ecosystem together. Because there are really two stories people can tell about this moment.</p>
+          <p class="spoken">One is that technology concentrates power, reduces human agency and leaves the society to absorb the consequences. The other is that we use this next wave to unlock opportunity for developers, scientists, enterprises in every community. Our job is to make the second story true. That&#x27;s our North Star for the frontier ecosystem. Let&#x27;s all go build together. Thank you all very, very much.</p>
+          <p class="spoken">Thank you. \[Music\] Within reach. Quantum is our most fundamental physical theorem. For quantum to deliver real world impact it has to be both reliable and scalable. Reaching quantum at scale will allow us to make a more direct approach to solving problems in chemistry. Discovery in life sciences. We bring drugs to market it opens up millions of possibilities. Quantum will change the world. This change is just beginning to happen.</p>
+        </details>
+      </article>
+      <section class="questions" id="questions">
+        <h2>Questions ouvertes<span class="en-title" lang="en">Open questions</span></h2>
+        <ol>
+        <li><p>Le slide Foundry dit 11 000 modèles et plus. La légende entend un autre ordre de grandeur. Quel chiffre l&#x27;équipe considère-t-elle comme le catalogue, le jour où un agent choisit dedans ?</p><p class="en" lang="en">The Foundry slide says 11,000 models and more. The caption hears another order of magnitude. Which number does the team treat as the catalog, on the day an agent chooses inside it?</p></li>
+        <li><p>MXC empêche l&#x27;effacement quand la politique est posée par l&#x27;IT. Que se passe-t-il le jour où l&#x27;agent participe à écrire la politique qui le contient ?</p><p class="en" lang="en">MXC stops the deletion when IT has set the policy. What happens on the day the agent helps write the policy that contains it?</p></li>
+        <li><p>Majorana 2 affiche 20 secondes. Satya dit jusqu&#x27;à une minute, et un million de qubits sur une puce plus petite qu&#x27;une carte. Qu&#x27;est-ce qui est mesuré, et qu&#x27;est-ce qui est la cible d&#x27;ingénierie ?</p><p class="en" lang="en">Majorana 2 shows 20 seconds. Satya says up to a minute, and a million qubits on a chip smaller than a card. What has been measured, and what is the engineering target?</p></li>
+        </ol>
+      </section>
+    </main>
+  </div>
+  <dialog class="player" id="player">
+    <button type="button" class="player-close" id="player-close"><span class="fr">Fermer</span><span class="en">Close</span></button>
+    <div class="player-frame">
+      <iframe id="player-frame" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+    </div>
+  </dialog>
+  <div class="lightbox" id="lightbox" hidden>
+    <button type="button" id="lightbox-close"><span class="fr">Fermer</span><span class="en">Close</span></button>
+    <img alt="" id="lightbox-img" />
+  </div>
+  <script>
+    const root = document.documentElement;
+    const nav = document.querySelector(".rail");
+    const langButtons = [...document.querySelectorAll(".lang-switch button")];
+    const applyLang = (lang) => {
+      root.dataset.lang = lang;
+      root.lang = lang;
+      if (nav) nav.setAttribute("aria-label", lang === "en" ? "Contents" : "Sommaire");
+      for (const button of langButtons) {
+        button.setAttribute("aria-pressed", button.dataset.lang === lang ? "true" : "false");
+      }
+      try { localStorage.setItem("digest-lang", lang); } catch (error) { /* private mode */ }
+    };
+    let stored = "fr";
+    try { stored = localStorage.getItem("digest-lang") === "en" ? "en" : "fr"; } catch (error) { stored = "fr"; }
+    applyLang(stored);
+    for (const button of langButtons) {
+      button.addEventListener("click", () => applyLang(button.dataset.lang));
+    }
+
+    const bar = document.getElementById("progress");
+    const onScroll = () => {
+      const height = document.documentElement.scrollHeight - innerHeight;
+      bar.style.transform = "scaleX(" + (height > 0 ? scrollY / height : 0) + ")";
+    };
+    addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    const links = [...document.querySelectorAll(".rail a")];
+    const sections = links.map((link) => document.querySelector(link.getAttribute("href"))).filter(Boolean);
+    const mark = () => {
+      let current = sections[0];
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top < 140) current = section;
+      }
+      for (const link of links) {
+        if (link.getAttribute("href") === "#" + current.id) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      }
+    };
+    addEventListener("scroll", mark, { passive: true });
+    mark();
+
+    const box = document.getElementById("lightbox");
+    const shot = document.getElementById("lightbox-img");
+    const close = () => { box.classList.remove("open"); box.hidden = true; shot.src = ""; };
+    document.getElementById("lightbox-close").addEventListener("click", close);
+    box.addEventListener("click", (event) => { if (event.target === box) close(); });
+    addEventListener("keydown", (event) => { if (event.key === "Escape") close(); });
+    for (const image of document.querySelectorAll("figure img")) {
+      image.addEventListener("click", () => {
+        shot.src = image.src;
+        shot.alt = image.alt;
+        box.hidden = false;
+        box.classList.add("open");
+      });
+    }
+
+    const player = document.getElementById("player");
+    const frame = document.getElementById("player-frame");
+    let playerStart = 0;
+    const playerSrc = (start) => {
+      const lang = document.documentElement.lang === "en" ? "en" : "fr";
+      return "https://www.youtube.com/embed/FFMm454fxNA?start=" + start + "&autoplay=1&rel=0&hl=" + lang;
+    };
+    const closePlayer = () => {
+      if (player.open) player.close();
+      frame.src = "";
+    };
+    document.getElementById("player-close").addEventListener("click", closePlayer);
+    player.addEventListener("click", (event) => {
+      const rect = player.getBoundingClientRect();
+      const inside = event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
+      if (!inside) closePlayer();
+    });
+    player.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      closePlayer();
+    });
+    for (const link of document.querySelectorAll("a.watch")) {
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        playerStart = parseInt(new URL(link.href).searchParams.get("t"), 10) || 0;
+        frame.src = playerSrc(playerStart);
+        player.showModal();
+      });
+    }
+    for (const button of langButtons) {
+      button.addEventListener("click", () => {
+        if (player.open) frame.src = playerSrc(playerStart);
+      });
+    }
+  </script>
+</body>
+</html>

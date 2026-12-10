@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="fr" data-lang="fr">
+<head>
+  <script>
+    try { if (localStorage.getItem("digest-lang") === "en") document.documentElement.dataset.lang = "en"; } catch (error) {}
+  </script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quatre questions — SNR303, AWS re:Invent 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,620&family=Figtree:ital,wght@0,400;0,560;0,650;1,460&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #f4f0e8;
+      --sheet: #fffdf9;
+      --ink: #1c1915;
+      --soft: #4a453c;
+      --muted: #6f685e;
+      --line: #e4dcd0;
+      --copper: #8d3d16;
+      --copper-soft: #f6e6da;
+      --night: #12151c;
+      --night-ink: #f6f1e8;
+      --night-muted: #c9c0b3;
+      --display: "Fraunces", "Iowan Old Style", Palatino, Georgia, serif;
+      --sans: "Figtree", "Avenir Next", "Segoe UI", sans-serif;
+      --rail: 15.5rem;
+      --measure: 42rem;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 1.0625rem;
+      line-height: 1.6;
+    }
+    a { color: inherit; }
+    .progress {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 3px;
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      background: var(--copper);
+      z-index: 20;
+    }
+    .hero {
+      background: var(--paper);
+    }
+    .hero img {
+      display: block;
+      width: 100%;
+      height: min(62vh, 640px);
+      object-fit: cover;
+      object-position: center 46%;
+    }
+    .hero-copy {
+      width: min(76rem, calc(100% - 2.5rem));
+      margin: 0 auto;
+      padding: 2.2rem 0 0.2rem;
+      color: var(--ink);
+    }
+    .kicker {
+      margin: 0 0 0.7rem;
+      font-size: 0.78rem;
+      font-weight: 650;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--copper);
+    }
+    h1 {
+      margin: 0;
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(3rem, 7vw, 5.4rem);
+      line-height: 0.94;
+      letter-spacing: -0.035em;
+    }
+    .subtitle {
+      margin: 0.85rem 0 0;
+      max-width: 34rem;
+      font-family: var(--display);
+      font-size: clamp(1.25rem, 2vw, 1.65rem);
+      font-weight: 500;
+      line-height: 1.25;
+    }
+    .byline {
+      margin: 1rem 0 0;
+      max-width: 40rem;
+      color: var(--soft);
+    }
+    .links { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.3rem; }
+    .links a {
+      text-decoration: none;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.92rem;
+      background: var(--sheet);
+    }
+    .links a:hover { border-color: var(--copper); }
+    .layout {
+      width: min(76rem, calc(100% - 2.5rem));
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: var(--rail) minmax(0, 1fr);
+      gap: 3rem;
+      padding: 3rem 0 5rem;
+    }
+    .rail {
+      position: sticky;
+      top: 1.4rem;
+      align-self: start;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      max-height: calc(100vh - 2rem);
+      overflow: auto;
+      padding-right: 0.4rem;
+    }
+    .rail a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.92rem;
+      padding: 0.28rem 0;
+      border-left: 2px solid transparent;
+      padding-left: 0.7rem;
+    }
+    .rail a[aria-current="true"] {
+      color: var(--ink);
+      border-left-color: var(--copper);
+    }
+    .rail .group {
+      margin: 0.85rem 0 0.2rem;
+      padding-left: 0.7rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    main { min-width: 0; }
+    .story {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 2rem;
+      align-items: end;
+      padding-bottom: 2.5rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .story h2, .brief h2, .questions h2 {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin: 0 0 1rem;
+    }
+    .time {
+      color: var(--copper);
+      font-weight: 650;
+      text-decoration: none;
+      font-size: 0.92rem;
+    }
+    .time:hover { text-decoration: underline; }
+    .pull {
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      font-weight: 500;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+    }
+    .brief { padding: 2.6rem 0; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.8rem;
+      margin: 0 0 1.6rem;
+      padding: 0;
+      list-style: none;
+    }
+    .stats li {
+      background: var(--sheet);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      padding: 0.9rem 0.85rem 0.8rem;
+    }
+    .stats strong {
+      display: block;
+      font-family: var(--display);
+      font-size: 1.7rem;
+      font-weight: 560;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .stats span { display: block; margin-top: 0.4rem; color: var(--muted); font-size: 0.86rem; }
+    .brief ol, .questions ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.85rem; }
+    .brief li, .questions li {
+      background: var(--sheet);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      padding: 1rem 1.1rem;
+    }
+    .point {
+      padding: 2.4rem 0;
+      border-top: 1px solid var(--line);
+    }
+    .point h3 {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(1.6rem, 3vw, 2.15rem);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin: 0.35rem 0 0.8rem;
+    }
+    .num {
+      font-variant-numeric: tabular-nums;
+      color: var(--copper);
+      font-weight: 650;
+      font-size: 0.86rem;
+      letter-spacing: 0.08em;
+    }
+    p { margin: 0 0 0.9rem; max-width: var(--measure); }
+    .brief li p, .questions li p { margin: 0; max-width: none; }
+    .lang-switch {
+      position: fixed;
+      top: 0.85rem;
+      right: 1rem;
+      z-index: 25;
+      display: flex;
+      gap: 0.15rem;
+      padding: 0.2rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--sheet);
+      box-shadow: 0 8px 24px rgba(28, 25, 21, 0.08);
+    }
+    .lang-switch button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 650;
+      padding: 0.38rem 0.8rem;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lang-switch button[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--paper);
+    }
+    html[data-lang="fr"] .en,
+    html[data-lang="fr"] .en-title { display: none !important; }
+    html[data-lang="en"] .fr { display: none; }
+    html[data-lang="en"] main p:not(.en):not(.num):not(.spoken) { display: none; }
+    .passage { margin-top: 1.35rem; max-width: var(--measure); }
+    .passage summary {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.65rem;
+      cursor: pointer;
+      list-style: none;
+      color: var(--copper);
+      font-weight: 650;
+      font-size: 0.92rem;
+    }
+    .passage summary::-webkit-details-marker { display: none; }
+    .passage summary::before {
+      content: "";
+      width: 0.42rem;
+      height: 0.42rem;
+      border-right: 1.5px solid currentColor;
+      border-bottom: 1.5px solid currentColor;
+      transform: translateY(-0.1rem) rotate(-45deg);
+    }
+    .passage[open] summary::before { transform: translateY(0.05rem) rotate(45deg); }
+    .passage .range {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.2rem 1rem;
+      margin: 0.85rem 0 0;
+      color: var(--ink);
+      font-size: 0.98rem;
+      font-weight: 400;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+    .passage .watch {
+      color: var(--ink);
+      font-weight: 400;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      text-underline-offset: 0.18em;
+    }
+    .passage .stamp {
+      color: var(--ink);
+      font-weight: 400;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+    .passage .spoken {
+      margin: 0.8rem 0 0;
+      max-width: var(--measure);
+      color: var(--ink);
+      font-size: 1.0625rem;
+      font-weight: 400;
+      line-height: 1.65;
+    }
+    html[data-lang="en"] p.en { color: inherit; font-style: normal; }
+    html[data-lang="en"] .story h2,
+    html[data-lang="en"] .brief h2,
+    html[data-lang="en"] .questions h2,
+    html[data-lang="en"] .point h3 { font-size: 0; letter-spacing: 0; }
+    html[data-lang="en"] .en-title {
+      display: block;
+      margin-top: 0;
+      color: inherit;
+      font-style: normal;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+    }
+    html[data-lang="en"] .story h2 .en-title,
+    html[data-lang="en"] .brief h2 .en-title,
+    html[data-lang="en"] .questions h2 .en-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.05;
+    }
+    html[data-lang="en"] .point h3 .en-title {
+      font-size: clamp(1.6rem, 3vw, 2.15rem);
+      line-height: 1.15;
+    }
+    html[data-lang="en"] figcaption { font-size: 0; }
+    html[data-lang="en"] figcaption .en {
+      display: block;
+      font-size: 0.92rem;
+      font-style: normal;
+      color: var(--muted);
+    }
+    html[data-lang="en"] .stats li > span { font-size: 0; }
+    html[data-lang="en"] .stats .en {
+      display: block;
+      margin-top: 0.4rem;
+      font-size: 0.86rem;
+      font-style: normal;
+      color: var(--muted);
+    }
+    figure { margin: 1.2rem 0 0.4rem; }
+    figure img {
+      width: 100%;
+      display: block;
+      border-radius: 1rem;
+      background: var(--night);
+      cursor: zoom-in;
+    }
+    figcaption { margin-top: 0.55rem; color: var(--muted); font-size: 0.92rem; }
+    blockquote {
+      margin: 1.1rem 0 0;
+      padding: 0 0 0 1rem;
+      border-left: 2px solid var(--copper);
+      font-family: var(--display);
+      font-size: 1.28rem;
+      line-height: 1.35;
+      max-width: 36rem;
+    }
+    .questions { padding-top: 2.4rem; }
+    footer {
+      width: min(76rem, calc(100% - 2.5rem));
+      margin: 0 auto 3rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 21, 28, 0.92);
+      display: none;
+      place-items: center;
+      padding: 2rem;
+      z-index: 30;
+    }
+    .lightbox.open { display: grid; }
+    .lightbox img { max-width: min(1200px, 100%); max-height: 88vh; border-radius: 0.6rem; }
+    .lightbox button {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      border: 0;
+      background: transparent;
+      color: white;
+      font: inherit;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .player {
+      width: min(960px, calc(100vw - 2.5rem));
+      max-height: calc(100vh - 2.5rem);
+      margin: auto;
+      padding: 0;
+      border: 0;
+      border-radius: 0.8rem;
+      background: #000;
+      overflow: hidden;
+    }
+    .player::backdrop { background: rgba(18, 21, 28, 0.88); }
+    .player-frame { aspect-ratio: 16 / 9; }
+    .player-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+    .player-close {
+      position: absolute;
+      top: 0.7rem;
+      right: 0.7rem;
+      z-index: 1;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(18, 21, 28, 0.72);
+      color: white;
+      font: inherit;
+      font-size: 0.92rem;
+      padding: 0.35rem 0.75rem;
+      cursor: pointer;
+    }
+
+    html[data-lang="en"] .hero h1 { font-size: 0; letter-spacing: 0; }
+    html[data-lang="en"] .hero h1 .en-title {
+      display: block;
+      font-size: clamp(3rem, 7vw, 5.4rem);
+      line-height: 0.94;
+      letter-spacing: -0.035em;
+      font-weight: 500;
+    }
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; gap: 1.5rem; }
+      .rail { position: static; flex-direction: row; flex-wrap: wrap; max-height: none; gap: 0.4rem 0.8rem; }
+      .rail .group { width: 100%; margin: 0.4rem 0 0; padding-left: 0; }
+      .rail a { border-left: 0; padding-left: 0; }
+      .story, .stats { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+  <div class="lang-switch" role="group" aria-label="Langue">
+    <button type="button" data-lang="fr" aria-pressed="true">Français</button>
+    <button type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
+  <header class="hero">
+    <img src="2.jpg" alt="Quatre cases : qui construit, qui tient le pager, à qui est le nom, qui apprend ensuite." />
+    <div class="hero-copy">
+      <p class="kicker">AWS re:Invent 2026 · SNR303</p>
+      <h1>Quatre questions<span class="en-title" lang="en">Four questions</span></h1>
+      <p class="subtitle">A leader's guide to advanced teams models in an agentic world</p>
+      <p class="byline">Jonathan Allen, Executive in Residence · Carrie Wood, Director, Senior Talent and Transformation · Amazon Web Services</p>
+      <div class="links">
+        <a href="SNR303%20-%20A%20leader%27s%20guide%20to%20advanced%20teams%20models%20in%20an%20agentic%20world.md">Transcript</a>
+        <a href="aws-reimagine-report_2026.pdf">Reimagine 2026</a>
+        <a href="#histoire"><span class="fr">L'ouverture</span><span class="en">The opening</span> · Slide 02</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="rail" aria-label="Sommaire">
+      <a href="#histoire"><span class="fr">L'ouverture</span><span class="en">The opening</span></a>
+      <a href="#bref"><span class="fr">En bref</span><span class="en">In brief</span></a>
+      <span class="group">Points</span>
+      <a href="#p1">01 · <span class="fr">L'IT plus tard</span><span class="en">IT later</span></a>
+      <a href="#p2">02 · <span class="fr">Le cardiologue</span><span class="en">The cardiologist</span></a>
+      <a href="#p3">03 · Day 400</a>
+      <a href="#p4">04 · 93 %</a>
+      <a href="#p5">05 · <span class="fr">Le métier possède</span><span class="en">Business owns</span></a>
+      <a href="#p6">06 · <span class="fr">Strike team</span><span class="en">Strike team</span></a>
+      <a href="#p7">07 · <span class="fr">Le cochon</span><span class="en">The pig</span></a>
+      <a href="#p8">08 · +441 %</a>
+      <a href="#p9">09 · <span class="fr">Le plancher</span><span class="en">The floor</span></a>
+      <a href="#p10">10 · 03:07</a>
+      <a href="#p11">11 · Are Right, A Lot</a>
+      <a href="#p12">12 · −19 %</a>
+      <a href="#p13">13 · <span class="fr">La licence</span><span class="en">The license</span></a>
+      <a href="#p14">14 · Two-pizza</a>
+      <a href="#p15">15 · <span class="fr">Les rôles</span><span class="en">The roles</span></a>
+      <a href="#p16">16 · 2 <span class="fr">milliards</span><span class="en">billion</span></a>
+      <a href="#rapport"><span class="fr">Le rapport</span><span class="en">The report</span></a>
+      <a href="#questions">Questions</a>
+    </nav>
+
+    <main>
+      <section class="story" id="histoire">
+        <div>
+          <p class="num">Slide 02</p>
+          <h2>Quatre questions, avant l'organigramme.<span class="en-title" lang="en">Four questions, before the org chart.</span></h2>
+          <p>Ils n'ouvrent pas sur un nouveau modèle d'équipe. Quatre cases, quatre personnes : qui le construit, qui tient le pager, à qui est le nom, qui apprend à le faire ensuite. Les agents rendent la première question facile. Les trois autres restent entières.</p>
+          <p class="en" lang="en">They do not open with a new team model. Four squares, four people: who builds it, who holds the pager, whose name is on it, who learns to do it next. Agents make the first question easy. The other three stay intact.</p>
+          <p>Au jour 400, l'agent est encore là, et quelqu'un doit le nourrir.</p>
+          <p class="en" lang="en">On day 400 the agent is still there, and somebody still has to feed it.</p>
+          <details class="passage" name="passage">
+            <summary><span class="fr">Le slide</span><span class="en">The slide</span></summary>
+            <div class="range"><span class="stamp">Slide 02</span></div>
+            <p class="spoken">The four questions. Who builds it? Who holds the pager? Whose name is on it? Who learns to do it next?</p>
+          </details>
+        </div>
+        <blockquote class="pull">Somebody has to feed it, walk it and take it to the vet.</blockquote>
+      </section>
+
+      <section class="brief" id="bref">
+        <h2>En bref<span class="en-title" lang="en">In brief</span></h2>
+        <ul class="stats">
+          <li><strong>×10</strong><span>shadow AI<span class="en" lang="en">shadow AI</span></span></li>
+          <li><strong>3e</strong><span>sur 13 000<span class="en" lang="en">of 13,000</span></span></li>
+          <li><strong>+441 %</strong><span>temps en review<span class="en" lang="en">time in review</span></span></li>
+          <li><strong>−19 %</strong><span>22–25 ans<span class="en" lang="en">ages 22–25</span></span></li>
+          <li><strong>2 Md</strong><span>transactions / jour<span class="en" lang="en">transactions a day</span></span></li>
+        </ul>
+        <ol>
+          <li><p>Quatre questions, et les agents n'en règlent qu'une : qui construit. Le pager, le nom et l'apprentissage restent des questions de personne.</p><p class="en" lang="en">Four questions, and agents settle only one of them: who builds it. The pager, the name, and the learning stay questions about a person.</p></li>
+          <li><p>Construire est devenu bon marché. Six métiers ont chacun leur stack, et l'IT l'apprend plus tard. Un dirigeant appelle ça du shadow AI à dix fois l'échelle. Sur 13 000 candidats, un avocat est premier, un cardiologue troisième.</p><p class="en" lang="en">Building got cheap. Six functions each have a stack, and IT finds out later. One leader calls it shadow AI at ten times the scale. Of 13,000 applicants, a lawyer came first and a cardiologist third.</p></li>
+          <li><p>Le goulot a remonté. Le cochon est passé de Build à Decide et Specify, avec un plus petit sur Review. +34 % de output par développeur, +441 % de temps médian en review.</p><p class="en" lang="en">The bottleneck moved upstream. The pig left Build for Decide and Specify, with a smaller one on Review. Output per developer is up 34%. Median time in review is up 441%.</p></li>
+          <li><p>Le jugement a déjà un nom : Are Right, A Lot. Depuis fin 2022, les 22–25 ans reculent de 19 %. On le construit par une licence, pas par une échelle dont les barreaux sont des agents.</p><p class="en" lang="en">Judgment already has a name: Are Right, A Lot. Since late 2022, ages 22 to 25 are down 19%. It is built with a license, not with a ladder whose rungs are agents.</p></li>
+          <li><p>Les intentions ne tiennent pas. Un plancher partagé, qui échoue le jour où il devient un guichet. À 3 h 07, on réveille quelqu'un pour décider. Des agents de conformité, observés d'abord, tiennent 2 milliards de transactions par jour.</p><p class="en" lang="en">Intentions do not hold. A shared floor, which fails the day it becomes a gate. At 3:07 a.m. you wake someone to decide. Compliance agents, watched first, carry 2 billion transactions a day.</p></li>
+        </ol>
+      </section>
+
+      <article class="point" id="p1">
+        <p class="num">01 · Slide 03</p>
+        <h3>L'IT l'apprend plus tard.<span class="en-title" lang="en">IT finds out later.</span></h3>
+        <p>Six métiers, chacun avec ses gens, ses agents et sa propre stack. Sales, finance, RH, marketing, opérations, legal. À droite, un cadre rouge : IT finds out later. La ligne du bas : every team on its own stack, no pager, no name.</p>
+        <p class="en" lang="en">Six functions, each with its people, its agents, and its own stack. Sales, finance, HR, marketing, operations, legal. On the right, a red box: IT finds out later. The line underneath: every team on its own stack, no pager, no name.</p>
+        <figure>
+          <img src="3.jpg" alt="Six métiers, chacun sa stack, et l'IT qui l'apprend plus tard." />
+          <figcaption>Six métiers, chacun sa stack, et l'IT qui l'apprend plus tard.<span class="en" lang="en">Six functions, each on its own stack, and IT finding out later.</span></figcaption>
+        </figure>
+        <blockquote>Shadow AI at ten times the scale.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Le slide</span><span class="en">The slide</span></summary>
+          <div class="range"><span class="stamp">Slide 03</span></div>
+          <p class="spoken">Citizen developers. Agents make building cheap, so everyone builds. Sales, finance, HR, marketing, operations, legal. IT finds out later. Every team on its own stack. No pager. No name. Shadow AI at ten times the scale. One leader interviewed for the Reimagine 2026 report, on CIOs who spent years on shadow IT.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p2">
+        <p class="num">02 · Slide 04</p>
+        <h3>Un cardiologue, troisième sur 13 000.<span class="en-title" lang="en">A cardiologist, third out of 13,000.</span></h3>
+        <p>13 000 candidats, 500 retenus, une semaine. Le premier est un avocat, CrossBeam, les permis de construire en Californie. Le troisième est un cardiologue, PostVisit.ai, le suivi après la sortie du cabinet. L'expertise du métier plus l'IA a battu la seule compétence de code.</p>
+        <p class="en" lang="en">13,000 applied, 500 got in, one week. First was a lawyer, CrossBeam, California's building permits. Third was a cardiologist, PostVisit.ai, care after the patient leaves the office. Domain expertise plus AI beat coding skill alone.</p>
+        <figure>
+          <img src="4.jpg" alt="13 000 candidats, un avocat premier, un cardiologue troisième." />
+          <figcaption>13 000 candidats, un avocat premier, un cardiologue troisième.<span class="en" lang="en">13,000 applied, a lawyer first, a cardiologist third.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Le slide</span><span class="en">The slide</span></summary>
+          <div class="range"><span class="stamp">Slide 04</span></div>
+          <p class="spoken">A cardiologist came third out of 13,000. 13,000 applied. 500 got in. One week. Rank 1, a lawyer, CrossBeam: California's building permits. Rank 3, a cardiologist, PostVisit.ai: care for patients after they leave the doctor's office. Domain expertise plus AI beat coding skill alone.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p3">
+        <p class="num">03 · Slide 05</p>
+        <h3>Un agent est pour la vie, pas pour le jour du lancement.<span class="en-title" lang="en">An agent is for life, not just for launch day.</span></h3>
+        <p>Un chiot dans une boîte cadeau, laisse au cou, étiquette GO-LIVE, une porte fermée à droite. Le chiffre est Day 400. Le coût qui reste n'est pas le build. C'est la garde.</p>
+        <p class="en" lang="en">A puppy in a gift box, leash on, a tag that says GO-LIVE, a closed door to the right. The number is Day 400. The cost that remains is not the build. It is the keeping.</p>
+        <figure>
+          <img src="5.jpg" alt="Un chiot dans une boîte cadeau, étiquette GO-LIVE, Day 400." />
+          <figcaption>Un chiot dans une boîte cadeau, étiquette GO-LIVE, Day 400.<span class="en" lang="en">A puppy in a gift box, tagged GO-LIVE, on day 400.</span></figcaption>
+        </figure>
+        <blockquote>Somebody has to feed it, walk it and take it to the vet.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Le slide</span><span class="en">The slide</span></summary>
+          <div class="range"><span class="stamp">Slide 05</span></div>
+          <p class="spoken">But who takes ownership? An agent is for life, not just for launch day. Day 400. Somebody has to feed it, walk it and take it to the vet.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p4">
+        <p class="num">04 · Slide 07</p>
+        <h3>Rien n'a mal tourné. La ligne a bougé.<span class="en-title" lang="en">Nothing went wrong. So the line moved.</span></h3>
+        <p>Trois invites. La première fois, a good job. La deuxième, an okay job. La troisième, a poor job, et Approve est devenu rose. 93 % des demandes de permission sont approuvées, utilisateurs de Claude Code, Anthropic, 2026. Le slide d'avant est le même piège vu de l'organisation : quarante équipes, une file, six personnes, ticket 47. Pas de critère de sortie.</p>
+        <p class="en" lang="en">Three prompts. The first time, a good job. The second, an okay job. The third, a poor job, and Approve has turned pink. 93% of permission prompts are approved, Claude Code users, Anthropic, 2026. The slide before is the same trap from the org chart: forty teams, one queue, six people, now serving 47. No exit criterion.</p>
+        <figure>
+          <img src="7.jpg" alt="Trois approbations, de good job à poor job, 93 % approuvées." />
+          <figcaption>Trois approbations, de good job à poor job, 93 % approuvées.<span class="en" lang="en">Three approvals, from a good job to a poor job, 93% approved.</span></figcaption>
+        </figure>
+        <blockquote>Each shortcut that ends well becomes the new normal.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Le slide</span><span class="en">The slide</span></summary>
+          <div class="range"><span class="stamp">Slide 07</span></div>
+          <p class="spoken">Nothing went wrong. So the line moved. The first time, a good job. The second time, an okay job. The third time, a poor job. 93% of permission prompts are approved. Claude Code users. Anthropic, 2026. Each shortcut that ends well becomes the new normal.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p5">
+        <p class="num">05 · Slide 09</p>
+        <h3>L'IT construit. Le métier possède.<span class="en-title" lang="en">IT builds it. The business owns it.</span></h3>
+        <p>Sous The Manager, quatre personnes et, au bout de la ligne, un agent. Un trait pointillé BUILDS le relie à IT. Le nom est dans le métier. Chez Hapag-Lloyd, l'agent rapporte au département qui aurait autrement embauché quelqu'un. Les middle managers y sont tenus responsables des agents comme un chef d'atelier l'est des machines.</p>
+        <p class="en" lang="en">Under The Manager, four people and, at the end of the line, an agent. A dashed BUILDS line ties it back to IT. The name sits in the business. At Hapag-Lloyd, the agent reports to the department that would otherwise have employed a person. Middle managers there are accountable for the agents the way a shop-floor manager is accountable for machines.</p>
+        <figure>
+          <img src="9.jpg" alt="L'agent au bout de l'organigramme du métier, IT sur un trait pointillé." />
+          <figcaption>L'agent au bout de l'organigramme du métier, IT sur un trait pointillé.<span class="en" lang="en">The agent at the end of the business org chart, IT on a dashed line.</span></figcaption>
+        </figure>
+        <blockquote>IT builds it. The business owns it.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Le slide</span><span class="en">The slide</span></summary>
+          <div class="range"><span class="stamp">Slide 09</span></div>
+          <p class="spoken">IT builds it. The business owns it. If the agent works in the business, it reports where a person would. AI agents should report to the respective business department that would otherwise have employed a person. A leader at Hapag-Lloyd, in the Reimagine 2026 report.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p6">
+        <p class="num">06 · Slide 10</p>
+        <h3>La strike team laisse le pager dehors.<span class="en-title" lang="en">The strike team leaves the pager outside.</span></h3>
+        <p>Dix jours, une pièce. Six personnes et leurs agents. Les agents tiennent la boucle intérieure. Un anneau bleu marque les deux qui connaissent le système. Le hand-back est prévu à la formation. Le pager reste chez l'hôte. Prime Video, projet Weber : trois semaines d'un senior sur la spec, puis dix jours dans la pièce.</p>
+        <p class="en" lang="en">Ten days, one room. Six people and their agents. Agents run the inner loop. A blue ring marks the two who know the system. The hand-back is planned at formation. The pager stays with the host. Prime Video, Project Weber: three weeks of one senior on the spec, then ten days in the room.</p>
+        <figure>
+          <img src="10.jpg" alt="Dix jours, une pièce, et le pager qui reste chez l'équipe hôte." />
+          <figcaption>Dix jours, une pièce, et le pager qui reste chez l'équipe hôte.<span class="en" lang="en">Ten days, one room, and the pager staying with the host team.</span></figcaption>
+        </figure>
+        <blockquote>Sprint in, hand back, leave the pager outside.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Le slide</span><span class="en">The slide</span></summary>
+          <div class="range"><span class="stamp">Slide 10</span></div>
+          <p class="spoken">The strike team. 10 days, one room. Agents run the inner loop. Blue ring: the two who know the system. Hand-back, planned at formation, to the host team, and the pager. Sprint in, hand back, leave the pager outside. Three weeks of one senior writing the spec, then six people and their agents in one room for ten days. Prime Video, Project Weber.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p7">
+        <p class="num">07 · Slide 13</p>
+        <h3>Le cochon a changé de place.<span class="en-title" lang="en">The pig moved.</span></h3>
+        <p>Avant les agents, le gros cochon est sur Build. Avec les agents, il est sur Decide et Specify, et un petit reste sur Review. Taper est devenu bon marché. Décider quoi taper, non. Chez Best Buy, Neal Sample décrit une fonctionnalité restée près de quatre ans au backlog, chiffrée à 14 semaines, finie en un jour. Deux semaines de cadrage contre un jour de construction : le cadrage pèse 91 % du budget.</p>
+        <p class="en" lang="en">Before agents, the large pig sits on Build. With agents, it sits on Decide and Specify, and a small one remains on Review. The typing got cheap. Deciding what to type did not. At Best Buy, Neal Sample describes a feature that sat on the backlog for nearly four years, scoped at 14 weeks, finished in a single day. Two weeks of planning against a one-day build: planning was 91 percent of the budget.</p>
+        <figure>
+          <img src="13.jpg" alt="Deux serpents : le goulot passe de Build à Decide et Specify." />
+          <figcaption>Deux serpents : le goulot passe de Build à Decide et Specify.<span class="en" lang="en">Two snakes: the bottleneck moves from Build to Decide and Specify.</span></figcaption>
+        </figure>
+        <blockquote>So where's the pig in the snake at this point? Where's the bottleneck now?</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Le slide</span><span class="en">The slide</span></summary>
+          <div class="range"><span class="stamp">Slide 13</span></div>
+          <p class="spoken">The time moved upstream. Before agents: decide, specify, build, review, run, with the pig on build. With agents: the pig sits on decide and specify, and a smaller one on review. So where's the pig in the snake at this point? Where's the bottleneck now? Umberto Milletti, Chief Product and Technology Officer, Demandbase. The typing got cheap. Deciding what to type did not.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p8">
+        <p class="num">08 · Slide 14</p>
+        <h3>L'agent écrit plus vite qu'on ne peut lire.<span class="en-title" lang="en">The agent writes faster than anyone can read.</span></h3>
+        <p>+34 % de output par développeur. +441 % de temps médian en review. Faros AI, 2026 : 22 000 développeurs, 4 000 équipes, télémétrie vendeur. Plusieurs colonnes d'agents, un seul reviewer, puis Shipped.</p>
+        <p class="en" lang="en">Output per developer, +34%. Median time in review, +441%. Faros AI, 2026: 22,000 developers, 4,000 teams, vendor telemetry. Several columns of agents, one reviewer, then Shipped.</p>
+        <figure>
+          <img src="14.jpg" alt="Un entonnoir d'agents vers un seul relecteur, +441 % de temps en review." />
+          <figcaption>Un entonnoir d'agents vers un seul relecteur, +441 % de temps en review.<span class="en" lang="en">A funnel of agents into one reviewer, and a 441% rise in review time.</span></figcaption>
+        </figure>
+        <blockquote>The agent writes faster than anyone can read.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Le slide</span><span class="en">The slide</span></summary>
+          <div class="range"><span class="stamp">Slide 14</span></div>
+          <p class="spoken">Review became the bottleneck. +34% output per developer. +441% median time in review. Faros AI, 2026: 22,000 developers, 4,000 teams. Vendor telemetry. The agent writes faster than anyone can read.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p9">
+        <p class="num">09 · Slide 22</p>
+        <h3>Le plancher échoue le jour où il devient un guichet.<span class="en-title" lang="en">The floor fails the day it becomes a gate.</span></h3>
+        <p>Orchestration, evaluation, gateway, context. La plateforme garde le sol. Les équipes gardent le reste. Tout droit, sans ticket. Le dixième agent coûte une fraction du premier, et passe la même barre. Meghan Glabach, chez Advocate Health, a compté 17 plateformes en deux ans, chacune trop petite pour être gouvernée, trop différente pour être fusionnée. Franz Decker, chez BMW, appelle la plateforme un quality gate. La panne est l'autre : quand le gateway élargit son périmètre, la file revient.</p>
+        <p class="en" lang="en">Orchestration, evaluation, gateway, context. The platform keeps the floor. The teams own the rest. Straight on, no ticket. The tenth agent costs a fraction of the first, and meets the same bar. Meghan Glabach, at Advocate Health, counted 17 platforms in two years, each too small to govern and too different to consolidate. Franz Decker, at BMW, calls the platform a quality gate. The failure is the other one: when the gateway widens its scope, the queue comes back.</p>
+        <figure>
+          <img src="22.jpg" alt="Cinq équipes sur un plancher commun : orchestration, evaluation, gateway, context." />
+          <figcaption>Cinq équipes sur un plancher commun : orchestration, evaluation, gateway, context.<span class="en" lang="en">Five teams on one floor: orchestration, evaluation, gateway, context.</span></figcaption>
+        </figure>
+        <blockquote>It fails the day it becomes a gate.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Le slide</span><span class="en">The slide</span></summary>
+          <div class="range"><span class="stamp">Slide 22</span></div>
+          <p class="spoken">The platform underneath. Orchestration, evaluation, gateway, context. The platform team keeps the floor. The teams own the rest. It fails the day it becomes a gate. Nobody's team, everybody's floor. Straight on, no ticket. Building your tenth agent will cost a fraction of the first and meet the same governance bar. Reimagine 2026 report, on teams that deploy on a shared platform.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p10">
+        <p class="num">10 · Slide 28</p>
+        <h3>À 3 h 07, on réveille quelqu'un pour décider.<span class="en-title" lang="en">At 3:07 a.m., wake a person to decide.</span></h3>
+        <p>À gauche, quatre alarmes. À droite, une cause et deux boutons : Roll back, Wait. James Greenfield : une squad de quatre ne tient pas un on-call qui compte. 74 % s'attendent à du 24/7 à cause de l'IA, dans des métiers qui n'avaient jamais eu de pager.</p>
+        <p class="en" lang="en">Four alarms on the left. On the right, a cause and two buttons: Roll back, Wait. James Greenfield: a squad of four cannot hold an on-call that matters. 74% expect 24/7 because of AI, in functions that were never on call.</p>
+        <figure>
+          <img src="28.jpg" alt="À gauche quatre alarmes, à droite une décision : rollback ou attendre." />
+          <figcaption>À gauche quatre alarmes, à droite une décision : rollback ou attendre.<span class="en" lang="en">Four alarms on the left, and on the right one decision: roll back or wait.</span></figcaption>
+        </figure>
+        <blockquote>The answer on the screen. The decision in your hands.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Le slide</span><span class="en">The slide</span></summary>
+          <div class="range"><span class="stamp">Slide 28</span></div>
+          <p class="spoken">At 3 a.m., wake a person to decide, not to find out. 03:07. Woken to find out what is wrong: P99 latency over 2 seconds, 5xx rate 4%, queue depth 12,000, disk 91%. On the loop. Woken only to decide: agent checkout, errors since 02:51, cause a config change at 02:48, proposed roll it back. Roll back. Wait. Anything that wakes up a human in the middle of the night should be immediately human actionable. PagerDuty, incident response guide. The answer on the screen. The decision in your hands.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p11">
+        <p class="num">11 · Slide 33</p>
+        <h3>L'agent apporte la preuve. L'ingénieur tranche.<span class="en-title" lang="en">The agent brings the evidence. The engineer makes the call.</span></h3>
+        <p>Are Right, A Lot. Une balance. À gauche, one dimension. À droite, customer, scale, constraints, timeline, opportunity cost. Dessous, un ordre cadenassé : security, durability, availability, speed. Les managers demandent des L6 et des L7, le jugement déjà construit. Les diplômés arrivent au L4.</p>
+        <p class="en" lang="en">Are Right, A Lot. A balance. On the left, one dimension. On the right, customer, scale, constraints, timeline, opportunity cost. Under it, a locked order: security, durability, availability, speed. Managers ask for L6s and L7s, judgment already built. Graduates join at L4.</p>
+        <figure>
+          <img src="33.jpg" alt="Une balance : une seule dimension contre client, échelle, contraintes, délai et coût d'opportunité." />
+          <figcaption>Une balance : une seule dimension contre client, échelle, contraintes, délai et coût d'opportunité.<span class="en" lang="en">A balance: one dimension against customer, scale, constraints, timeline, and opportunity cost.</span></figcaption>
+        </figure>
+        <blockquote>The agent brings the evidence. The engineer makes the call.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Le slide</span><span class="en">The slide</span></summary>
+          <div class="range"><span class="stamp">Slide 33</span></div>
+          <p class="spoken">Are Right, A Lot. Fixed order. Weighed trade-offs. One dimension, against customer, scale, constraints, timeline, opportunity cost. Security, durability, availability, speed. The agent brings the evidence. The engineer makes the call.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p12">
+        <p class="num">12 · Slide 36</p>
+        <h3>Depuis fin 2022, plus de développeurs de plus de 35 ans.<span class="en-title" lang="en">Since late 2022, more developers over 35.</span></h3>
+        <p>D'octobre 2021 à novembre 2022, toutes les tranches montent. De novembre 2022 à septembre 2026, les 41–49 ans font +20 %, les 22–25 ans −19 %. Matt Garman, sur le remplacement des juniors par l'IA : one of the dumbest things I've ever heard.</p>
+        <p class="en" lang="en">From October 2021 to November 2022 every band grew. From November 2022 to September 2026, ages 41 to 49 are up 20%, and ages 22 to 25 are down 19%. Matt Garman, on replacing juniors with AI: one of the dumbest things I've ever heard.</p>
+        <figure>
+          <img src="36.jpg" alt="Deux histogrammes d'âge : après 2022, −19 % chez les 22–25 ans." />
+          <figcaption>Deux histogrammes d'âge : après 2022, −19 % chez les 22–25 ans.<span class="en" lang="en">Two age charts: after 2022, ages 22 to 25 are down 19%.</span></figcaption>
+        </figure>
+        <blockquote>You have no one that has built up or learned anything.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Le slide</span><span class="en">The slide</span></summary>
+          <div class="range"><span class="stamp">Slide 36</span></div>
+          <p class="spoken">Since late 2022, more developers over 35. October 2021 to November 2022, every age band grew, from +8% to +11%. November 2022 to September 2026: 50 and over +8%, 41 to 49 +20%, 35 to 40 +13%, 31 to 34 +7%, 26 to 30 −4%, 22 to 25 −19%. Stanford Digital Economy Lab, Canaries dashboard, ADP payroll data. US software developers, October 2021 to September 2026.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p13">
+        <p class="num">13 · Slide 38</p>
+        <h3>Une licence, pas une échelle.<span class="en-title" lang="en">A license, not a ladder.</span></h3>
+        <p>À gauche, une échelle dont les barreaux sont des agents. Nothing to copy. Au centre, le simulateur : les pannes d'abord. À droite, l'avion : ensuite les clients, avec un check pilot. On fait voler les pannes avant l'embarquement.</p>
+        <p class="en" lang="en">On the left, a ladder whose rungs are agents. Nothing to copy. In the middle, the simulator: the failures first. On the right, the airplane: then the customers, with a check pilot. Fly the failures before anyone boards.</p>
+        <figure>
+          <img src="38.jpg" alt="Une échelle d'agents, un simulateur de pannes, puis l'avion avec les passagers." />
+          <figcaption>Une échelle d'agents, un simulateur de pannes, puis l'avion avec les passagers.<span class="en" lang="en">A ladder of agents, a failure simulator, then the airplane with passengers.</span></figcaption>
+        </figure>
+        <blockquote>Fly the failures before the customers board.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Le slide</span><span class="en">The slide</span></summary>
+          <div class="range"><span class="stamp">Slide 38</span></div>
+          <p class="spoken">A license, not a ladder. Where the judgment gets built. Nothing to copy. The failures, first. Then customers, with a check pilot. Fly the failures before the customers board.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p14">
+        <p class="num">14 · Slide 49</p>
+        <h3>Toutes les formes restent une two-pizza team.<span class="en-title" lang="en">Every shape is still a two-pizza team.</span></h3>
+        <p>Frontier pod, delivery squad, SOAR team. Plans and early pilots, many results are targets. Avant eux : service, ops, mission, tiger, volunteer. Le manager peut ne pas être dans la squad. Les reviews cassent avec la rotation. Burnout in two of three. May only hold for volunteers.</p>
+        <p class="en" lang="en">Frontier pod, delivery squad, SOAR team. Plans and early pilots, many results are targets. Before those: service, ops, mission, tiger, volunteer. The manager might not be in the squad. Reviews break with rotation. Burnout in two of three. May only hold for volunteers.</p>
+        <figure>
+          <img src="49.jpg" alt="Frontier pod, delivery squad et SOAR team, chacun encore une two-pizza team." />
+          <figcaption>Frontier pod, delivery squad et SOAR team, chacun encore une two-pizza team.<span class="en" lang="en">Frontier pod, delivery squad, and SOAR team, each still a two-pizza team.</span></figcaption>
+        </figure>
+        <blockquote>Every shape is still a two-pizza team.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Le slide</span><span class="en">The slide</span></summary>
+          <div class="range"><span class="stamp">Slide 49</span></div>
+          <p class="spoken">Shape the team around the work. Plans and early pilots. Many results are targets. Frontier pod: leads people and agents, outcome, hands over its service or renews. Delivery squad: ships, with no pager, through a quality gate. SOAR team: health, pager, owns production health. Every shape is still a two-pizza team.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p15">
+        <p class="num">15 · Slide 55</p>
+        <h3>Puis n'importe qui peut construire.<span class="en-title" lang="en">Then anyone can build.</span></h3>
+        <p>PM-T, UX, QAE, SDE. Des années à préciser les cartes. La grille d'après remplit le milieu, et le centre rose est une offre Amazon d'octobre 2026. Les intentions ne tiennent pas. Un mécanisme vérifie la règle à la place du meilleur effort.</p>
+        <p class="en" lang="en">PM-T, UX, QAE, SDE. Years spent making the cards precise. The next grid fills the middle, and the pink center is an Amazon posting from October 2026. Intentions do not hold. A mechanism checks the rule in place of a best effort.</p>
+        <figure>
+          <img src="55.jpg" alt="La grille des rôles, et au centre la phrase d'une offre Amazon." />
+          <figcaption>La grille des rôles, et au centre la phrase d'une offre Amazon.<span class="en" lang="en">The role grid, and in the center the line from an Amazon job posting.</span></figcaption>
+        </figure>
+        <blockquote>Specify the work, delegate it to the agent, then review, test and ship the result.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Le slide</span><span class="en">The slide</span></summary>
+          <div class="range"><span class="stamp">Slide 55</span></div>
+          <p class="spoken">We spent years getting precise. Then anyone can build. PM-T, product, vision and roadmap. UX design, research and flows. QAE, quality, the release gate. SDE, engineering, build and operate. Requirements from research. Testable acceptance criteria. Prototypes in code. Test automation. Specify the work, delegate it to the agent, then review, test and ship the result. Amazon Jobs, October 2026.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p16">
+        <p class="num">16 · Slide 58</p>
+        <h3>Gagné dans l'ombre, à deux milliards par jour.<span class="en-title" lang="en">Earned in shadow, at two billion a day.</span></h3>
+        <p>2 milliards de transactions par jour, 160 métiers. Les humains entrent quand l'agent ne peut pas conclure. Tout est loggé. 60 % et plus décidés par les agents, 96 % exacts. Avant ça, le screening a tourné en shadow mode, en miroir du processus humain, sans pouvoir d'agir. Le slide de clôture ne prétend pas que c'est trouvé. Cinq choses en rose : the next forty, the license, judgment, titles and levels, the manager.</p>
+        <p class="en" lang="en">2 billion transactions a day, 160 businesses. Humans step in when the agent cannot conclude. Everything is logged. 60% or more decided by the agents, 96% accurate. Before that, the screening ran in shadow mode, mirroring the human process, with no power to act. The closing slide does not claim this is solved. Five things in pink: the next forty, the license, judgment, titles and levels, the manager.</p>
+        <figure>
+          <img src="58.jpg" alt="Le flux à 2 milliards par jour : les agents décident, un humain quand ils ne peuvent pas conclure." />
+          <figcaption>Le flux à 2 milliards par jour : les agents décident, un humain quand ils ne peuvent pas conclure.<span class="en" lang="en">The flow at 2 billion a day: agents decide, a human when they cannot conclude.</span></figcaption>
+        </figure>
+        <blockquote>We began by watching them, measuring them, and building the evidence base that justified expanding their autonomy.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Le slide</span><span class="en">The slide</span></summary>
+          <div class="range"><span class="stamp">Slide 58</span></div>
+          <p class="spoken">Earned in shadow, at two billion a day. 2 billion transactions a day. 160 businesses. When it can't conclude, a person. 60%+ decided by the agents. 96% accurate. Every action, tool call and reasoning step, logged. We began by watching them, measuring them, and building the evidence base that justified expanding their autonomy. Sara Duffer, Vice President, Compliance and Assurance, Amazon.</p>
+        </details>
+      </article>
+
+      <section class="brief" id="rapport">
+        <h2>Dans le rapport<span class="en-title" lang="en">In the report</span></h2>
+        <p>Les slides qui citent Reimagine 2026 reprennent trois chapitres du rapport des Executives in Residence.</p>
+        <p class="en" lang="en">The slides that cite Reimagine 2026 draw on three chapters of the report from the Executives in Residence.</p>
+        <p>Un dirigeant interrogé : les CIO qui ont passé des années sur le shadow IT font face au shadow AI à dix fois l'échelle. Tom Godden : un hub central trace la stratégie et les plateformes, l'exécution reste dans les équipes du métier. On approuve un pattern, pas chaque cas. Air New Zealand est passé de quatre preuves de concept à plus de cinquante dans un trimestre. Le principe 4 : l'autonomie se gagne, et elle peut se reprendre. Deutsche Bahn le fait en trois temps. L'agent suggère, puis il agit sous un échantillon, puis il agit dans des limites. Chaque palier attend que le précédent ait tenu.</p>
+        <p class="en" lang="en">One leader interviewed for the report: CIOs who spent years on shadow IT are now facing shadow AI at ten times the scale. Tom Godden: a central hub outlines the strategy and the platforms, and execution sits with the domain teams. A pattern is approved, not each case. Air New Zealand went from four proofs of concept to more than fifty in a quarter. Principle 4: autonomy is earned, and it can be taken back. Deutsche Bahn does it in three steps. The agent suggests, then it acts under a sample review, then it acts inside boundaries. Each step waits until the one before it has held.</p>
+        <p>Le chapitre 08 nomme les quatre capacités du slide. Matt Toohey, CIO d'IDP Education, aurait investi plus tôt dans la couche de contexte. Prakash Arunkundrum, chez HP, la tient pour probablement la pièce la plus importante.</p>
+        <p class="en" lang="en">Chapter 08 names the four capabilities on the slide. Matt Toohey, CIO at IDP Education, would have invested in the context layer sooner. Prakash Arunkundrum, at HP, calls that layer probably the most important piece.</p>
+        <p>La valeur vient d'équipes plus petites, tenues par une mission. Les humains portent l'intention et le jugement. Les agents restent dans des limites, et l'autonomie varie selon la conséquence. Amazon décrit des spike teams de quatre personnes, sans manager formel. Ce n'est pas la strike team de Prime Video. Uber essaie un ingénieur avec un expert du métier. À l'extrême, un ingénieur avec des agents livre ce qui prenait trois à huit personnes.</p>
+        <p class="en" lang="en">Value comes from smaller teams, held to a mission. Humans own intent and judgment. Agents stay inside boundaries, and autonomy varies with the consequence. Amazon describes spike teams of four, with no formal manager. That is not Prime Video's strike team. Uber is trying one engineer with one domain expert. At the extreme, one engineer with agents delivers what used to take three to eight people.</p>
+        <blockquote>If I could go back 18 months, I would have invested more aggressively in the context layer from day one.</blockquote>
+      </section>
+
+      <section class="questions" id="questions">
+        <h2>Questions ouvertes<span class="en-title" lang="en">Open questions</span></h2>
+        <figure>
+          <img src="59.jpg" alt="Cinq questions en rose : the next forty, the license, judgment, titles and levels, the manager." />
+          <figcaption>Cinq questions en rose, et autour le nuage : pager, pay, promotion, squads, code review.<span class="en" lang="en">Five questions in pink, and around them the cloud: the pager, pay, promotion, squads, code review.</span></figcaption>
+        </figure>
+        <ol>
+          <li><p>Le slide sur le span pose « 40 ? » et répond que pouvoir n'est pas devoir. Une fois le manager hors de la squad, quel span tiennent-ils vraiment, et qui s'en aperçoit le premier ?</p><p class="en" lang="en">The span slide asks "40?" and answers that being able to is not the same as having to. Once the manager is outside the squad, what span do they actually hold, and who notices first?</p></li>
+          <li><p>Burnout in two of three, et may only hold for volunteers. Une squad qui n'est pas choisie est-elle une autre forme, ou une forme qui a déjà échoué ?</p><p class="en" lang="en">Burnout in two of three, and may only hold for volunteers. Is a squad that was not chosen a different shape, or a shape that has already failed?</p></li>
+          <li><p>L'autonomie a été gagnée en regardant. Qui décide que l'observation est finie, et que se passe-t-il le jour où 96 % n'est plus le chiffre ?</p><p class="en" lang="en">Autonomy was earned by watching. Who decides the watching is over, and what happens on the day 96% is no longer the number?</p></li>
+        </ol>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Le slide</span><span class="en">The slide</span></summary>
+          <div class="range"><span class="stamp">Slide 59</span></div>
+          <p class="spoken">What we are willing to question. 1, the next forty. 2, the license. 3, judgment. 4, titles and levels. 5, the manager. Around them: structures, onboarding, spans of control, the pager, pay, reporting lines, interviews, the load, performance reviews, the talent marketplace, the home, job families, promotion, headcount, squads, code review, mentoring. We haven't figured this out. Here's what we're testing.</p>
+        </details>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <p>Jonathan Allen · Carrie Wood · AWS re:Invent 2026 · SNR303 · <a href="SNR303%20-%20A%20leader%27s%20guide%20to%20advanced%20teams%20models%20in%20an%20agentic%20world.md"><span class="fr">le transcript des slides</span><span class="en">the slide transcript</span></a> · <a href="aws-reimagine-report_2026.pdf">Reimagine 2026</a></p>
+  </footer>
+
+  <div class="lightbox" id="lightbox" hidden>
+    <button type="button" id="lightbox-close"><span class="fr">Fermer</span><span class="en">Close</span></button>
+    <img alt="" id="lightbox-img" />
+  </div>
+  <script>
+    const root = document.documentElement;
+    const nav = document.querySelector(".rail");
+    const langButtons = [...document.querySelectorAll(".lang-switch button")];
+    const applyLang = (lang) => {
+      root.dataset.lang = lang;
+      root.lang = lang;
+      if (nav) nav.setAttribute("aria-label", lang === "en" ? "Contents" : "Sommaire");
+      for (const button of langButtons) {
+        button.setAttribute("aria-pressed", button.dataset.lang === lang ? "true" : "false");
+      }
+      try { localStorage.setItem("digest-lang", lang); } catch (error) { /* private mode */ }
+    };
+    let stored = "fr";
+    try { stored = localStorage.getItem("digest-lang") === "en" ? "en" : "fr"; } catch (error) { stored = "fr"; }
+    applyLang(stored);
+    for (const button of langButtons) {
+      button.addEventListener("click", () => applyLang(button.dataset.lang));
+    }
+
+    const bar = document.getElementById("progress");
+    const onScroll = () => {
+      const height = document.documentElement.scrollHeight - innerHeight;
+      bar.style.transform = "scaleX(" + (height > 0 ? scrollY / height : 0) + ")";
+    };
+    addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    const links = [...document.querySelectorAll(".rail a")];
+    const sections = links.map((link) => document.querySelector(link.getAttribute("href"))).filter(Boolean);
+    const mark = () => {
+      let current = sections[0];
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top < 140) current = section;
+      }
+      for (const link of links) {
+        if (link.getAttribute("href") === "#" + current.id) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      }
+    };
+    addEventListener("scroll", mark, { passive: true });
+    mark();
+
+    const box = document.getElementById("lightbox");
+    const shot = document.getElementById("lightbox-img");
+    const close = () => { box.classList.remove("open"); box.hidden = true; shot.src = ""; };
+    document.getElementById("lightbox-close").addEventListener("click", close);
+    box.addEventListener("click", (event) => { if (event.target === box) close(); });
+    addEventListener("keydown", (event) => { if (event.key === "Escape") close(); });
+    for (const image of document.querySelectorAll("figure img")) {
+      image.addEventListener("click", () => {
+        shot.src = image.src;
+        shot.alt = image.alt;
+        box.hidden = false;
+        box.classList.add("open");
+      });
+    }
+  </script>
+</body>
+
+</html>
