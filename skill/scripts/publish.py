@@ -456,13 +456,20 @@ def publishers_of(catalog: dict) -> list[dict]:
     return grouped
 
 
+def jump_nav(catalog: dict) -> str:
+    return "".join(
+        f'<a href="#{html.escape(group["id"])}">{html.escape(group["name"])}</a>'
+        for group in publishers_of(catalog)
+    )
+
+
 def render_events(catalog: dict) -> str:
     groups = publishers_of(catalog)
     jump = "\n".join(
         f'<a href="#{html.escape(group["id"])}">{html.escape(group["name"])}</a>'
         for group in groups
     )
-    blocks = [f'<nav class="jump" aria-label="Éditeurs">\n      {jump}\n    </nav>']
+    blocks = []
     for group in groups:
         count = len(group["events"])
         tally_fr = "1 conférence" if count == 1 else f"{count} conférences"
@@ -508,6 +515,7 @@ def render_index(site: Path, catalog: dict) -> None:
     page = (
         template.replace("@@COUNT_FR@@", html.escape(count_fr))
         .replace("@@COUNT_EN@@", html.escape(count_en))
+        .replace("@@JUMP@@", jump_nav(catalog))
         .replace("@@EVENTS@@", render_events(catalog))
     )
     (site / "index.html").write_text(page, encoding="utf-8")

@@ -46,13 +46,10 @@
     html[data-lang="fr"] .en { display: none; }
     html[data-lang="en"] .fr { display: none; }
     .lang {
-      position: fixed;
-      top: 1rem;
-      right: 1rem;
-      z-index: 2;
       display: flex;
-      gap: 0.15rem;
-      padding: 0.2rem;
+      flex: none;
+      gap: 0.12rem;
+      padding: 0.15rem;
       background: var(--sheet);
       border: 1px solid var(--line);
       border-radius: 999px;
@@ -66,7 +63,7 @@
       background: transparent;
       color: var(--muted);
       border-radius: 999px;
-      padding: 0.35rem 0.7rem;
+      padding: 0.28rem 0.62rem;
       cursor: pointer;
     }
     .lang button[aria-pressed="true"] {
@@ -76,49 +73,63 @@
     main {
       width: min(1080px, calc(100% - 2.5rem));
       margin: 0 auto;
-      padding: 4.5rem 0 5rem;
+      padding: 1.15rem 0 4.5rem;
+    }
+    .mast {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.65rem 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .mast-title {
+      display: flex;
+      align-items: baseline;
+      gap: 0.7rem;
+      min-width: 0;
     }
     .mast h1 {
       font-family: Fraunces, serif;
       font-weight: 620;
-      font-size: clamp(2.6rem, 6vw, 4.4rem);
+      font-size: 1.85rem;
       letter-spacing: -0.03em;
-      line-height: 0.95;
-      margin: 0 0 1rem;
-    }
-    .lede {
-      max-width: 38rem;
-      font-size: 1.15rem;
-      color: var(--soft);
+      line-height: 1;
       margin: 0;
     }
     .count {
-      margin: 1.4rem 0 0;
+      margin: 0;
       color: var(--copper);
       font-weight: 650;
-      font-size: 0.92rem;
+      font-size: 0.82rem;
+      white-space: nowrap;
     }
     .jump {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.45rem;
-      margin-top: 1.6rem;
+      gap: 0.3rem;
+      margin: 0 0 0 auto;
     }
     .jump a {
       color: var(--ink);
       text-decoration: none;
-      background: var(--sheet);
+      background: transparent;
       border: 1px solid var(--line);
       border-radius: 999px;
-      padding: 0.38rem 0.85rem;
+      padding: 0.2rem 0.62rem;
       font-weight: 650;
-      font-size: 0.92rem;
+      font-size: 0.8rem;
     }
-    .jump a:hover { border-color: var(--copper); color: var(--copper); }
-    .publisher { margin-top: 3.4rem; }
+    .jump a:hover { border-color: var(--copper); color: var(--copper); background: var(--sheet); }
+    .publisher { margin-top: 1.85rem; }
+    .publisher:first-of-type { margin-top: 1.25rem; }
     .publisher-head {
-      border-top: 1px solid var(--ink);
+      border-top: 1px solid var(--line);
       padding-top: 0.85rem;
+    }
+    .publisher:first-of-type .publisher-head {
+      border-top: 0;
+      padding-top: 0;
     }
     .eyebrow {
       margin: 0;
@@ -261,21 +272,24 @@
       .datecol { display: flex; align-items: baseline; gap: 0.55rem; }
       .datecol .day { font-size: 1.7rem; }
       .datecol .month, .datecol .year { margin-top: 0; }
-      main { width: min(1080px, calc(100% - 1.4rem)); padding-top: 4.2rem; }
+      main { width: min(1080px, calc(100% - 1.4rem)); padding-top: 0.9rem; }
+      .jump { margin-left: 0; }
+      .mast-title { flex-basis: 100%; }
     }
   </style>
 </head>
 <body>
-  <div class="lang" role="group" aria-label="Langue">
-    <button type="button" data-set-lang="fr" aria-pressed="true">FR</button>
-    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
-  </div>
   <main>
     <header class="mast">
-      <h1>Digests</h1>
-      <p class="lede fr">Ces conférences se lisent à la place de les revoir. Chaque page garde les slides, le résumé, et les mots prononcés sur scène.</p>
-      <p class="lede en">These talks are meant to be read instead of rewatched. Each page keeps the slides, the summary, and the words spoken on stage.</p>
-      <p class="count"><span class="fr">@@COUNT_FR@@</span><span class="en">@@COUNT_EN@@</span></p>
+      <div class="mast-title">
+        <h1>Digests</h1>
+        <p class="count"><span class="fr">@@COUNT_FR@@</span><span class="en">@@COUNT_EN@@</span></p>
+      </div>
+      <nav class="jump" aria-label="Éditeurs">@@JUMP@@</nav>
+      <div class="lang" role="group" aria-label="Langue">
+        <button type="button" data-set-lang="fr" aria-pressed="true">FR</button>
+        <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+      </div>
     </header>
 @@EVENTS@@
     <footer>
