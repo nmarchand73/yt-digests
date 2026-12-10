@@ -1,16 +1,16 @@
 # Digests
 
-Cinq conférences de 2026, lues à la place de les revoir. Chaque page est bilingue, avec les slides à côté des points et le transcript parlé derrière « Ses mots ».
+Ces conférences se lisent à la place de les revoir. Chaque page est bilingue, avec les slides à côté des points et le transcript parlé derrière « Ses mots ».
 
 Le site : https://nmarchand73.github.io/yt-digests/
 
-| Conférence | Page |
+| Conférence | Pages |
 |---|---|
-| Microsoft Build 2026 | Keynote de Satya Nadella |
-| GitHub Universe 2026 | Levi Strauss, 17 agents |
-| Microsoft Ignite 2026 | Keynote d'ouverture, puis Project Perception (BRK318) |
-| AWS re:Invent 2026 | SNR303, quatre questions |
+| Microsoft Build 2026 | L'écosystème de la frontière |
+| GitHub Universe 2026 | 17 agents, one SDLC |
+| Microsoft Ignite 2026 | Le nouvel OS du travail, Project Perception |
+| AWS re:Invent 2026 | Quatre questions |
 
-Chaque dossier garde la page HTML, le digest Markdown, le transcript source que le lien « Transcript » ouvre, et les images que la page affiche, sous leurs noms d'origine.
+Chaque dossier garde la page HTML, le digest Markdown, le transcript source que le lien « Transcript » ouvre, et les images que la page affiche, sous leurs noms d'origine. Un fichier cité par la page n'est copié que s'il est déjà à côté d'elle. Le PDF Reimagine 2026 cité par SNR303 n'y était pas.
 
-Le PDF Reimagine 2026 cité par SNR303 n'était pas à côté de la page. Ce lien reste vide.
+La skill qui écrit et publie ces pages est dans [`skill/`](skill/SKILL.md). Elle pousse `main`, et GitHub Pages sert le catalogue.

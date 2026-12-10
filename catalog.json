@@ -1,0 +1,96 @@
+{
+  "events": [
+    {
+      "id": "build-2026",
+      "title": "Microsoft Build 2026",
+      "note_fr": "Keynote d'ouverture, le 2 juin 2026.",
+      "note_en": "Opening keynote, 2 June 2026.",
+      "talks": [
+        {
+          "stem": "Microsoft Build 2026  Satya Nadella Opening Keynote",
+          "kicker": "Keynote",
+          "title_fr": "L'écosystème de la frontière",
+          "title_en": "Microsoft Build 2026 | Satya Nadella Opening Keynote",
+          "byline": "Satya Nadella · Jensen Huang · Mustafa",
+          "meta_fr": "2:22:55 · 2 juin 2026",
+          "meta_en": "2:22:55 · 2 June 2026",
+          "hero": "Microsoft Build 2026  Satya Nadella Opening Keynote.frames/frame-02-10.jpg",
+          "alt": "La pile de Build : sécurité, outils, runtime, la bande verte Models · Context · Tools, l'infrastructure en dessous",
+          "date": "2026-06-02"
+        }
+      ]
+    },
+    {
+      "id": "github-universe-2026",
+      "title": "GitHub Universe 2026",
+      "note_fr": "Jenny Patchen, Levi Strauss & Co., le 8 novembre 2026.",
+      "note_en": "Jenny Patchen, Levi Strauss & Co., 8 November 2026.",
+      "talks": [
+        {
+          "stem": "17 agents, one SDLC How Levi Strauss reimagined development on GitHub",
+          "kicker": "Universe",
+          "title_fr": "17 agents, one SDLC",
+          "title_en": "How Levi Strauss reimagined development on GitHub",
+          "byline": "Jenny Patchen · Levi Strauss & Co.",
+          "meta_fr": "30:07 · 8 novembre 2026",
+          "meta_en": "30:07 · 8 November 2026",
+          "hero": "17 agents, one SDLC How Levi Strauss reimagined development on GitHub.frames/frame-01-48.jpg",
+          "alt": "La scène d'ouverture : la carte post-it et la nouvelle app Back Pocket.",
+          "date": "2026-11-08"
+        }
+      ]
+    },
+    {
+      "id": "ignite-2026",
+      "title": "Microsoft Ignite 2026",
+      "note_fr": "La keynote du 17 novembre, puis BRK318 le 20.",
+      "note_en": "The 17 November keynote, then BRK318 on the 20th.",
+      "talks": [
+        {
+          "stem": "Microsoft Ignite Opening Keynote 2026",
+          "kicker": "Keynote",
+          "title_fr": "Le nouvel OS du travail",
+          "title_en": "Microsoft Ignite: Opening Keynote 2026",
+          "byline": "Satya Nadella · Judson Althoff",
+          "meta_fr": "2:25:50 · 17 novembre 2026",
+          "meta_en": "2:25:50 · 17 November 2026",
+          "hero": "Microsoft Ignite Opening Keynote 2026.frames/frame-07-16.jpg",
+          "alt": "Le slide New OS for work, sur la scène d'Ignite.",
+          "date": "2026-11-17"
+        },
+        {
+          "stem": "Project Perception How Agentic Security Works  BRK318",
+          "kicker": "BRK318",
+          "title_fr": "Project Perception",
+          "title_en": "How agentic security works",
+          "byline": "Corina Feuerstein et Naama Ben Dov",
+          "meta_fr": "46:39 · 20 novembre 2026",
+          "meta_en": "46:39 · 20 November 2026",
+          "hero": "Project Perception How Agentic Security Works  BRK318.frames/frame-01-08.jpg",
+          "alt": "Caldova, mardi, 1 h 23. Malware détecté sur FIN-SQL-03. Personne n'est réveillé.",
+          "date": "2026-11-20"
+        }
+      ]
+    },
+    {
+      "id": "reinvent-2026",
+      "title": "AWS re:Invent 2026",
+      "note_fr": "SNR303. Les images viennent des photos prises dans la salle.",
+      "note_en": "SNR303. The pictures are photographs taken in the room.",
+      "talks": [
+        {
+          "stem": "SNR303 - A leader's guide to advanced teams models in an agentic world",
+          "kicker": "SNR303",
+          "title_fr": "Quatre questions",
+          "title_en": "A leader's guide to advanced teams models in an agentic world",
+          "byline": "Jonathan Allen · Carrie Wood",
+          "meta_fr": "Photos de la salle",
+          "meta_en": "Room photographs",
+          "hero": "2.jpg",
+          "alt": "Quatre cases : qui construit, qui tient le pager, à qui est le nom, qui apprend ensuite.",
+          "date": null
+        }
+      ]
+    }
+  ]
+}
