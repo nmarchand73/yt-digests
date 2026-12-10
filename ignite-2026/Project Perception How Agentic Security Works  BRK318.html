@@ -2,7 +2,22 @@
 <html lang="fr" data-lang="fr">
 <head>
   <script>
-    try { if (localStorage.getItem("digest-lang") === "en") document.documentElement.dataset.lang = "en"; } catch (error) {}
+    (function () {
+      var lang = "fr";
+      try {
+        var saved = localStorage.getItem("digest-lang-choice");
+        if (saved === "en" || saved === "fr") lang = saved;
+        else {
+          var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "fr"];
+          for (var i = 0; i < list.length; i++) {
+            var code = String(list[i] || "").toLowerCase().split("-")[0];
+            if (code === "en" || code === "fr") { lang = code; break; }
+          }
+        }
+      } catch (e) {}
+      document.documentElement.lang = lang;
+      document.documentElement.dataset.lang = lang;
+    })();
   </script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -881,20 +896,20 @@
     const root = document.documentElement;
     const nav = document.querySelector(".rail");
     const langButtons = [...document.querySelectorAll(".lang-switch button")];
-    const applyLang = (lang) => {
+    const applyLang = (lang, persist) => {
       root.dataset.lang = lang;
       root.lang = lang;
       if (nav) nav.setAttribute("aria-label", lang === "en" ? "Contents" : "Sommaire");
       for (const button of langButtons) {
         button.setAttribute("aria-pressed", button.dataset.lang === lang ? "true" : "false");
       }
-      try { localStorage.setItem("digest-lang", lang); } catch (error) { /* private mode */ }
+      if (persist) {
+        try { localStorage.setItem("digest-lang-choice", lang); } catch (error) { /* private mode */ }
+      }
     };
-    let stored = "fr";
-    try { stored = localStorage.getItem("digest-lang") === "en" ? "en" : "fr"; } catch (error) { stored = "fr"; }
-    applyLang(stored);
+    applyLang(root.dataset.lang === "en" ? "en" : "fr", false);
     for (const button of langButtons) {
-      button.addEventListener("click", () => applyLang(button.dataset.lang));
+      button.addEventListener("click", () => applyLang(button.dataset.lang, true));
     }
 
     const bar = document.getElementById("progress");

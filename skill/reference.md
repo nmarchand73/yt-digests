@@ -35,8 +35,8 @@ The HTML page carries the transcript. Do not paste the cues again at the bottom 
 
 Self-contained. `html lang="fr" data-lang="fr"`. Fraunces and Figtree. Paper `#f4f0e8`, ink `#1c1915`, copper `#8d3d16`. One language shows at a time.
 
-- Head script sets `data-lang` from `localStorage` key `digest-lang` before paint.
-- Toggle is a fixed pill, top right. Buttons `data-lang="fr"` and `data-lang="en"`, `aria-pressed`. Clicking writes `digest-lang` and sets `document.documentElement.lang`.
+- Head script sets `lang` and `data-lang` before paint. A click on the toggle is remembered in `localStorage` key `digest-lang-choice`. Without that choice, the language is the first `fr` or `en` in `navigator.languages`.
+- Toggle is a fixed pill, top right. Buttons `data-lang="fr"` and `data-lang="en"`, `aria-pressed`. Clicking writes `digest-lang-choice` and sets `document.documentElement.lang`. Do not write that key on load.
 - French is the unmarked text plus `.fr`. English paragraphs are `.en`. English headings are an `.en-title` span inside the French heading. The heading's font size goes to 0 in English so only `.en-title` shows. Do not wrap every French word in a span.
 - `html[data-lang="en"] main p:not(.en):not(.num):not(.spoken)` hides French body paragraphs. `.spoken` stays visible in both languages, because the talk is not translated.
 - Hero: the opening slide is a block image, then the title on paper. Do not put the title on top of the photograph. `.hero { background: var(--paper); }`.
