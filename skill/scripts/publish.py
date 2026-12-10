@@ -21,11 +21,28 @@ from urllib.parse import quote, unquote, urlparse
 SITE_URL = "https://nmarchand73.github.io/yt-digests/"
 ORGS = {"microsoft", "amazon web services", "amazon", "aws", "google"}
 KNOWN_EVENTS = {
-    "build 2026": ("build-2026", "Microsoft Build 2026"),
-    "ignite 2026": ("ignite-2026", "Microsoft Ignite 2026"),
-    "github universe 2026": ("github-universe-2026", "GitHub Universe 2026"),
-    "aws re:invent 2026": ("reinvent-2026", "AWS re:Invent 2026"),
-    "re:invent 2026": ("reinvent-2026", "AWS re:Invent 2026"),
+    "build 2026": ("build-2026", "Microsoft Build 2026", "microsoft", "Microsoft"),
+    "ignite 2026": ("ignite-2026", "Microsoft Ignite 2026", "microsoft", "Microsoft"),
+    "github universe 2026": ("github-universe-2026", "GitHub Universe 2026", "github", "GitHub"),
+    "aws re:invent 2026": ("reinvent-2026", "AWS re:Invent 2026", "aws", "AWS"),
+    "re:invent 2026": ("reinvent-2026", "AWS re:Invent 2026", "aws", "AWS"),
+}
+MONTH_FR = ["", "janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
+MONTH_EN = ["", "Jan", "Feb", "Mar", "Apr", "May", "June", "July", "Aug", "Sept", "Oct", "Nov", "Dec"]
+TOOLS = {
+    "github-universe-2026": [
+        {
+            "href": "atelier/",
+            "kicker_fr": "Outil",
+            "kicker_en": "Tool",
+            "title_fr": "Atelier agentique",
+            "title_en": "Agentic workshop",
+            "note_fr": "Cinq phases pour repenser un processus, à partir du récit Levi Strauss.",
+            "note_en": "Five phases to rethink a process, from the Levi Strauss talk.",
+            "go_fr": "Ouvrir l'atelier",
+            "go_en": "Open the workshop",
+        }
+    ]
 }
 DEFAULT_NOTES = {
     "build-2026": (
@@ -145,14 +162,28 @@ def short_byline(byline: str) -> str:
     return " · ".join(name for name in names if name)
 
 
-def event_for(byline: str) -> tuple[str, str]:
+def event_for(byline: str) -> tuple[str, str, str, str]:
     parts = [part.strip() for part in byline.split(" · ") if part.strip()]
     name = parts[-1] if parts else "Conference"
     known = KNOWN_EVENTS.get(name.lower())
     if known:
         return known
     slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") or "conference"
-    return slug, name
+    publisher_id, publisher = infer_publisher(name)
+    return slug, name, publisher_id, publisher
+
+
+def infer_publisher(event_title: str) -> tuple[str, str]:
+    lower = event_title.lower()
+    if lower.startswith("microsoft") or "microsoft" in lower:
+        return "microsoft", "Microsoft"
+    if "github" in lower:
+        return "github", "GitHub"
+    if lower.startswith("aws") or "amazon" in lower or "re:invent" in lower:
+        return "aws", "AWS"
+    token = event_title.split()[0] if event_title.split() else "Autre"
+    slug = re.sub(r"[^a-z0-9]+", "-", token.lower()).strip("-") or "autre"
+    return slug, token
 
 
 def derive_kicker(stem: str, title: str, event_id: str) -> str:
@@ -203,7 +234,7 @@ def read_talk(page: Path, kicker: str | None = None) -> dict:
     _, _, english_link = masthead(english) if english else ([], "", "")
     title_fr = bolds[0] if bolds else stem
     title_en = bolds[1] if len(bolds) > 1 else title_fr
-    event_id, event_title = event_for(byline)
+    event_id, event_title, publisher_id, publisher = event_for(byline)
     duration = ""
     clock = CLOCK_RE.search(link)
     if clock:
@@ -237,6 +268,8 @@ def read_talk(page: Path, kicker: str | None = None) -> dict:
         "date": iso_date(date_fr) or iso_date(date_en),
         "event_id": event_id,
         "event_title": event_title,
+        "publisher_id": publisher_id,
+        "publisher": publisher,
         "page": page,
         "digest": digest,
     }
@@ -265,11 +298,15 @@ def upsert(catalog: dict, talk: dict, replace_kicker: bool) -> None:
         event = {
             "id": talk["event_id"],
             "title": talk["event_title"],
+            "publisher_id": talk["publisher_id"],
+            "publisher": talk["publisher"],
             "note_fr": note_fr,
             "note_en": note_en,
             "talks": [],
         }
         events.append(event)
+    event["publisher_id"] = talk["publisher_id"]
+    event["publisher"] = talk["publisher"]
     entry = {
         "stem": talk["stem"],
         "kicker": talk["kicker"],
@@ -327,22 +364,119 @@ def render_card(event_id: str, talk: dict) -> str:
         </article>"""
 
 
-def render_events(catalog: dict) -> str:
-    blocks = []
+def short_event_name(title: str, publisher: str) -> str:
+    name = title
+    for prefix in (f"{publisher} ", "Microsoft ", "GitHub ", "AWS "):
+        if name.startswith(prefix):
+            name = name[len(prefix):]
+            break
+    return re.sub(r"\s+20\d{2}$", "", name).strip() or title
+
+
+def date_stamp(event: dict) -> dict[str, str] | None:
+    dates = sorted(talk["date"] for talk in event["talks"] if talk.get("date"))
+    if not dates:
+        year = re.search(r"20\d{2}", event.get("title") or "")
+        if not year:
+            return None
+        return {"day": year.group(0), "month_fr": "", "month_en": "", "year": ""}
+    first, last = dates[0], dates[-1]
+    y1, m1, d1 = (int(part) for part in first.split("-"))
+    y2, m2, d2 = (int(part) for part in last.split("-"))
+    day = str(d1) if first == last or m1 != m2 or y1 != y2 else f"{d1}–{d2}"
+    return {
+        "day": day,
+        "month_fr": MONTH_FR[m1],
+        "month_en": MONTH_EN[m1],
+        "year": str(y1),
+    }
+
+
+def render_tool(tool: dict) -> str:
+    return f"""
+          <a class="tool" href="{html.escape(tool["href"])}">
+            <p class="kicker"><span class="fr">{html.escape(tool["kicker_fr"])}</span><span class="en">{html.escape(tool["kicker_en"])}</span></p>
+            <h3>
+              <span class="fr">{html.escape(tool["title_fr"])}</span>
+              <span class="en">{html.escape(tool["title_en"])}</span>
+            </h3>
+            <p class="fr">{html.escape(tool["note_fr"])}</p>
+            <p class="en">{html.escape(tool["note_en"])}</p>
+            <p class="go"><span class="fr">{html.escape(tool["go_fr"])}</span><span class="en">{html.escape(tool["go_en"])}</span></p>
+          </a>"""
+
+
+def render_dated(event: dict) -> str:
+    stamp = date_stamp(event)
+    if stamp:
+        day_class = "day range" if "–" in stamp["day"] else "day"
+        parts = [f'<span class="{day_class}">{html.escape(stamp["day"])}</span>']
+        if stamp["month_fr"]:
+            parts.append(f'<span class="month fr">{html.escape(stamp["month_fr"])}</span>')
+            parts.append(f'<span class="month en">{html.escape(stamp["month_en"])}</span>')
+        if stamp["year"]:
+            parts.append(f'<span class="year">{html.escape(stamp["year"])}</span>')
+        date_html = '<div class="datecol">' + "".join(parts) + "</div>"
+    else:
+        date_html = '<div class="datecol"><span class="day">—</span></div>'
+    cols = " two" if len(event["talks"]) > 1 else ""
+    cards = "\n".join(render_card(event["id"], talk) for talk in event["talks"])
+    tools = "\n".join(render_tool(tool) for tool in TOOLS.get(event["id"], []))
+    name = short_event_name(event["title"], event.get("publisher") or "")
+    return f"""
+      <div class="dated" id="{html.escape(event["id"])}">
+        {date_html}
+        <div>
+          <h3 class="event-name">{html.escape(name)}</h3>
+          <p class="event-note fr">{html.escape(event.get("note_fr") or "")}</p>
+          <p class="event-note en">{html.escape(event.get("note_en") or "")}</p>
+          <div class="talks{cols}">
+            {cards}
+          </div>
+          {tools}
+        </div>
+      </div>"""
+
+
+def publishers_of(catalog: dict) -> list[dict]:
+    groups: dict[str, dict] = {}
+    order: list[str] = []
     for event in catalog.get("events", []):
-        cols = " two" if len(event["talks"]) > 1 else ""
-        cards = "\n".join(render_card(event["id"], talk) for talk in event["talks"])
+        pid = event.get("publisher_id") or "autre"
+        if pid not in groups:
+            groups[pid] = {
+                "id": pid,
+                "name": event.get("publisher") or pid,
+                "events": [],
+            }
+            order.append(pid)
+        groups[pid]["events"].append(event)
+    grouped = [groups[pid] for pid in order]
+    grouped.sort(key=lambda group: min((talk.get("date") or "9999-99-99") for event in group["events"] for talk in event["talks"]))
+    return grouped
+
+
+def render_events(catalog: dict) -> str:
+    groups = publishers_of(catalog)
+    jump = "\n".join(
+        f'<a href="#{html.escape(group["id"])}">{html.escape(group["name"])}</a>'
+        for group in groups
+    )
+    blocks = [f'<nav class="jump" aria-label="Éditeurs">\n      {jump}\n    </nav>']
+    for group in groups:
+        count = len(group["events"])
+        tally_fr = "1 conférence" if count == 1 else f"{count} conférences"
+        tally_en = "1 conference" if count == 1 else f"{count} conferences"
+        dated = "\n".join(render_dated(event) for event in group["events"])
         blocks.append(
             f"""
-    <section class="event" id="{html.escape(event["id"])}">
-      <header class="event-head">
-        <h2>{html.escape(event["title"])}</h2>
-        <p class="fr">{html.escape(event["note_fr"])}</p>
-        <p class="en">{html.escape(event["note_en"])}</p>
+    <section class="publisher" id="{html.escape(group["id"])}">
+      <header class="publisher-head">
+        <p class="eyebrow"><span class="fr">Éditeur</span><span class="en">Publisher</span></p>
+        <h2>{html.escape(group["name"])}</h2>
+        <p class="tally"><span class="fr">{tally_fr}</span><span class="en">{tally_en}</span></p>
       </header>
-      <div class="talks{cols}">
-        {cards}
-      </div>
+      {dated}
     </section>"""
         )
     return "\n".join(blocks)
@@ -350,7 +484,7 @@ def render_events(catalog: dict) -> str:
 
 def counts(catalog: dict) -> tuple[str, str]:
     pages = sum(len(event["talks"]) for event in catalog.get("events", []))
-    groups = len(catalog.get("events", []))
+    editors = len(publishers_of(catalog))
     years = sorted(
         {
             (talk.get("date") or "")[:4]
@@ -361,11 +495,11 @@ def counts(catalog: dict) -> tuple[str, str]:
     )
     year = years[0] if len(years) == 1 else "–".join(years) if years else ""
     page_fr = "1 page" if pages == 1 else f"{pages} pages"
-    group_fr = "1 conférence" if groups == 1 else f"{groups} conférences"
+    editor_fr = "1 éditeur" if editors == 1 else f"{editors} éditeurs"
     page_en = "1 page" if pages == 1 else f"{pages} pages"
-    group_en = "1 conference" if groups == 1 else f"{groups} conferences"
+    editor_en = "1 publisher" if editors == 1 else f"{editors} publishers"
     suffix = f" · {year}" if year else ""
-    return f"{page_fr} · {group_fr}{suffix}", f"{page_en} · {group_en}{suffix}"
+    return f"{page_fr} · {editor_fr}{suffix}", f"{page_en} · {editor_en}{suffix}"
 
 
 def render_index(site: Path, catalog: dict) -> None:
@@ -383,7 +517,8 @@ def render_readme(site: Path, catalog: dict) -> None:
     rows = []
     for event in catalog.get("events", []):
         titles = ", ".join(talk["title_fr"] for talk in event["talks"])
-        rows.append(f"| {event['title']} | {titles} |")
+        publisher = event.get("publisher") or ""
+        rows.append(f"| {publisher} | {event['title']} | {titles} |")
     table = "\n".join(rows)
     text = f"""# Digests
 
@@ -391,9 +526,11 @@ Ces conférences se lisent à la place de les revoir. Chaque page est bilingue, 
 
 Le site : {SITE_URL}
 
-| Conférence | Pages |
-|---|---|
+| Éditeur | Conférence | Pages |
+|---|---|---|
 {table}
+
+L'atelier agentique, tiré de la session Levi Strauss, est à {SITE_URL}atelier/.
 
 Chaque dossier garde la page HTML, le digest Markdown, le transcript source que le lien « Transcript » ouvre, et les images que la page affiche, sous leurs noms d'origine. Un fichier cité par la page n'est copié que s'il est déjà à côté d'elle. Le PDF Reimagine 2026 cité par SNR303 n'y était pas.
 

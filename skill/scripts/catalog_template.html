@@ -89,21 +89,86 @@
       font-weight: 650;
       font-size: 0.92rem;
     }
-    .event { margin-top: 3.2rem; }
-    .event-head h2 {
-      font-family: Fraunces, serif;
-      font-weight: 500;
-      font-size: 1.7rem;
-      margin: 0;
+    .jump {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 1.6rem;
     }
-    .event-head p {
+    .jump a {
+      color: var(--ink);
+      text-decoration: none;
+      background: var(--sheet);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0.38rem 0.85rem;
+      font-weight: 650;
+      font-size: 0.92rem;
+    }
+    .jump a:hover { border-color: var(--copper); color: var(--copper); }
+    .publisher { margin-top: 3.4rem; }
+    .publisher-head {
+      border-top: 1px solid var(--ink);
+      padding-top: 0.85rem;
+    }
+    .eyebrow {
+      margin: 0;
+      color: var(--copper);
+      font-weight: 650;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .publisher-head h2 {
+      font-family: Fraunces, serif;
+      font-weight: 620;
+      font-size: clamp(2.1rem, 4vw, 3.1rem);
+      letter-spacing: -0.03em;
+      line-height: 1;
+      margin: 0.2rem 0 0;
+    }
+    .publisher-head .tally {
       margin: 0.35rem 0 0;
       color: var(--muted);
     }
+    .dated {
+      display: grid;
+      grid-template-columns: 6.6rem minmax(0, 1fr);
+      gap: 0.4rem 1.4rem;
+      margin-top: 1.7rem;
+    }
+    .datecol .day {
+      display: block;
+      font-family: Fraunces, serif;
+      font-weight: 620;
+      font-size: 2.35rem;
+      letter-spacing: -0.04em;
+      line-height: 0.9;
+    }
+    .datecol .day.range { font-size: 1.55rem; letter-spacing: -0.05em; }
+    .datecol .month {
+      display: block;
+      margin-top: 0.28rem;
+      color: var(--copper);
+      font-weight: 650;
+    }
+    .datecol .year {
+      display: block;
+      margin-top: 0.1rem;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .event-name {
+      font-family: Fraunces, serif;
+      font-weight: 620;
+      font-size: 1.45rem;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    .event-note { margin: 0.2rem 0 0.85rem; color: var(--muted); }
     .talks {
       display: grid;
       gap: 1rem;
-      margin-top: 1rem;
     }
     .talks.two { grid-template-columns: 1fr 1fr; }
     .card {
@@ -159,6 +224,21 @@
     }
     .files a { color: var(--muted); }
     a:hover { color: var(--copper); }
+    .tool {
+      display: block;
+      margin-top: 0.85rem;
+      padding: 1.05rem 1.2rem 1rem;
+      background: var(--ink);
+      color: var(--paper);
+      border-radius: 14px;
+      text-decoration: none;
+    }
+    .tool .kicker { color: #e4b79a; }
+    .tool h3 { color: var(--paper); margin-top: 0.25rem; }
+    .tool p { margin: 0.35rem 0 0; color: #d8d0c6; }
+    .tool .go { color: #e4b79a; font-weight: 650; margin-top: 0.75rem; }
+    .tool:hover { color: var(--paper); }
+    .tool:hover .go { color: #fff; }
     footer {
       margin-top: 3.5rem;
       color: var(--muted);
@@ -168,6 +248,10 @@
     @media (max-width: 800px) {
       .talks.two { grid-template-columns: 1fr; }
       .talks:not(.two) .card-link { grid-template-columns: 1fr; }
+      .dated { grid-template-columns: 1fr; gap: 0.35rem; }
+      .datecol { display: flex; align-items: baseline; gap: 0.55rem; }
+      .datecol .day { font-size: 1.7rem; }
+      .datecol .month, .datecol .year { margin-top: 0; }
       main { width: min(1080px, calc(100% - 1.4rem)); padding-top: 4.2rem; }
     }
   </style>

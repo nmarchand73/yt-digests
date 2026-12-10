@@ -18,7 +18,9 @@
           "alt": "La pile de Build : sécurité, outils, runtime, la bande verte Models · Context · Tools, l'infrastructure en dessous",
           "date": "2026-06-02"
         }
-      ]
+      ],
+      "publisher_id": "microsoft",
+      "publisher": "Microsoft"
     },
     {
       "id": "github-universe-2026",
@@ -38,7 +40,9 @@
           "alt": "La scène d'ouverture : la carte post-it et la nouvelle app Back Pocket.",
           "date": "2026-11-08"
         }
-      ]
+      ],
+      "publisher_id": "github",
+      "publisher": "GitHub"
     },
     {
       "id": "ignite-2026",
@@ -70,7 +74,9 @@
           "alt": "Caldova, mardi, 1 h 23. Malware détecté sur FIN-SQL-03. Personne n'est réveillé.",
           "date": "2026-11-20"
         }
-      ]
+      ],
+      "publisher_id": "microsoft",
+      "publisher": "Microsoft"
     },
     {
       "id": "reinvent-2026",
@@ -90,7 +96,9 @@
           "alt": "Quatre cases : qui construit, qui tient le pager, à qui est le nom, qui apprend ensuite.",
           "date": null
         }
-      ]
+      ],
+      "publisher_id": "aws",
+      "publisher": "AWS"
     }
   ]
 }
