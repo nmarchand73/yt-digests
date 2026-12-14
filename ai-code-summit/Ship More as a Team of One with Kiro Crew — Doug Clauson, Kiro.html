@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="fr" data-lang="fr">
+<head>
+  <script>
+    (function () {
+      var lang = "fr";
+      try {
+        var saved = localStorage.getItem("digest-lang-choice");
+        if (saved === "en" || saved === "fr") lang = saved;
+        else {
+          var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "fr"];
+          for (var i = 0; i < list.length; i++) {
+            var code = String(list[i] || "").toLowerCase().split("-")[0];
+            if (code === "en" || code === "fr") { lang = code; break; }
+          }
+        }
+      } catch (e) {}
+      document.documentElement.lang = lang;
+      document.documentElement.dataset.lang = lang;
+    })();
+  </script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Livrer plus, en équipe d'un seul — AI Code Summit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,620&family=Figtree:ital,wght@0,400;0,560;0,650;1,460&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #f4f0e8;
+      --sheet: #fffdf9;
+      --ink: #1c1915;
+      --soft: #4a453c;
+      --muted: #6f685e;
+      --line: #e4dcd0;
+      --copper: #8d3d16;
+      --copper-soft: #f6e6da;
+      --night: #12151c;
+      --night-ink: #f6f1e8;
+      --night-muted: #c9c0b3;
+      --display: "Fraunces", "Iowan Old Style", Palatino, Georgia, serif;
+      --sans: "Figtree", "Avenir Next", "Segoe UI", sans-serif;
+      --rail: 15.5rem;
+      --measure: 42rem;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 1.0625rem;
+      line-height: 1.6;
+    }
+    a { color: inherit; }
+    .progress {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 3px;
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      background: var(--copper);
+      z-index: 20;
+    }
+    .hero {
+      background: var(--paper);
+    }
+    .hero img {
+      display: block;
+      width: 100%;
+      height: min(62vh, 640px);
+      object-fit: cover;
+      object-position: 68% 42%;
+    }
+    html[data-lang="en"] .hero h1 { font-size: 0; letter-spacing: 0; }
+    html[data-lang="en"] .hero h1 .en-title {
+      display: block;
+      font-size: clamp(3rem, 7vw, 5.4rem);
+      line-height: 0.94;
+      letter-spacing: -0.035em;
+    }
+    .hero-copy {
+      width: min(76rem, calc(100% - 2.5rem));
+      margin: 0 auto;
+      padding: 2.2rem 0 0.2rem;
+      color: var(--ink);
+    }
+    .kicker {
+      margin: 0 0 0.7rem;
+      font-size: 0.78rem;
+      font-weight: 650;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--copper);
+    }
+    h1 {
+      margin: 0;
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(3rem, 7vw, 5.4rem);
+      line-height: 0.94;
+      letter-spacing: -0.035em;
+    }
+    .subtitle {
+      margin: 0.85rem 0 0;
+      max-width: 34rem;
+      font-family: var(--display);
+      font-size: clamp(1.25rem, 2vw, 1.65rem);
+      font-weight: 500;
+      line-height: 1.25;
+    }
+    .byline {
+      margin: 1rem 0 0;
+      max-width: 40rem;
+      color: var(--soft);
+    }
+    .links { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.3rem; }
+    .links a {
+      text-decoration: none;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.92rem;
+      background: var(--sheet);
+    }
+    .links a:hover { border-color: var(--copper); }
+    .layout {
+      width: min(76rem, calc(100% - 2.5rem));
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: var(--rail) minmax(0, 1fr);
+      gap: 3rem;
+      padding: 3rem 0 5rem;
+    }
+    .rail {
+      position: sticky;
+      top: 1.4rem;
+      align-self: start;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      max-height: calc(100vh - 2rem);
+      overflow: auto;
+      padding-right: 0.4rem;
+    }
+    .rail a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.92rem;
+      padding: 0.28rem 0;
+      border-left: 2px solid transparent;
+      padding-left: 0.7rem;
+    }
+    .rail a[aria-current="true"] {
+      color: var(--ink);
+      border-left-color: var(--copper);
+    }
+    .rail .group {
+      margin: 0.85rem 0 0.2rem;
+      padding-left: 0.7rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    main { min-width: 0; }
+    .story {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 2rem;
+      align-items: end;
+      padding-bottom: 2.5rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .story h2, .brief h2, .questions h2 {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin: 0 0 1rem;
+    }
+    .time {
+      color: var(--copper);
+      font-weight: 650;
+      text-decoration: none;
+      font-size: 0.92rem;
+    }
+    .time:hover { text-decoration: underline; }
+    .pull {
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      font-weight: 500;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+    }
+    .brief { padding: 2.6rem 0; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.8rem;
+      margin: 0 0 1.6rem;
+      padding: 0;
+      list-style: none;
+    }
+    .stats li {
+      background: var(--sheet);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      padding: 0.9rem 0.85rem 0.8rem;
+    }
+    .stats strong {
+      display: block;
+      font-family: var(--display);
+      font-size: 1.7rem;
+      font-weight: 560;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .stats span { display: block; margin-top: 0.4rem; color: var(--muted); font-size: 0.86rem; }
+    .brief ol, .questions ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.85rem; }
+    .brief li, .questions li {
+      background: var(--sheet);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      padding: 1rem 1.1rem;
+    }
+    .point {
+      padding: 2.4rem 0;
+      border-top: 1px solid var(--line);
+    }
+    .point h3 {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(1.6rem, 3vw, 2.15rem);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin: 0.35rem 0 0.8rem;
+    }
+    .num {
+      font-variant-numeric: tabular-nums;
+      color: var(--copper);
+      font-weight: 650;
+      font-size: 0.86rem;
+      letter-spacing: 0.08em;
+    }
+    p { margin: 0 0 0.9rem; max-width: var(--measure); }
+    .brief li p, .questions li p { margin: 0; max-width: none; }
+    .lang-switch {
+      position: fixed;
+      top: 0.85rem;
+      right: 1rem;
+      z-index: 25;
+      display: flex;
+      gap: 0.15rem;
+      padding: 0.2rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--sheet);
+      box-shadow: 0 8px 24px rgba(28, 25, 21, 0.08);
+    }
+    .lang-switch button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 650;
+      padding: 0.38rem 0.8rem;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lang-switch button[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--paper);
+    }
+    html[data-lang="fr"] .en,
+    html[data-lang="fr"] .en-title { display: none !important; }
+    html[data-lang="en"] .fr { display: none; }
+    html[data-lang="en"] main p:not(.en):not(.num):not(.spoken) { display: none; }
+    .passage { margin-top: 1.35rem; max-width: var(--measure); }
+    .passage summary {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.65rem;
+      cursor: pointer;
+      list-style: none;
+      color: var(--copper);
+      font-weight: 650;
+      font-size: 0.92rem;
+    }
+    .passage summary::-webkit-details-marker { display: none; }
+    .passage summary::before {
+      content: "";
+      width: 0.42rem;
+      height: 0.42rem;
+      border-right: 1.5px solid currentColor;
+      border-bottom: 1.5px solid currentColor;
+      transform: translateY(-0.1rem) rotate(-45deg);
+    }
+    .passage[open] summary::before { transform: translateY(0.05rem) rotate(45deg); }
+    .passage .range {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.2rem 1rem;
+      margin: 0.85rem 0 0;
+      color: var(--ink);
+      font-size: 0.98rem;
+      font-weight: 400;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+    .passage .watch {
+      color: var(--ink);
+      font-weight: 400;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      text-underline-offset: 0.18em;
+    }
+    .passage .stamp {
+      color: var(--ink);
+      font-weight: 400;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+    .passage .spoken {
+      margin: 0.8rem 0 0;
+      max-width: var(--measure);
+      color: var(--ink);
+      font-size: 1.0625rem;
+      font-weight: 400;
+      line-height: 1.65;
+    }
+    html[data-lang="en"] p.en { color: inherit; font-style: normal; }
+    html[data-lang="en"] .story h2,
+    html[data-lang="en"] .brief h2,
+    html[data-lang="en"] .questions h2,
+    html[data-lang="en"] .point h3 { font-size: 0; letter-spacing: 0; }
+    html[data-lang="en"] .en-title {
+      display: block;
+      margin-top: 0;
+      color: inherit;
+      font-style: normal;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+    }
+    html[data-lang="en"] .story h2 .en-title,
+    html[data-lang="en"] .brief h2 .en-title,
+    html[data-lang="en"] .questions h2 .en-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.05;
+    }
+    html[data-lang="en"] .point h3 .en-title {
+      font-size: clamp(1.6rem, 3vw, 2.15rem);
+      line-height: 1.15;
+    }
+    html[data-lang="en"] figcaption { font-size: 0; }
+    html[data-lang="en"] figcaption .en {
+      display: block;
+      font-size: 0.92rem;
+      font-style: normal;
+      color: var(--muted);
+    }
+    html[data-lang="en"] .stats li > span { font-size: 0; }
+    html[data-lang="en"] .stats .en {
+      display: block;
+      margin-top: 0.4rem;
+      font-size: 0.86rem;
+      font-style: normal;
+      color: var(--muted);
+    }
+    figure { margin: 1.2rem 0 0.4rem; }
+    figure img {
+      width: 100%;
+      display: block;
+      border-radius: 1rem;
+      background: var(--night);
+      cursor: zoom-in;
+    }
+    figcaption { margin-top: 0.55rem; color: var(--muted); font-size: 0.92rem; }
+    blockquote {
+      margin: 1.1rem 0 0;
+      padding: 0 0 0 1rem;
+      border-left: 2px solid var(--copper);
+      font-family: var(--display);
+      font-size: 1.28rem;
+      line-height: 1.35;
+      max-width: 36rem;
+    }
+    .questions { padding-top: 2.4rem; }
+    footer {
+      width: min(76rem, calc(100% - 2.5rem));
+      margin: 0 auto 3rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 21, 28, 0.92);
+      display: none;
+      place-items: center;
+      padding: 2rem;
+      z-index: 30;
+    }
+    .lightbox.open { display: grid; }
+    .lightbox img { max-width: min(1200px, 100%); max-height: 88vh; border-radius: 0.6rem; }
+    .lightbox button {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      border: 0;
+      background: transparent;
+      color: white;
+      font: inherit;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .player {
+      width: min(960px, calc(100vw - 2.5rem));
+      max-height: calc(100vh - 2.5rem);
+      margin: auto;
+      padding: 0;
+      border: 0;
+      border-radius: 0.8rem;
+      background: #000;
+      overflow: hidden;
+    }
+    .player::backdrop { background: rgba(18, 21, 28, 0.88); }
+    .player-frame { aspect-ratio: 16 / 9; }
+    .player-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+    .player-close {
+      position: absolute;
+      top: 0.7rem;
+      right: 0.7rem;
+      z-index: 1;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(18, 21, 28, 0.72);
+      color: white;
+      font: inherit;
+      font-size: 0.92rem;
+      padding: 0.35rem 0.75rem;
+      cursor: pointer;
+    }
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; gap: 1.5rem; }
+      .rail { position: static; flex-direction: row; flex-wrap: wrap; max-height: none; gap: 0.4rem 0.8rem; }
+      .rail .group { width: 100%; margin: 0.4rem 0 0; padding-left: 0; }
+      .rail a { border-left: 0; padding-left: 0; }
+      .story, .stats { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+  <div class="lang-switch" role="group" aria-label="Langue">
+    <button type="button" data-lang="fr" aria-pressed="true">Français</button>
+    <button type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
+  <header class="hero">
+    <img src="Ship%20More%20as%20a%20Team%20of%20One%20with%20Kiro%20Crew%20%E2%80%94%20Doug%20Clauson%2C%20Kiro.frames/frame-00-18.jpg" alt="La question d&#x27;ouverture : who here thinks they&#x27;re getting everything they can from their agent(s)?" />
+    <div class="hero-copy">
+      <p class="kicker">AI Code Summit</p>
+      <h1>Livrer plus,<br />en équipe d'un seul<span class="en-title" lang="en">Ship more as a team of one</span></h1>
+      <p class="subtitle"><span class="fr">avec Kiro Crew</span><span class="en">with Kiro Crew</span></p>
+      <p class="byline">Doug Clauson, Principal PMT · Kiro</p>
+      <div class="links">
+        <a href="https://www.youtube.com/watch?v=dhlpFrzDyoU">YouTube · 18:38</a>
+        <a href="https://www.youtube.com/watch?v=dhlpFrzDyoU&amp;t=12s"><span class="fr">L'ouverture</span><span class="en">The opening</span> · 0:12</a>
+        <a href="Ship%20More%20as%20a%20Team%20of%20One%20with%20Kiro%20Crew%20%E2%80%94%20Doug%20Clauson%2C%20Kiro.md">Transcript</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="rail" aria-label="Sommaire">
+      <a href="#histoire"><span class="fr">L'ouverture</span><span class="en">The opening</span></a>
+      <a href="#bref"><span class="fr">En bref</span><span class="en">In brief</span></a>
+      <span class="group">Points</span>
+      <a href="#p1">01 · <span class="fr">Kiro</span><span class="en">Kiro</span></a>
+      <a href="#p2">02 · <span class="fr">Les PRs</span><span class="en">The PRs</span></a>
+      <a href="#p3">03 · <span class="fr">Le goulot</span><span class="en">The bottleneck</span></a>
+      <a href="#p3b">04 · <span class="fr">Le remote</span><span class="en">Remote</span></a>
+      <a href="#p3c">05 · <span class="fr">La pipeline</span><span class="en">The pipeline</span></a>
+      <a href="#p4">06 · <span class="fr">Ultra Mode</span><span class="en">Ultra Mode</span></a>
+      <a href="#p5">07 · <span class="fr">Les tests</span><span class="en">The tests</span></a>
+      <a href="#p6">08 · <span class="fr">La review</span><span class="en">The review</span></a>
+      <a href="#p7">09 · <span class="fr">Soustraire</span><span class="en">Subtract</span></a>
+      <a href="#p8">10 · <span class="fr">Le release</span><span class="en">The release</span></a>
+      <a href="#p8b">11 · <span class="fr">Le goulot, c&#x27;est le travail</span><span class="en">The work is the bottleneck</span></a>
+      <a href="#p9">12 · <span class="fr">L&#x27;atelier</span><span class="en">The workshop</span></a>
+      <a href="#questions">Questions</a>
+    </nav>
+
+    <main>
+      <section class="story" id="histoire">
+        <div>
+          <p><a class="time" href="https://www.youtube.com/watch?v=dhlpFrzDyoU&amp;t=18s">0:18</a></p>
+          <h2>Qui en tire vraiment tout ?<span class="en-title" lang="en">Who is getting all of it?</span></h2>
+          <p>La question est déjà sur le slide : « Who here thinks they&#x27;re getting everything they can from their agent(s)? » Très peu de mains. Il dit que c&#x27;est ce qu&#x27;il voit d&#x27;habitude, et que c&#x27;est la même chose chez Amazon.</p>
+          <p class="en" lang="en">The question is already on the slide: “Who here thinks they&#x27;re getting everything they can from their agent(s)?” Very few hands. He says that is what he usually sees, and that Amazon looks the same.</p>
+        <figure>
+          <img loading="lazy" src="Ship%20More%20as%20a%20Team%20of%20One%20with%20Kiro%20Crew%20%E2%80%94%20Doug%20Clauson%2C%20Kiro.frames/frame-00-18.jpg" alt="La question d&#x27;ouverture : who here thinks they&#x27;re getting everything they can from their agent(s)?" />
+          <figcaption>« Who here thinks they&#x27;re getting everything they can from their agent(s)? »<span class="en" lang="en">“Who here thinks they&#x27;re getting everything they can from their agent(s)?”</span></figcaption>
+        </figure>
+          <p>Le slide « Very different results » est déjà complet à 0:32, et il est encore là quand il parle de l&#x27;étude. Trois barres. 1.1 to 1.2×, « Where we started », « 10 to 20% faster, AI added to the old way of working ». 4.5×, « Frontier teams », « Median gain after changing how they work ». 10×+, « Some frontier teams », « Past 10x ». La note dit que les 10 à 20 % sont anecdotiques, et que le 4,5× est une normalized deployment velocity dans des pilotes d&#x27;Amazon Stores, source « AWS blog, Frontier teams 2026 ». À l&#x27;oral, sur la première barre, il dit 10 à 20 %, 1,1× à 1,2×, quand on greffe l&#x27;IA sur le process déjà en place et qu&#x27;on ne rétrécit que la génération de code. Pour l&#x27;étude de juin, il dit qu&#x27;à Amazon Stores les équipes qui ont changé de méthode ont souvent ralenti avant d&#x27;accélérer, que la médiane voyait un retour de 4,5× en productivité, précisé comme une vélocité de développement normalisée contre la baseline de la même équipe, et que certaines ont dépassé 10×.</p>
+          <p class="en" lang="en">The “Very different results” slide is already complete at 0:32, and it is still up when he talks about the study. Three bars. 1.1 to 1.2×, “Where we started”, “10 to 20% faster, AI added to the old way of working”. 4.5×, “Frontier teams”, “Median gain after changing how they work”. 10×+, “Some frontier teams”, “Past 10x”. The footnote says the 10 to 20% is anecdotal, and that the 4.5× is normalized deployment velocity in Amazon Stores pilots, source “AWS blog, Frontier teams 2026”. Out loud, on the first bar, he says 10 to 20%, 1.1× to 1.2×, when teams bolt AI onto the process they already have and only shrink code generation. For the June study, he says that in Amazon Stores the teams who changed how they worked often slowed down before they sped up, that the median team was seeing a 4.5× return in productivity, specified as normalized development velocity against that same team&#x27;s historical baseline, and that some teams exceeded 10×.</p>
+        <figure>
+          <img loading="lazy" src="Ship%20More%20as%20a%20Team%20of%20One%20with%20Kiro%20Crew%20%E2%80%94%20Doug%20Clauson%2C%20Kiro.frames/frame-00-32.jpg" alt="Trois barres : 1,1 à 1,2× au départ, 4,5× pour les équipes frontier, 10×+ pour certaines." />
+          <figcaption>« Very different results » : 1.1 to 1.2×, 4.5×, 10×+.<span class="en" lang="en">“Very different results”: 1.1 to 1.2×, 4.5×, 10×+.</span></figcaption>
+        </figure>
+          <p>Le slide d&#x27;après pose les deux questions qu&#x27;on lui répète. 01, « What are you shipping next? » 02, « Are we doing this right? » Aujourd&#x27;hui, c&#x27;est la seconde.</p>
+          <p class="en" lang="en">The next slide puts the two questions he keeps being asked. 01, “What are you shipping next?” 02, “Are we doing this right?” Today is the second.</p>
+        <figure>
+          <img loading="lazy" src="Ship%20More%20as%20a%20Team%20of%20One%20with%20Kiro%20Crew%20%E2%80%94%20Doug%20Clauson%2C%20Kiro.frames/frame-02-30.jpg" alt="Deux cartes : What are you shipping next? et Are we doing this right?" />
+          <figcaption>01 « What are you shipping next? » 02 « Are we doing this right? »<span class="en" lang="en">01 “What are you shipping next?” 02 “Are we doing this right?”</span></figcaption>
+        </figure>
+        <blockquote>are we doing this right?</blockquote>
+          <p>Il se présente comme product manager sur Kiro. Le bandeau du slide le nomme Principal PMT. Il va montrer comment l&#x27;équipe Kiro Crew en est venue à des milliers de PRs par semaine, les leçons du chemin, puis un workshop pour construire sa propre software factory.</p>
+          <p class="en" lang="en">He introduces himself as a product manager on Kiro. The slide&#x27;s lower third names him Principal PMT. He is going to show how the Kiro Crew team reached thousands of PRs a week, the lessons along the way, then a workshop for building your own software factory.</p>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">00:12</span> – <span class="stamp">03:00</span><a class="watch" href="https://www.youtube.com/watch?v=dhlpFrzDyoU&amp;t=12s"><span class="fr">Voir à 00:12</span><span class="en">Watch at 00:12</span></a></div>
+          <p class="spoken">I&#x27;m going to start with a question here today. How many people feel like they&#x27;re getting everything that they could possibly get from their agents today? And that the promise of AI for your team has been delivered and you&#x27;re satisfied with where you are. Show of hands. This is about what I usually see. Like there&#x27;s very few people. And for us at Amazon, it&#x27;s actually the very same. Like when we first started this process, what happened is is we were seeing between 10 and 20% gains as I show on the chart over here, you know, 1.1 x to 1.2 x. And what we noticed was what was happening is as teams were bolting AI onto a process that they already had. So they&#x27;re taking their normal process that they were doing, they&#x27;re trying to attach some AI here, attach some AI there, and expecting that they&#x27;re going to get this massive result out of it.</p>
+          <p class="spoken">In addition, what we saw was teams were only shrinking the code generation phase. And as you all know, you guys are all experts in this, the code generation phase has gotten better and better and better as time has gone on. But there&#x27;s a lot more to software development than just code generation.</p>
+          <p class="spoken">We did a study in June. I I&#x27;ve published a blog post on or we published a blog post on it as well. And in the study, we looked at teams who changed how they worked in our Amazon Stores division. And we we looked at what kind of returns were they getting on their AI investment. Many of these teams were going slower before they were able to go faster. But the median team was seeing a 4.5 x return in in terms of productivity improvement.</p>
+          <p class="spoken">And specifically, what this was was normalized development velocity against that own team&#x27;s historical baseline. And we had some teams in the study who exceeded 10 x, right? So we&#x27;re talking significantly more productive. And what they did was just they changed the way they were working. But I see this still so often and I just by your show of hands, the same thing, right? Where people don&#x27;t feel like that promise of AI has been delivered yet. My name is Doug Clausen. I&#x27;m a product manager on the Kiro team. And I&#x27;ve been on this AI dev tools journey really since the beginning. And I still see, like I said, teams who aren&#x27;t quite getting what they expect. Now, as a PM on Kiro, I get asked literally the same two questions all the time. Like this is a story of my life and meetings. What are you shipping next? They want to know like what are the new features, what new use cases might be enabled by those new features. And you know, I can walk through that and that&#x27;s great. The other question and oftentimes the more interesting one because everybody builds software slightly differently is are we doing this right? Like people feel like they&#x27;ve hit some sort of local maximum and they&#x27;re scared that somebody else has figured out how to use the AI better than they have and they&#x27;re just going to get surpassed.</p>
+          <p class="spoken">We&#x27;re actually going to spend today on the second question here, not the first question. And I&#x27;m going to walk you through how one of our teams, our Kiro Crew team is shipping now thousands of PRs per week, the big lessons we learned on the way and sort of the process we went through to get to the where we are today. And then at the end of this, I&#x27;m going to leave you with a workshop that if you want to try to build your own software factory in Kiro Crew, you can go and do that as well.</p>
+        </details>
+        </div>
+      </section>
+
+      <section class="brief" id="bref">
+        <h2>En bref<span class="en-title" lang="en">In brief</span></h2>
+        <ul class="stats">
+          <li><strong>4,5×</strong><span>gain médian après avoir changé de méthode<span class="en" lang="en">median gain after changing how they work</span></span></li>
+          <li><strong>10×+</strong><span>certaines équipes frontier<span class="en" lang="en">some frontier teams</span></span></li>
+          <li><strong>16 500+</strong><span>PRs mergées depuis le 4 août<span class="en" lang="en">PRs merged since August 4</span></span></li>
+          <li><strong>3 343</strong><span>PRs affichées pour la semaine dernière<span class="en" lang="en">PRs shown for last week</span></span></li>
+          <li><strong>1 sur 10</strong><span>est une nouvelle feature<span class="en" lang="en">is a new feature</span></span></li>
+        </ul>
+        <ol>
+          <li><p>Greffer l&#x27;IA sur le process déjà en place a donné 1,1× à 1,2×, un chiffre que le slide marque comme anecdotique. Les équipes d&#x27;Amazon Stores qui ont changé de méthode sont à 4,5× de médiane, et certaines au-delà de 10×.</p><p class="en" lang="en">Bolting AI onto the process already in place produced 1.1× to 1.2×, a figure the slide marks as anecdotal. The Amazon Stores teams who changed how they worked sit at a 4.5× median, and some past 10×.</p></li>
+          <li><p>Kiro Crew est open source, né d&#x27;une extension interne du CLI. Le slide dit ~40k utilisateurs internes en moins de deux mois. Il dit environ 40 000 nouveaux développeurs Amazon.</p><p class="en" lang="en">Kiro Crew is open source, born from an internal extension of the CLI. The slide says ~40k internal users in under two months. He says about 40,000 new Amazon developers.</p></li>
+          <li><p>Depuis le 4 août, le slide compte 16,500+ PRs mergées, 3,343 la semaine dernière, 330+ contributeurs, et environ une feature sur dix. Il dit environ 16 500 PRs et plus de 3 000 la semaine dernière.</p><p class="en" lang="en">Since August 4, the slide counts 16,500+ PRs merged, 3,343 last week, 330+ contributors, and about one feature in ten. He says about 16,500 PRs and over 3,000 last week.</p></li>
+          <li><p>Le chemin va d&#x27;une session à Ultra Mode. Il dit 50 sessions et plus par personne. Le slide dit que l&#x27;orchestrateur en fait tourner jusqu&#x27;à environ 50, et que le découpage des corvées est illustratif.</p><p class="en" lang="en">The path runs from one session to Ultra Mode. He says 50 plus sessions per person. The slide says the orchestrator runs up to about 50, and that the chore split is illustrative.</p></li>
+          <li><p>Le slide met 20 % du temps dans les tests et les checks. Il dit environ 20 % pour les tests. Ils répondent du review record, ils apprennent aux agents à soustraire, et le merge est suivi d&#x27;un release gate.</p><p class="en" lang="en">The slide puts 20% of the time into tests and checks. He says about 20% for testing. They answer for the review record, they teach the agents to subtract, and the merge is followed by a release gate.</p></li>
+        </ol>
+      </section>
+
+      <article class="point" id="p1">
+        <p class="num">01 · <a class="time" href="https://www.youtube.com/watch?v=dhlpFrzDyoU&amp;t=198s">3:18</a></p>
+        <h3>Kiro s&#x27;étend, Crew s&#x27;ouvre.<span class="en-title" lang="en">Kiro extends, Crew opens.</span></h3>
+          <p>Kiro est le système pour planifier, construire et livrer avec des agents. Le slide « Kiro, built to be extended » aligne Kiro IDE, Kiro CLI, Kiro Web, Kiro Mobile et Kiro Crew. Il dit qu&#x27;ils y mettent les modèles Anthropic, OpenAI et des open weight, et que les baisses de coût sont répercutées, comme le reste d&#x27;AWS.</p>
+          <p class="en" lang="en">Kiro is the system for planning, building, and shipping with agents. The “Kiro, built to be extended” slide lines up Kiro IDE, Kiro CLI, Kiro Web, Kiro Mobile, and Kiro Crew. He says they run Anthropic models, OpenAI models, and open-weight models, and that cost savings are passed on, as with the rest of AWS.</p>
+          <p>Crew sert à faire tourner beaucoup d&#x27;agents Kiro en même temps, et c&#x27;est open source. Le slide dit : « One team extended Kiro CLI. That became Kiro Crew, and we kept it open source », et « ~40k internal users in under 2 months ». À l&#x27;oral, pendant la mode OpenClaw, un produit interne qu&#x27;il appelle mesh claw a pris environ 40 000 nouveaux développeurs Amazon dans les deux premiers mois. L&#x27;équipe Kiro l&#x27;a repris, parce qu&#x27;il était construit sur Kiro, et l&#x27;a publié.</p>
+          <p class="en" lang="en">Crew is built to run many Kiro agents at the same time, and it is open source. The slide says: “One team extended Kiro CLI. That became Kiro Crew, and we kept it open source”, and “~40k internal users in under 2 months”. Out loud, during the OpenClaw craze, an internal product he calls mesh claw reached about 40,000 new Amazon developers in the first two months. The Kiro team took it on, because it was built on Kiro, and released it.</p>
+        <figure>
+          <img loading="lazy" src="Ship%20More%20as%20a%20Team%20of%20One%20with%20Kiro%20Crew%20%E2%80%94%20Doug%20Clauson%2C%20Kiro.frames/frame-03-18.jpg" alt="Kiro IDE, CLI, Web, Mobile et Crew, avec environ 40 000 utilisateurs internes." />
+          <figcaption>« Kiro, built to be extended » : IDE, CLI, Web, Mobile, Crew, et ~40k.<span class="en" lang="en">“Kiro, built to be extended”: IDE, CLI, Web, Mobile, Crew, and ~40k.</span></figcaption>
+        </figure>
+        <blockquote>Kiro Crew was built to run many Kiro agents at the same time.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">03:09</span> – <span class="stamp">04:38</span><a class="watch" href="https://www.youtube.com/watch?v=dhlpFrzDyoU&amp;t=189s"><span class="fr">Voir à 03:09</span><span class="en">Watch at 03:09</span></a></div>
+          <p class="spoken">Excuse me. [clears throat] Now first off, just some bit of context on Kiro. So Kiro is an agentic development system that lets you plan, build, and ship software with AI agents. It works wherever you work. So up here, I&#x27;m showing you we have an IDE client, a CLI, a web, and a mobile client, and then I just talked just briefly, we have Kiro Crew as well. Um we support a variety of models. So we have both the Anthropic models and the OpenAI models in in Kiro as well as some open weight models. I&#x27;ll talk a little bit later how we use that and how that&#x27;s been beneficial to us.</p>
+          <p class="spoken">And just like the rest of AWS, we really push the barrier on cost performance. So when we start saving money and we make the models cheaper to run and the agents cheaper to run, we end up passing those savings onto you. So we&#x27;re really happy with where Kiro has gotten on that Pareto front of sort of cost performance and cost effectiveness.</p>
+          <p class="spoken">Excuse me. Now [clears throat] like I said, we&#x27;re going to spend this day talking about Kiro Crew and Kiro Crew was built to run many Kiro agents at the same time. It&#x27;s all open source. It actually started internally as an internal Amazon product where some engineers grabbed our CLI and they&#x27;re like, hey, we want to extend this. It was during the the whole open claw craze if anybody is has their Mac minis at home and they&#x27;ve been running those. It happened during that craze where people wanted to figure out how they could get these agents to be more like personal assistants. And so this mesh claw product internally was developed, got around 40,000 new internal Amazon developers on it in the first two months.</p>
+          <p class="spoken">And so us at the Kiro team were like, hey, we should since it was built on Kiro, we should take that and extend it and release it. And so we&#x27;ve done that now. And Kiro Crew has released its open source.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p2">
+        <p class="num">02 · <a class="time" href="https://www.youtube.com/watch?v=dhlpFrzDyoU&amp;t=319s">5:19</a></p>
+        <h3>16 500 PRs, et une sur dix est une feature.<span class="en-title" lang="en">16,500 PRs, and one in ten is a feature.</span></h3>
+          <p>Le slide « How we ship today », « since launch on August 4 », affiche la phrase « If we don&#x27;t use it and love it, we don&#x27;t ship it », puis 16,500+ PRs merged since launch, 3,343 PRs merged last week, 330+ contributors, et des barres hebdomadaires de 654 à 3,3 k. La légende dit : « PRs merged per week, from GitHub. About 1 in 10 is a new feature. »</p>
+          <p class="en" lang="en">The “How we ship today” slide, “since launch on August 4”, shows the line “If we don&#x27;t use it and love it, we don&#x27;t ship it”, then 16,500+ PRs merged since launch, 3,343 PRs merged last week, 330+ contributors, and weekly bars from 654 to 3.3k. The caption says: “PRs merged per week, from GitHub. About 1 in 10 is a new feature.”</p>
+          <p>Il dit la même phrase, environ 16 500 PRs mergées par une petite équipe, et plus de 3 000 la semaine dernière. Le 330+ est sur le slide. À l&#x27;oral, il parle de contributions venues de l&#x27;intérieur et de l&#x27;extérieur d&#x27;Amazon. Il décrit un plateau dans les hautes centaines, 600 à 800, les premiers mois, puis « you&#x27;ll see in like 928 », le retour au-dessus du millier, une moyenne qu&#x27;il situe autour de 1,2 k, puis un nouveau saut. Sur le graphique, 929 est la barre du 24 août, 1,0 k celle du 31 août, 1,2 k celle du 28 septembre, 1,8 k celle du 26 octobre, et 3,3 k la dernière, alignée sur le 3 343.</p>
+          <p class="en" lang="en">He says the same line, about 16,500 PRs merged by a very small team, and over 3,000 in the last week. The 330+ is on the slide. Out loud, he talks about contributions from inside Amazon and from outside it. He describes a plateau in the high hundreds, 600 to 800, in the first months, then “you&#x27;ll see in like 928”, breaking a thousand again, an average he puts around 1.2k, then another step. On the chart, 929 is the bar for August 24, 1.0k is August 31, 1.2k is September 28, 1.8k is October 26, and 3.3k is the last bar, lined up with 3,343.</p>
+          <p>Ce qu&#x27;ils regardent, dit-il, c&#x27;est le nombre de sessions qu&#x27;un développeur mène en même temps. Il invite chacun à prendre ce qui peut servir chez lui. Environ une PR sur dix est une feature. Quand on lui parle de 3 300 features dans la semaine, il répond que les 90 % restants sont des tests, des paper cuts sur ce qui est déjà livré, et des bug fixes, ce qui laisse encore des centaines de features sur la période.</p>
+          <p class="en" lang="en">What they actually watch, he says, is how many sessions one developer can run at the same time. He invites each team to take what might work for them. About one PR in ten is a feature. When someone says 3,300 features in a week, he answers that the other 90% are tests, paper-cut fixes on what has already shipped, and bug fixes, which still leaves hundreds of features across the timeline.</p>
+        <figure>
+          <img loading="lazy" src="Ship%20More%20as%20a%20Team%20of%20One%20with%20Kiro%20Crew%20%E2%80%94%20Doug%20Clauson%2C%20Kiro.frames/frame-05-19.jpg" alt="Depuis le 4 août : 16 500 PRs, 3 343 la semaine dernière, 330 contributeurs." />
+          <figcaption>« How we ship today » : 16,500+ PRs, 3,343 la semaine dernière, 330+ contributeurs.<span class="en" lang="en">“How we ship today”: 16,500+ PRs, 3,343 last week, 330+ contributors.</span></figcaption>
+        </figure>
+        <blockquote>if we don&#x27;t use it and love it, then we don&#x27;t ship it.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">04:42</span> – <span class="stamp">06:42</span><a class="watch" href="https://www.youtube.com/watch?v=dhlpFrzDyoU&amp;t=282s"><span class="fr">Voir à 04:42</span><span class="en">Watch at 04:42</span></a></div>
+          <p class="spoken">And if I talk about what what have we seen with the Kiro Crew team and on our team in terms of building and developing this, we we shipped on August 4th externally. And again, it&#x27;s open source so you can go look at all the source and look at all the PRs that came through. We go by one philosophy that if we don&#x27;t use it and love it, then we don&#x27;t ship it. Since we launched, we&#x27;ve merged about 16,500 PRs with a very small team. Uh just last week, there was over 3,000 in a single week alone. Take contributions from external entities to both internal to Amazon and external to Amazon, people who just want to contribute and take a good idea with open source.</p>
+          <p class="spoken">And if you look at the chart here, we sort of leveled out at around you know, if you look at just our shipping speed, we sort of leveled out at around uh high hundreds, 600 to 800 sort of the first few months we after we shipped.</p>
+          <p class="spoken">And then you&#x27;ll see in like 928, right? All of a sudden we break a thousand again and then we&#x27;re sort of hovering around I&#x27;ll average it out in my head and say 1.2 k-ish, right? And then you can see we made another step function improvement. And while I&#x27;m showing you PRs on this chart, what we really care about among the team is not necessarily the PRs, but we care about how many sessions can an individual developer operate at the same time.</p>
+          <p class="spoken">And I want to be clear that like this is not a one size fits all thing. So as I walk through this, just keep that in mind that that what works for us may not work for you. And so you should challenge, you know, what are you doing that you could take, or you could learn from this.</p>
+          <p class="spoken">Uh, last thing on this one, about one in 10 of these is features. So I always get asked like, man, 3,300 features, that&#x27;s a lot of features in a week. Well, no, it&#x27;s not all features, right? This is what shipping with speed looks like. Um, a lot of So I get asked, okay, if So about one in 10 of these is a feature, so about 10%.</p>
+          <p class="spoken">And so if 10% are a feature, what are the other 90%? Well, they&#x27;re For us, it&#x27;s tests. Test is a big part of what we do. It&#x27;s uh, I&#x27;ll say paper cut fixes for things we&#x27;ve already shipped that we&#x27;re just sort of learning about how it it&#x27;s getting used and we&#x27;re massaging it a little bit. Uh, it&#x27;s bug fixes as well, and that&#x27;s really what shipping at a high speed with velocity looks like, right? It It&#x27;s not all new features, but if you just think about 10% of our features, there&#x27;s still hundreds of features, new features being shipped over this timeline.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p3">
+        <p class="num">03 · <a class="time" href="https://www.youtube.com/watch?v=dhlpFrzDyoU&amp;t=435s">7:15</a></p>
+        <h3>Si vous êtes la boucle, vous êtes le goulot.<span class="en-title" lang="en">If you are the loop, you are the bottleneck.</span></h3>
+          <p>Le slide « Five stages, and the wall each one hit » surligne les deux premières cartes. La session unique affiche « refactor auth » et « waiting for you ». Les sessions parallèles affichent « like I said, this repo uses pnpm... ». La phrase en dessous : « If you&#x27;re the only feedback loop, you&#x27;re the bottleneck. »</p>
+          <p class="en" lang="en">The “Five stages, and the wall each one hit” slide highlights the first two cards. One session shows “refactor auth” and “waiting for you”. Parallel sessions show “like I said, this repo uses pnpm...”. The line underneath: “If you&#x27;re the only feedback loop, you&#x27;re the bottleneck.”</p>
+          <p>Il raconte une session, une personne, puis deux ou trois en parallèle, menées de la même façon, et un plafond. Les agents sont devenus plus rapides avant qu&#x27;on puisse suivre. Le 2 à 3 sessions est dit à l&#x27;oral. Le slide montre les deux terminaux et la phrase sur le goulot.</p>
+          <p class="en" lang="en">He describes one session, one person, then two or three in parallel, run the same way, and a ceiling. The agents got faster long before a person can keep up. The two or three sessions are spoken. The slide shows the two terminals and the line about the bottleneck.</p>
+        <figure>
+          <img loading="lazy" src="Ship%20More%20as%20a%20Team%20of%20One%20with%20Kiro%20Crew%20%E2%80%94%20Doug%20Clauson%2C%20Kiro.frames/frame-07-15.jpg" alt="Les deux premières étapes, et la phrase : if you&#x27;re the only feedback loop, you&#x27;re the bottleneck." />
+          <figcaption>Étapes 1 et 2. « If you&#x27;re the only feedback loop, you&#x27;re the bottleneck. »<span class="en" lang="en">Stages 1 and 2. “If you&#x27;re the only feedback loop, you&#x27;re the bottleneck.”</span></figcaption>
+        </figure>
+        <blockquote>if you make yourself the feedback loop, you are now the bottleneck</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">06:55</span> – <span class="stamp">07:37</span><a class="watch" href="https://www.youtube.com/watch?v=dhlpFrzDyoU&amp;t=415s"><span class="fr">Voir à 06:55</span><span class="en">Watch at 06:55</span></a></div>
+          <p class="spoken">[clears throat] If I think about um, sort of how do we evolve with our development cycle, we started If If I go back to when our CLI product initially launched, it was one session, one person. So I&#x27;m sure many of us experienced this when these new agents came out and I was typing and it would then work and then it would stop working and then I would type again, right? And we&#x27;d just go back and forth.</p>
+          <p class="spoken">And then from that So that was one session, right? So we trying to optimize sessions per person. Then we moved to parallel sessions where instead of just running one session, I&#x27;m looking at you know, maybe I&#x27;m running two or three, but I&#x27;m running them in the same manner, right? And the problem with both of these is that if you make yourself the feedback loop, you are now the bottleneck, right? These agents got faster long before you&#x27;re going to be able to keep up. And so these first two sessions I&#x27;m just going to kill in one chart here where it&#x27;s, you know, we got to two or three sessions per person, but we sort of topped out.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p3b">
+        <p class="num">04 · <a class="time" href="https://www.youtube.com/watch?v=dhlpFrzDyoU&amp;t=465s">7:45</a></p>
+        <h3>Un schedule ne sert que si la machine est allumée.<span class="en-title" lang="en">A schedule only helps if the machine is on.</span></h3>
+          <p>L&#x27;étape 3 est surlignée. À droite, « Local, on a laptop », « lid closes · cron stops », vers « Remote, how we run it », « always on · schedules keep running ». La phrase : « Schedules need something awake, and you still read every update. »</p>
+          <p class="en" lang="en">Stage 3 is highlighted. On the right, “Local, on a laptop”, “lid closes · cron stops”, pointing at “Remote, how we run it”, “always on · schedules keep running”. The line: “Schedules need something awake, and you still read every update.”</p>
+          <p>La mémoire fait qu&#x27;une nouvelle session connaît les conventions. Les schedules lancent le travail sans qu&#x27;on soit là. Il dit que le remote les a menés entre 10 et 20 sessions, puis à un plateau, parce qu&#x27;ils restaient la colle entre les sessions. Le 10 à 20 est dit à l&#x27;oral. Le slide dit qu&#x27;il faut encore lire chaque mise à jour.</p>
+          <p class="en" lang="en">Memory means a new session knows the conventions. Schedules start the work without the person there. He says remote got them to between 10 and 20 sessions, then to a plateau, because they were still the glue between sessions. The 10 to 20 is spoken. The slide says you still read every update.</p>
+        <figure>
+          <img loading="lazy" src="Ship%20More%20as%20a%20Team%20of%20One%20with%20Kiro%20Crew%20%E2%80%94%20Doug%20Clauson%2C%20Kiro.frames/frame-07-45.jpg" alt="L&#x27;étape 3 surlignée : le laptop local s&#x27;éteint, le remote reste allumé." />
+          <figcaption>Étape 3. Le laptop local s&#x27;éteint. Le remote reste allumé.<span class="en" lang="en">Stage 3. The local laptop sleeps. The remote machine stays on.</span></figcaption>
+        </figure>
+        <blockquote>schedules only help if your machine is on</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">07:45</span> – <span class="stamp">08:30</span><a class="watch" href="https://www.youtube.com/watch?v=dhlpFrzDyoU&amp;t=465s"><span class="fr">Voir à 07:45</span><span class="en">Watch at 07:45</span></a></div>
+          <p class="spoken">Now stage three introduced memory and schedules, and with a memory a new session now all now all of a sudden knows your conventions, right? So implicit memories. And then schedules make it so you don&#x27;t have to kick all of the work off on your own. Things can happen on a schedule. The thing we learned here was that schedules only help if your machine is on. So in the previous phases, most of our engineers were running locally, right? As I&#x27;m sure many of you still today. But moving to remote ends up making it so you&#x27;d no longer have to worry about is it going to run because I have an always-on machine. Something we&#x27;re very good at at AWS. So obviously we are running remote. Um but what happened then is this allowed us to sort of I&#x27;ll say build up to between 10 and 20 sessions, right? And then we sort of plateaued again. We were unable to sort of break that barrier with just memory and schedules.</p>
+          <p class="spoken">Because much of what we were doing uh was still being the glue between the sessions, right?</p>
+        </details>
+      </article>
+
+      <article class="point" id="p3c">
+        <p class="num">05 · <a class="time" href="https://www.youtube.com/watch?v=dhlpFrzDyoU&amp;t=530s">8:50</a></p>
+        <h3>La forme est fixe, alors quelqu&#x27;un replanifie.<span class="en-title" lang="en">The shape is fixed, so a person plans again.</span></h3>
+          <p>L&#x27;étape 4, « A pipeline », est surlignée. En haut : Triage, Implement, Review, Merge. En dessous, le cas qui casse la ligne : « triage small fix », « implement cause spans 3 modules », « a person splits it and replans ». La phrase : « The shape is fixed, so a person plans again. »</p>
+          <p class="en" lang="en">Stage 4, “A pipeline”, is highlighted. Across the top: Triage, Implement, Review, Merge. Under that, the case that breaks the line: “triage small fix”, “implement cause spans 3 modules”, “a person splits it and replans”. The line: “The shape is fixed, so a person plans again.”</p>
+          <p>Il parle d&#x27;une chaîne d&#x27;assemblage, pas d&#x27;une CI/CD. Il vient de l&#x27;aérospatiale : la chaîne tient quand le travail est standard. Il dit que ça les a menés vers 20, 30, 40 sessions, jusqu&#x27;à ce que quelqu&#x27;un débloque, relance, replanifie. Ces nombres sont dits. Le slide montre la forme fixe et la personne qui reprend le plan.</p>
+          <p class="en" lang="en">He is talking about an assembly line, not CI/CD. He comes from aerospace: a line holds when the work is standard. He says this got them to something like 20, 30, 40 sessions, until someone had to unblock, restart, or replan. Those counts are spoken. The slide shows the fixed shape and the person who plans again.</p>
+        <figure>
+          <img loading="lazy" src="Ship%20More%20as%20a%20Team%20of%20One%20with%20Kiro%20Crew%20%E2%80%94%20Doug%20Clauson%2C%20Kiro.frames/frame-08-50.jpg" alt="L&#x27;étape 4, une pipeline Triage, Implement, Review, Merge, et le cas qui la bloque." />
+          <figcaption>Étape 4. « The shape is fixed, so a person plans again. »<span class="en" lang="en">Stage 4. “The shape is fixed, so a person plans again.”</span></figcaption>
+        </figure>
+        <blockquote>software doesn&#x27;t follow the exact same path every time</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">08:36</span> – <span class="stamp">09:27</span><a class="watch" href="https://www.youtube.com/watch?v=dhlpFrzDyoU&amp;t=516s"><span class="fr">Voir à 08:36</span><span class="en">Watch at 08:36</span></a></div>
+          <p class="spoken">And then if we our next phase was a pipeline, but not a CI/CD pipeline like you might be thinking, but instead more like an assembly line. Um I actually have uh my previous life I worked in aerospace. So a lot of assembly lines. And the hard thing with assembly lines is non-standard work, right? So if everything is exactly the same as it flows through the system, an assembly line works great.</p>
+          <p class="spoken">As soon as you get non-standard work, all of a sudden it becomes difficult. And I&#x27;m sure all of you know this, but software doesn&#x27;t follow the exact same path every time. And so what we found our own teams doing then was this I sorry, this got us to maybe like 30 20 30 40 sessions-ish. But what happened was is our team was then trying to unblock the assembly line or the pipeline, right? So as things came up, if we thought something was a small issue and then it turned into a big issue, sometimes the assembly line would be stuck. Somebody would have to come in and unblock that thing. Maybe you restart it, maybe you replan it. Um and so this this is only going to carry us so far because again, we are in the midst of the agent. We&#x27;re blocking the agent more than the agent wants to work.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p4">
+        <p class="num">06 · <a class="time" href="https://www.youtube.com/watch?v=dhlpFrzDyoU&amp;t=577s">9:37</a></p>
+        <h3>Ultra Mode met un agent au-dessus des agents.<span class="en-title" lang="en">Ultra Mode puts an agent on top of the agents.</span></h3>
+          <p>Ultra Mode est encore en developer preview, derrière un feature flag. Le code est ouvert, et il dit qu&#x27;on peut aller le voir. Ils ne livrent pas ce qu&#x27;ils n&#x27;aiment pas encore : les finitions sont en cours. Il en parle quand même.</p>
+          <p class="en" lang="en">Ultra Mode is still a developer preview, behind a feature flag. The code is open, and he says you can go look at it. They do not ship what they do not love yet: the finishing work is still going on. He talks about it anyway.</p>
+          <p>Le slide surligne l&#x27;étape 5, « Ultra Mode / the orchestrator ». Au milieu, « Chores across 50 sessions. Illustrative. » : Define the goal 6, Start it 4, Watch for problems 18, Judge the result 12, Decide what&#x27;s next 10. La phrase : « The orchestrator runs the agents, up to about 50. » Le 18 est la barre la plus longue, « Watch for problems ». La légende dit que la répartition est illustrative. Il dit que surveiller les problèmes était l&#x27;une des plus grosses corvées quand c&#x27;était encore une personne qui tenait la ligne, et qu&#x27;Ultra Mode fait ce travail : définir le but, lancer, surveiller, débloquer, juger, décider de la suite.</p>
+          <p class="en" lang="en">The slide highlights stage 5, “Ultra Mode / the orchestrator”. In the middle, “Chores across 50 sessions. Illustrative.”: Define the goal 6, Start it 4, Watch for problems 18, Judge the result 12, Decide what&#x27;s next 10. The line: “The orchestrator runs the agents, up to about 50.” The 18 is the longest bar, “Watch for problems”. The caption says the split is illustrative. He says watching for problems was one of the biggest chores when a person was still holding the line, and that Ultra Mode does that job: define the goal, start things, watch, unstick, judge, decide what is next.</p>
+          <p>Il dit que ça les amène aujourd&#x27;hui à 50 sessions et plus, là où une personne en faisait une, et que c&#x27;est ainsi que le volume du graphique de PRs apparaît. Le slide dit « up to about 50 ». Le mur suivant est déjà visible : des orchestrateurs qui travaillent avec d&#x27;autres orchestrateurs, et la gouvernance qui va avec.</p>
+          <p class="en" lang="en">He says this is getting them today to 50 plus sessions, from one session and one person, and that this is how the volume on the PR chart appears. The slide says “up to about 50”. The next wall is already visible: orchestrators working with other orchestrators, and the governance that comes with that.</p>
+        <figure>
+          <img loading="lazy" src="Ship%20More%20as%20a%20Team%20of%20One%20with%20Kiro%20Crew%20%E2%80%94%20Doug%20Clauson%2C%20Kiro.frames/frame-09-37.jpg" alt="Ultra Mode, l&#x27;orchestrateur, et des corvées illustratives sur 50 sessions." />
+          <figcaption>« The orchestrator runs the agents, up to about 50. » Les barres sont illustratives.<span class="en" lang="en">“The orchestrator runs the agents, up to about 50.” The bars are illustrative.</span></figcaption>
+        </figure>
+        <blockquote>if a single developer is doing 50 plus sessions, that&#x27;s how you get that sort of the volume</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">09:37</span> – <span class="stamp">11:11</span><a class="watch" href="https://www.youtube.com/watch?v=dhlpFrzDyoU&amp;t=577s"><span class="fr">Voir à 09:37</span><span class="en">Watch at 09:37</span></a></div>
+          <p class="spoken">And so what did we do for that? Well, we launched a thing called Ultra Mode. Um Ultra Mode is still just to be clear, if you go try it and you look for it, it&#x27;s still in a developer uh preview. So it&#x27;s behind a feature flag. But because it&#x27;s open source, the code is all there if you want to go try it, you can you can try it out.</p>
+          <p class="spoken">Uh as I said up front, if we don&#x27;t love it, we don&#x27;t ship it. So we&#x27;re still sort of finishing putting the finishing touches on this one. But I wanted to talk about it anyway because it takes you from being what we did was if you look at this uh middle part here um where we are the person driving the effort, these are the things that we might have been doing. So watching for problems was one of the biggest ones and then trying to fix the assembly line when the problem came up.</p>
+          <p class="spoken">Maybe you&#x27;re judging a result or you&#x27;re deciding what to do next. Ultramode does is it does that job for you, right? So, you put an agent on top of your agents that then is responsible for doing that, defining the goal based on whatever you&#x27;re trying to accomplish, starting things, watching for problems, unsticking things.</p>
+          <p class="spoken">And this this is getting us today to 50 plus sessions. And so if you think about where we started with a single session and a single person, now if a single developer is doing 50 plus sessions, that&#x27;s how you get that sort of the volume and the PR chart I showed you earlier.</p>
+          <p class="spoken">And we can already see the next wall that&#x27;s coming. Um the orchestrator is working with other orchestrators and then the governance around what you want that to be and the guard rails become even more important, right? So again, that&#x27;s how we got the volume. Those were the five phases we went through. Ultramode has been a game changer for us as was the assembly line. And and I invite you to try those ideas if you think they might work for you. The next thing I wanted to talk about though was how do we what did we learn from this? Like what are the biggest things that prevented us from shipping quickly?</p>
+        </details>
+      </article>
+
+      <article class="point" id="p5">
+        <p class="num">07 · <a class="time" href="https://www.youtube.com/watch?v=dhlpFrzDyoU&amp;t=690s">11:30</a></p>
+        <h3>Vingt pour cent, sur le slide.<span class="en-title" lang="en">Twenty percent, on the slide.</span></h3>
+          <p>La leçon 1 est surlignée, « Test everything ». Le slide dit « We can&#x27;t read every change. We can test all of them. » Un donut marque 20 %, et la légende : « of our time goes into tests and checks ».</p>
+          <p class="en" lang="en">Lesson 1 is highlighted, “Test everything”. The slide says “We can&#x27;t read every change. We can test all of them.” A donut marks 20%, and the caption: “of our time goes into tests and checks”.</p>
+          <p>Il dit qu&#x27;environ 20 % du temps part aujourd&#x27;hui dans les tests. Le slide dit tests et checks. La confiance, chez eux, vient de retester de la même façon à chaque fois. Beaucoup la prennent encore dans le fait d&#x27;avoir lu tout le code.</p>
+          <p class="en" lang="en">He says about 20% of their time today goes into testing. The slide says tests and checks. For this team, the confidence comes from testing the same way every time. Many people still take it from having read all of the code.</p>
+        <figure>
+          <img loading="lazy" src="Ship%20More%20as%20a%20Team%20of%20One%20with%20Kiro%20Crew%20%E2%80%94%20Doug%20Clauson%2C%20Kiro.frames/frame-11-30.jpg" alt="Leçon 1, Test everything, et un donut à 20 % du temps dans les tests et les checks." />
+          <figcaption>« We can&#x27;t read every change. We can test all of them. » Le donut dit 20 %.<span class="en" lang="en">“We can&#x27;t read every change. We can test all of them.” The donut says 20%.</span></figcaption>
+        </figure>
+        <blockquote>quality really becomes a testing problem</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">11:19</span> – <span class="stamp">12:04</span><a class="watch" href="https://www.youtube.com/watch?v=dhlpFrzDyoU&amp;t=679s"><span class="fr">Voir à 11:19</span><span class="en">Watch at 11:19</span></a></div>
+          <p class="spoken">The first one is test everything. And now this is no this is not a new lesson, right? Everybody in software knows this. We should be doing this. But I still see people too often um discount the value this is providing. And this is going to build in with the next one that I have behind this around reviews. Like if you think about where do you get confidence to ship something? I think many people still feel like, hey, I get confidence because I looked at all of the code and I know exactly what that code does. Again, if you do that, like maybe that&#x27;s a good thing, but where we have gotten our confidence and Amazon&#x27;s always been very test driven um is from the tests because you might not be able to look at something every time, but you can certainly test something every time in the exact same way and test the result, right? And come out with the result.</p>
+          <p class="spoken">And so for us again, quality really becomes a testing problem and we&#x27;re spending a significant portion of our time, around 20% just on testing today.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p6">
+        <p class="num">08 · <a class="time" href="https://www.youtube.com/watch?v=dhlpFrzDyoU&amp;t=800s">13:20</a></p>
+        <h3>Six voix, un verdict, le registre.<span class="en-title" lang="en">Six votes, one verdict, the record.</span></h3>
+          <p>Le slide « Four lessons from shipping this fast » surligne « Review has to change » et dessine « What our reviews look like today ». Il raconte d&#x27;abord le cycle qu&#x27;ils ont quitté : un agent de review qui devait corriger chaque commentaire, puis à chaque resoumission de nouvelles remarques, y compris sur ce qui venait d&#x27;être corrigé. Ils trient maintenant bloquant et non bloquant. Casser le build bloque. Renommer une variable passe, et sera repris plus tard. Il décrit un fast gate, un contrôle rapide sur l&#x27;emplacement des fichiers, avant les reviews. Il dit que le process affiché n&#x27;est pas si rapide, et qu&#x27;ils veulent quand même un retour court pour l&#x27;agent. Le fast gate est dessiné plus tard, sur le slide du release.</p>
+          <p class="en" lang="en">The “Four lessons from shipping this fast” slide highlights “Review has to change” and draws “What our reviews look like today”. He first describes the cycle they left: a review agent that was supposed to fix every comment, then new remarks on every resubmit, including on what had just been fixed. They now sort blocking and non-blocking. Breaking the build blocks. Renaming a variable goes through, and gets picked up later. He describes a fast gate, a quick check that things are in the right folders, before the reviews. He says the process on screen is not that fast, and that they still want a short loop for the agent. The fast gate is drawn later, on the release slide.</p>
+          <p>Il dit six reviewers. Deux code reviewers, sur des familles de modèles différentes, Anthropic, OpenAI, ou un open weight, pour ne pas laisser passer un trou d&#x27;entraînement. Un design review demande si la forme est la bonne : un cache de plus, ou le cache déjà là suffit. Un first principles demande si le changement traite le vrai problème. Un UX, s&#x27;il s&#x27;agit d&#x27;un nouveau message, décide si l&#x27;humain saura quoi en faire. La sécurité se resserre en continu. Sur le slide, les deux code reviewers tiennent dans une case, « two models ». Les autres : Design « right shape? », First principles « needed at all? », UX « screenshots first », Security scope « new refusals ». Cinq cases, six voix.</p>
+          <p class="en" lang="en">He says six reviewers. Two code reviewers, on different model families, Anthropic, OpenAI, or an open-weight model, so a training gap does not slip through. A design review asks whether the shape is right: another cache, or the cache already there is enough. A first-principles review asks whether the change addresses the real problem. A UX review, when the change is a new message, decides whether a person will know what to do with it. Security keeps getting tighter. On the slide, the two code reviewers share one box, “two models”. The others: Design “right shape?”, First principles “needed at all?”, UX “screenshots first”, Security scope “new refusals”. Five boxes, six votes.</p>
+          <p>Chaque reviewer a une voix, oui ou non. Tout vert, ça part en merge. Sinon, un skill prepare-pr dans le repo, « fix · reply · push » sur le slide, à côté de « PR Readiness / one verdict ». Ce dont ils répondent, c&#x27;est le review record : le process a-t-il été suivi, le résultat est-il celui qu&#x27;ils voulaient ? Sinon, ils corrigent le process de review. Le slide dit « Review record / what we answer for ».</p>
+          <p class="en" lang="en">Each reviewer gets one vote, yes or no. All green, it goes to merge. Otherwise a prepare-pr skill in the repo, “fix · reply · push” on the slide, beside “PR Readiness / one verdict”. What they answer for is the review record: did it follow the process, and did they get the result they wanted? If not, they fix the review process. The slide says “Review record / what we answer for”.</p>
+        <figure>
+          <img loading="lazy" src="Ship%20More%20as%20a%20Team%20of%20One%20with%20Kiro%20Crew%20%E2%80%94%20Doug%20Clauson%2C%20Kiro.frames/frame-13-20.jpg" alt="Le schéma de review : des cases vers un verdict, le merge ou prepare-pr, et le review record." />
+          <figcaption>« What our reviews look like today » : un verdict, puis merge ou prepare-pr.<span class="en" lang="en">“What our reviews look like today”: one verdict, then merge or prepare-pr.</span></figcaption>
+        </figure>
+        <blockquote>we stopped reviewing code a long time ago.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">12:13</span> – <span class="stamp">14:52</span><a class="watch" href="https://www.youtube.com/watch?v=dhlpFrzDyoU&amp;t=733s"><span class="fr">Voir à 12:13</span><span class="en">Watch at 12:13</span></a></div>
+          <p class="spoken">The other big thing we learned, and this is a bigger one and and also a contentious topic is is reviews. So, quick show of hands. How many people have done a review with an agent thinking that there&#x27;s going to be like one or two comments and then you come back and you&#x27;re like, oh my god, like this is terrible code, right? There&#x27;s comments everywhere. We had the same problem. So, we originally wrote a a review agent that would review everything and our goal was to fix every single comment.</p>
+          <p class="spoken">Well, as you guys I heard the laughter, so as you expect, you you submit changes or you submit a PR, you get the feedback on that PR, you come back to you submit it again after you fixed it. You come back and now it&#x27;s three new things that weren&#x27;t even tested weren&#x27;t even told about before and it&#x27;s four things on the things you already fixed. You submit it again and and this cycle just continues to repeat.</p>
+          <p class="spoken">So, what we&#x27;ve done with reviews is now we categorize the review reviews or triage them into blocking and non-blocking issues. So, for example, something that breaks the build. Um if there&#x27;s something obviously that breaks the build, that&#x27;s a blocking thing and we need to go fix that before we merge this PR.</p>
+          <p class="spoken">Changing a variable name, not a big deal. We&#x27;ll take care of that later, so we let those things slide through. The other thing that we&#x27;ve done with reviews is we [clears throat] want to have fast fast feedback for an agent and as you can see by the process here that I&#x27;ll walk you through in a second, this is not that fast. Uh and so we have a fast gate that really double checks things really quickly to make sure that the things are in the right folders before we move on to our reviews. We have six reviewers actually that run. Two code reviewers, both in different models with different model families. Um intended and the intent there is to really find to not make sure you don&#x27;t have a model gap, right? So that the model wasn&#x27;t trained on something that we don&#x27;t catch. This is where we use the um Anthropic and OpenAI models or an open weight model to be those uh levers.</p>
+          <p class="spoken">We run a design review that asks, does this thing have the right shape? Meaning is what I&#x27;m building like if I&#x27;m adding another cache in this PR, can the cache I already have take care of this issue or not?</p>
+          <p class="spoken">We have a first principles review that says, is this change addressing the real problem? Um we have a UX review as well that if you&#x27;re making a let&#x27;s say you&#x27;re creating a new air message, we have an agent decide whether or not that air message the human will know what to do with that air message based on what you&#x27;ve we&#x27;ve published.</p>
+          <p class="spoken">And then we&#x27;re consistently tightening our security posture. Now each one of these reviewers gets one vote. It&#x27;s either yes or no. It&#x27;s red or it&#x27;s green. If everything&#x27;s green, it goes on to merge. If not, we go to a prepare PR skill that&#x27;s in the repo so you can check this skill out if you want. And that prepare PR skill then tries to resolve the issues as we go. The third lesson and sorry, on the reviews one more thing. Like I said, we stopped reviewing code a long time ago. We have moved on and what we&#x27;re responsible for is not the code itself. See if this actually goes back. It does. What we are responsible for is the review record. Did it follow the process as we expected? And did we get the results we wanted? If not, we fix the review process.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p7">
+        <p class="num">09 · <a class="time" href="https://www.youtube.com/watch?v=dhlpFrzDyoU&amp;t=890s">14:50</a></p>
+        <h3>Apprendre à soustraire.<span class="en-title" lang="en">Teach it to subtract.</span></h3>
+          <p>Le même slide passe à la leçon 3, « Teach it to subtract ». Titre : « Left alone, everything grows ». Overengineering : « A retrospective asks if it is converging, and usually deletes. » Des barres, sans chiffres. Saying yes : « Tier features before anyone builds them », avec trois pastilles, fix, feature, bug.</p>
+          <p class="en" lang="en">The same slide moves to lesson 3, “Teach it to subtract”. The title: “Left alone, everything grows”. Overengineering: “A retrospective asks if it is converging, and usually deletes.” Bars, with no numbers. Saying yes: “Tier features before anyone builds them”, with three chips, fix, feature, bug.</p>
+          <p>Un rôle apprend aux agents à retirer du code, pas seulement à en ajouter. La même règle s&#x27;applique à la roadmap. Dire oui est devenu bon marché, et le risque est de perdre la forme du produit, au point que les utilisateurs se perdent dans le bruit. Il ne donne pas de nombre sur ce slide.</p>
+          <p class="en" lang="en">A role teaches the agents to remove code, not only to add it. The same rule applies to the roadmap. Saying yes has become cheap, and the risk is losing the shape of the product, to the point that users get caught in the noise. He gives no count on this slide.</p>
+        <figure>
+          <img loading="lazy" src="Ship%20More%20as%20a%20Team%20of%20One%20with%20Kiro%20Crew%20%E2%80%94%20Doug%20Clauson%2C%20Kiro.frames/frame-14-50.jpg" alt="Laissé seul, tout grossit : l&#x27;overengineering, et le fait de dire oui." />
+          <figcaption>« Left alone, everything grows » : overengineering, et « Saying yes ».<span class="en" lang="en">“Left alone, everything grows”: overengineering, and “Saying yes”.</span></figcaption>
+        </figure>
+        <blockquote>saying yes is becoming very cheap</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">15:01</span> – <span class="stamp">15:28</span><a class="watch" href="https://www.youtube.com/watch?v=dhlpFrzDyoU&amp;t=901s"><span class="fr">Voir à 15:01</span><span class="en">Watch at 15:01</span></a></div>
+          <p class="spoken">Two other things. So um one, the over engineering problem. So we have a specific role to teach our agents to subtract, not just add. And so we try to remove code from the process as we go to prevent that over engineering.</p>
+          <p class="spoken">We use that same philosophy on our roadmap as well where saying yes is becoming very cheap or has become very cheap, right? It&#x27;s very easy for us now with code to say like yes, I&#x27;ll do that and I&#x27;ll do all of these things whereas we used to have to be very particular about what we were going to build.</p>
+          <p class="spoken">The problem with saying yes all the time is that you might lose your product shape and we&#x27;re already seeing this in in Kiro Kribit that it&#x27;s moving so fast and so quickly that you don&#x27;t want your users to get caught in the noise. And so again, use the same principle on the roadmap is what we do.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p8">
+        <p class="num">10 · <a class="time" href="https://www.youtube.com/watch?v=dhlpFrzDyoU&amp;t=963s">16:03</a></p>
+        <h3>Merger n&#x27;est pas le dernier contrôle.<span class="en-title" lang="en">Merging is not the last check.</span></h3>
+          <p>La leçon 4, « Keep checking », dit « Merging is not the last check ». La chaîne dessinée : Fast gate, PR checks, Merge, Release gate, avec « agent drives the app » sous la dernière case. En dessous : « Then security keeps checking. Every hour, every day, and always on. »</p>
+          <p class="en" lang="en">Lesson 4, “Keep checking”, says “Merging is not the last check”. The chain on the slide: Fast gate, PR checks, Merge, Release gate, with “agent drives the app” under the last box. Under that: “Then security keeps checking. Every hour, every day, and always on.”</p>
+          <p>À l&#x27;oral, le release gate est un agent qui télécharge le repo, l&#x27;installe, le lance, et vérifie les flux centraux avant une release. La sécurité a trois contrôles : chaque heure contre leur security guidance, chaque jour une review AppSec, et un agent de pentest toujours allumé. Le slide donne le rythme. Il nomme les trois contrôles.</p>
+          <p class="en" lang="en">Out loud, the release gate is an agent that downloads the repo, installs it, runs it, and checks the core flows before a release. Security has three checks: every hour against their security guidance, every day an AppSec review, and an always-on pen-test agent. The slide gives the cadence. He names the three checks.</p>
+        <figure>
+          <img loading="lazy" src="Ship%20More%20as%20a%20Team%20of%20One%20with%20Kiro%20Crew%20%E2%80%94%20Doug%20Clauson%2C%20Kiro.frames/frame-16-03.jpg" alt="Fast gate, PR checks, merge, release gate, puis la sécurité chaque heure, chaque jour, en continu." />
+          <figcaption>« Merging is not the last check. » Puis la sécurité, chaque heure, chaque jour, en continu.<span class="en" lang="en">“Merging is not the last check.” Then security, every hour, every day, always on.</span></figcaption>
+        </figure>
+        <blockquote>merging is not the last check that we do.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">15:43</span> – <span class="stamp">16:14</span><a class="watch" href="https://www.youtube.com/watch?v=dhlpFrzDyoU&amp;t=943s"><span class="fr">Voir à 15:43</span><span class="en">Watch at 15:43</span></a></div>
+          <p class="spoken">And then last thing on lessons is you&#x27;re not done once you merge a PR, right? There&#x27;s still other phases. And so for us merging is not the last check that we do. Instead, we run a release gate where the agent will download the repo. It installs it, runs it, and then checks the core flows to make sure that the overall system is still in good shape before we would do a release. And then we do security all the time as well. So we have uh every hour every day and always on, every hour against our security guidance, every day against an AppSec review, and then always on pen test agent. So again, merging is not the end of the process. You have to crunch everything down.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p8b">
+        <p class="num">11 · <a class="time" href="https://www.youtube.com/watch?v=dhlpFrzDyoU&amp;t=1008s">16:48</a></p>
+        <h3>L&#x27;agent n&#x27;est pas le goulot.<span class="en-title" lang="en">The agent is not the bottleneck.</span></h3>
+          <p>Il revient à la question du début. Le slide dit « Are you getting everything you can from your agents? », puis « The agent isn&#x27;t the bottleneck. How you work is. » Cinq pastilles : Our attention, A laptop lid, A fixed pipeline, Endless review, A loop that only adds.</p>
+          <p class="en" lang="en">He comes back to the opening question. The slide says “Are you getting everything you can from your agents?”, then “The agent isn&#x27;t the bottleneck. How you work is.” Five chips: Our attention, A laptop lid, A fixed pipeline, Endless review, A loop that only adds.</p>
+          <p>Il reprend les mêmes freins à l&#x27;oral : l&#x27;attention, quand la personne est la boucle ; le couvercle du laptop ; la pipeline à forme fixe ; les reviews sans fin ; la boucle qui ne fait qu&#x27;ajouter. Il dit que l&#x27;agent était assez rapide depuis longtemps. Ce sera un ajustement continu. Ce qui marche ce mois-ci changera le mois suivant. Pour cette équipe, le rythme rejoint enfin la promesse. Il voit encore l&#x27;écart chez les autres.</p>
+          <p class="en" lang="en">He names the same brakes out loud: attention, when the person is the loop; the laptop lid; the fixed-shape pipeline; the endless reviews; the loop that only adds. He says the agent was fast enough a long time ago. This will be a continual adjustment. What works this month will change next month. For this team, the pace is finally meeting the promise. He still sees the gap on other teams.</p>
+        <figure>
+          <img loading="lazy" src="Ship%20More%20as%20a%20Team%20of%20One%20with%20Kiro%20Crew%20%E2%80%94%20Doug%20Clauson%2C%20Kiro.frames/frame-16-48.jpg" alt="The agent isn&#x27;t the bottleneck. How you work is. Cinq freins en pastilles." />
+          <figcaption>« The agent isn&#x27;t the bottleneck. How you work is. »<span class="en" lang="en">“The agent isn&#x27;t the bottleneck. How you work is.”</span></figcaption>
+        </figure>
+        <blockquote>the agent was fast enough to work on this a long time ago</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">16:19</span> – <span class="stamp">17:28</span><a class="watch" href="https://www.youtube.com/watch?v=dhlpFrzDyoU&amp;t=979s"><span class="fr">Voir à 16:19</span><span class="en">Watch at 16:19</span></a></div>
+          <p class="spoken">So I&#x27;m going to come back to where I started. Um, are you getting everything from your agent? And many of us don&#x27;t feel like we are yet. And what I&#x27;m going to offer here today, or I&#x27;ve tried to offer is the agent was fast enough to work on this a long time ago, and it&#x27;s only getting better and better and better. And so what what we have been doing is challenging how we work and figuring out like where are we preventing the agent from working as quickly as possible. And I&#x27;ve given you numerous examples today. Again, I&#x27;ll just c- call a couple of them here. So, it started with our attention span, right? When I was the feedback loop, I could no longer ship because I was the feedback loop. When I wasn&#x27;t there, the agent stopped working.</p>
+          <p class="spoken">The laptop lid closing, all of a sudden you lose your connection, moving to remote can solve that, right? The fixed pipeline with a fixed shape that can&#x27;t respond when things go slightly off path. Again, how do you fix that? You We fixed it with an orchestrator, Ultramode. The endless reviews that I think I&#x27;ve gone into probably more depth than you were interested in, but uh the endless review cycle and then the loop that only adds, right? The loop that only adds things to it and doesn&#x27;t try to subtract.</p>
+          <p class="spoken">And so I&#x27;ll leave you with I also want to be clear that like this is going to be a continual uh adjustment, right? This is not like this may be what works for us today. I promise you another month we&#x27;re going to find something else that works on it. We&#x27;re going to continue to evolve significantly. But like I said in the beginning, the pace that we&#x27;re finally able to deliver at, I feel like for us is that finally we&#x27;re we&#x27;re meeting that promise of AI and and but I still see this disparity among other teams.</p>
+        </details>
+      </article>
+
+      <article class="point" id="p9">
+        <p class="num">12 · <a class="time" href="https://www.youtube.com/watch?v=dhlpFrzDyoU&amp;t=1067s">17:47</a></p>
+        <h3>Le QR, et le même essai partout.<span class="en-title" lang="en">The QR, and the same trial everywhere.</span></h3>
+          <p>Le slide de clôture dit « Build your own software factory » et « Scan to open the workshop », avec un QR. Il invite à le scanner, à prendre l&#x27;essai gratuit de Kiro, à installer Kiro Crew. Le même essai couvre l&#x27;IDE, le CLI, le client web et le client mobile.</p>
+          <p class="en" lang="en">The closing slide says “Build your own software factory” and “Scan to open the workshop”, with a QR code. He invites the room to scan it, take Kiro&#x27;s free trial, and install Kiro Crew. The same trial covers the IDE, the CLI, the web client, and the mobile client.</p>
+          <p>Il remercie, et laisse la salle au reste de la conférence.</p>
+          <p class="en" lang="en">He thanks the room, and leaves them to the rest of the conference.</p>
+        <figure>
+          <img loading="lazy" src="Ship%20More%20as%20a%20Team%20of%20One%20with%20Kiro%20Crew%20%E2%80%94%20Doug%20Clauson%2C%20Kiro.frames/frame-17-47.jpg" alt="Le slide de clôture : Build your own software factory, et le QR du workshop." />
+          <figcaption>« Build your own software factory », et le QR du workshop.<span class="en" lang="en">“Build your own software factory”, and the workshop QR code.</span></figcaption>
+        </figure>
+        <blockquote>I&#x27;m excited to see what you all build.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">17:47</span> – <span class="stamp">18:21</span><a class="watch" href="https://www.youtube.com/watch?v=dhlpFrzDyoU&amp;t=1067s"><span class="fr">Voir à 17:47</span><span class="en">Watch at 17:47</span></a></div>
+          <p class="spoken">And so like I said, I&#x27;m going to leave you with this. If you&#x27;re interested uh in trying Kiro Crew and building your own software factory, uh scan this QR code. It&#x27;s a workshop. Um, we have a pretty generous free trial on Kiro, so you can go sign up for a free trial, go install Kiro Crew, um and you&#x27;ll be off and running.</p>
+          <p class="spoken">Uh, and if you don&#x27;t If you want to try Like I said, if you want to try Kiro Crew, you can do that. The same free trial works across all of the products. So, the IDE, the CLI, the web client, the mobile client, uh try them all with that free trial. And with that, I&#x27;m excited to see what you all build. I appreciate the time. Thank you. Enjoy the rest of the conference. [applause]</p>
+        </details>
+      </article>
+
+      <section class="questions" id="questions">
+        <h2>Questions ouvertes<span class="en-title" lang="en">Open questions</span></h2>
+        <ol>
+          <li><p>Quand les orchestrateurs travailleront avec d&#x27;autres orchestrateurs, qui écrit les garde-fous, et qui peut encore les contredire ?</p><p class="en" lang="en">When orchestrators work with other orchestrators, who writes the guardrails, and who can still contradict them?</p></li>
+          <li><p>Le review record est vert. Qui, dans l&#x27;équipe, peut encore refuser le merge que les six voix ont laissé passer ?</p><p class="en" lang="en">The review record is green. Who on the team can still refuse the merge the six votes let through?</p></li>
+          <li><p>À cinquante sessions par personne, qui garde la forme du produit, une fois que dire oui ne coûte plus rien ?</p><p class="en" lang="en">At fifty sessions per person, who still holds the shape of the product, once saying yes costs nothing?</p></li>
+        </ol>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <p>Doug Clauson · AI Code Summit · 11 décembre 2026 · <a href="https://www.youtube.com/watch?v=dhlpFrzDyoU"><span class="fr">voir la vidéo</span><span class="en">watch the talk</span></a></p>
+  </footer>
+
+  <dialog class="player" id="player">
+    <button type="button" class="player-close" id="player-close"><span class="fr">Fermer</span><span class="en">Close</span></button>
+    <div class="player-frame">
+      <iframe id="player-frame" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+    </div>
+  </dialog>
+
+  <div class="lightbox" id="lightbox" hidden>
+    <button type="button" id="lightbox-close"><span class="fr">Fermer</span><span class="en">Close</span></button>
+    <img alt="" id="lightbox-img" />
+  </div>
+
+  <script>
+    const root = document.documentElement;
+    const nav = document.querySelector(".rail");
+    const langButtons = [...document.querySelectorAll(".lang-switch button")];
+    const applyLang = (lang, persist) => {
+      root.dataset.lang = lang;
+      root.lang = lang;
+      if (nav) nav.setAttribute("aria-label", lang === "en" ? "Contents" : "Sommaire");
+      for (const button of langButtons) {
+        button.setAttribute("aria-pressed", button.dataset.lang === lang ? "true" : "false");
+      }
+      if (persist) {
+        try { localStorage.setItem("digest-lang-choice", lang); } catch (error) { /* private mode */ }
+      }
+    };
+    applyLang(root.dataset.lang === "en" ? "en" : "fr", false);
+    for (const button of langButtons) {
+      button.addEventListener("click", () => applyLang(button.dataset.lang, true));
+    }
+
+    const bar = document.getElementById("progress");
+    const onScroll = () => {
+      const height = document.documentElement.scrollHeight - innerHeight;
+      bar.style.transform = "scaleX(" + (height > 0 ? scrollY / height : 0) + ")";
+    };
+    addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    const links = [...document.querySelectorAll(".rail a")];
+    const sections = links.map((link) => document.querySelector(link.getAttribute("href"))).filter(Boolean);
+    const mark = () => {
+      let current = sections[0];
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top < 140) current = section;
+      }
+      for (const link of links) {
+        if (link.getAttribute("href") === "#" + current.id) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      }
+    };
+    addEventListener("scroll", mark, { passive: true });
+    mark();
+
+    const box = document.getElementById("lightbox");
+    const shot = document.getElementById("lightbox-img");
+    const close = () => { box.classList.remove("open"); box.hidden = true; shot.src = ""; };
+    document.getElementById("lightbox-close").addEventListener("click", close);
+    box.addEventListener("click", (event) => { if (event.target === box) close(); });
+    addEventListener("keydown", (event) => { if (event.key === "Escape") close(); });
+    for (const image of document.querySelectorAll("figure img")) {
+      image.addEventListener("click", () => {
+        shot.src = image.src;
+        shot.alt = image.alt;
+        box.hidden = false;
+        box.classList.add("open");
+      });
+    }
+
+    const player = document.getElementById("player");
+    const frame = document.getElementById("player-frame");
+    let playerStart = 0;
+    const playerSrc = (start) => {
+      const lang = document.documentElement.lang === "en" ? "en" : "fr";
+      return "https://www.youtube.com/embed/dhlpFrzDyoU?start=" + start + "&autoplay=1&rel=0&hl=" + lang;
+    };
+    const closePlayer = () => {
+      if (player.open) player.close();
+      frame.src = "";
+    };
+    document.getElementById("player-close").addEventListener("click", closePlayer);
+    player.addEventListener("click", (event) => {
+      const rect = player.getBoundingClientRect();
+      const inside = event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
+      if (!inside) closePlayer();
+    });
+    player.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      closePlayer();
+    });
+    for (const link of document.querySelectorAll("a.watch")) {
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        playerStart = parseInt(new URL(link.href).searchParams.get("t"), 10) || 0;
+        frame.src = playerSrc(playerStart);
+        player.showModal();
+      });
+    }
+    for (const button of langButtons) {
+      button.addEventListener("click", () => {
+        if (player.open) frame.src = playerSrc(playerStart);
+      });
+    }
+  </script>
+</body>
+</html>
