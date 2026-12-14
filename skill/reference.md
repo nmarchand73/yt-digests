@@ -16,9 +16,9 @@ Then the full French digest, then `# English`, then the same digest in English. 
 Each half, in this order:
 
 1. Masthead: short title in bold, subtitle in bold, one byline, one link row. The link row is YouTube, duration, the date written out, and `[Transcript](<clipper.md>)`. The date is `8 novembre 2026` in French and `8 November 2026` in English.
-2. Opening section, before En bref. Use the talk's own opening story when it has one, as the reference does with the factory and the motor. Heading plus a deep link. Two to four paragraphs, one verbatim quote, then the lede of the talk.
+2. Opening section, before En bref. Use the talk's own opening, not a story pasted from the reference. Heading plus a deep link. Two to four paragraphs, one verbatim quote, then the lede. When the opening walks across several slides (a question card, then a chart, then a second card), each finished slide gets its own figure here.
 3. `## En bref` / `## In brief`. Five standalone sentences.
-4. `## Points clés` / `## Key points`. Numbered `###` headings. Each point is two to four sentences, the slide if one was kept, and a short quote when the speaker said the line. One image per point. A shared slide is embedded on the first point only.
+4. `## Points clés` / `## Key points`. Numbered `###` headings. Each point is two to four sentences, the slide if one was kept, and a short quote when the speaker said the line. One image per point. The same picture is embedded on the first point only. A later state of that deck, with a new panel, is a new point and a new picture. If the slide and the sentence give different numbers, say both. Do not call a figure spoken-only, or slide-only, without having seen the frame.
 5. `## Questions ouvertes` / `## Open questions`. One to three questions the talk raises and does not answer. Omit the section when there is nothing concrete.
 
 Image path, angle brackets because of spaces:
@@ -39,7 +39,7 @@ Self-contained. `html lang="fr" data-lang="fr"`. Fraunces and Figtree. Paper `#f
 - Toggle is a fixed pill, top right. Buttons `data-lang="fr"` and `data-lang="en"`, `aria-pressed`. Clicking writes `digest-lang-choice` and sets `document.documentElement.lang`. Do not write that key on load.
 - French is the unmarked text plus `.fr`. English paragraphs are `.en`. English headings are an `.en-title` span inside the French heading. The heading's font size goes to 0 in English so only `.en-title` shows. Do not wrap every French word in a span.
 - `html[data-lang="en"] main p:not(.en):not(.num):not(.spoken)` hides French body paragraphs. `.spoken` stays visible in both languages, because the talk is not translated.
-- Hero: the opening slide is a block image, then the title on paper. Do not put the title on top of the photograph. `.hero { background: var(--paper); }`.
+- Hero: the first content slide is a block image, then the title on paper. A talk that opens on a question card uses that card, not the first chart. Do not put the title on top of the photograph. `.hero { background: var(--paper); }`. When the French title differs from the English one, `html[data-lang="en"] .hero h1` goes to font-size 0 and `.hero h1 .en-title` carries the English title at the h1 size.
 - Image `src` is percent-encoded (spaces and the comma).
 - Sticky rail, reading progress, stats, figures, image lightbox. Section times in `.num` stay copper links to YouTube. `aria-current` is set by adding the attribute and removed by deleting it. Never set `aria-current="false"`.
 - Footer "voir la vidéo" / "watch the talk" navigates to YouTube. Only `a.watch` opens the popup.
@@ -48,7 +48,7 @@ Self-contained. `html lang="fr" data-lang="fr"`. Fraunces and Figtree. Paper `#f
 
 Every section, including the opening and the points, ends with one `<details class="passage" name="passage">`. `name="passage"` keeps a single disclosure open.
 
-Collapsed summary is only "Ses mots" / "Her words". No time range on the summary.
+Collapsed summary is only "Ses mots" and the matching English label: "His words", "Her words", or "Their words". The Levi page says "Her words" because that speaker is a woman. No time range on the summary.
 
 When open:
 

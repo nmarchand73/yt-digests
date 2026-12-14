@@ -60,28 +60,7 @@ If `transcript_path` is empty and there is no clipper, stop. Say that YouTube ha
 
 Fetch prints one JSON object: `id`, `title`, `channel`, `duration_seconds`, `upload_date`, `slug`, `transcript_path`, `video_path`, `url`.
 
-### 2. Choose the frames
-
-Read the transcript (the clipper, or the flattened VTT). Pick **one timestamp per distinct slide, chart, or demo** the summary will cite.
-
-- Conference talk: usually 8–14 frames.
-- Talking-head with a few visuals: 4–8, and only where the screen carries information the words do not.
-- Skip applause, sponsor reads, and the outro thank-you unless a slide is on screen.
-
-`visual_cues` (and chapter starts, already offset by 4 seconds) are candidates, not a quota. Prefer the moment the slide is actually up:
-
-- "you can see", "on the left", "this slide" → the cue time, or +2s if a transition is likely.
-- "I'm going to show you" → a few seconds later, when the description of the picture starts.
-
-Each pick:
-
-```json
-{"start_seconds": 96, "title": "Carte actuelle et nouvelle app", "needs_screenshot": true}
-```
-
-Set `needs_screenshot` only when a picture adds something. A spoken principle with no slide stays text-only.
-
-### 3. Download and extract
+### 2. Download
 
 Clipper path (video only):
 
@@ -91,6 +70,34 @@ META=$(~/.cursor/skills/yt-digest/scripts/fetch.sh "$URL" "/tmp/yt-digest/$ID" -
 
 URL path already downloaded the video in step 1. If `video_path` is empty, stop and report the yt-dlp error.
 
+### 3. Survey the deck, then choose the frames
+
+The capture time comes from what is on screen. A regular interval is not a choice, and `visual_cues` is not the inventory. That list only catches a few phrases (`you can see`, `this slide`). A conference deck often keeps one title up for minutes while the panel beside it changes. Each finished panel is its own slide.
+
+After the video is on disk, make contact sheets and open every sheet before picking timestamps:
+
+```bash
+mkdir -p "/tmp/yt-digest/$ID/sheets"
+ffmpeg -y -i "$VIDEO_PATH" \
+  -vf "fps=1/6,scale=280:-1,tile=8x5" \
+  -frames:v 8 "/tmp/yt-digest/$ID/sheets/sheet-%02d.jpg"
+```
+
+Eight columns, five rows, one cell every 6 seconds. Cell n (0-based, left to right, then top to bottom) on sheet s is at `t = ((s - 1) * 40 + n) * 6` seconds.
+
+Mark a cell when the slide content changes: a new title, a new chart, a new card, a new sentence, a highlighted stage. The same title with a different panel is a new slide. Skip the sponsor slate, the speaker's name card, applause, and a wide shot of the room, unless that wide shot is the only view of a slide (a QR on the physical screen). Check a few seconds earlier before keeping the wide shot.
+
+Then pick one timestamp per distinct finished panel, a second or two after it has finished drawing, and read the transcript around that second. The words say which panel the point is about. The sheet says when that panel is actually up.
+
+- Talking-head with a few visuals: 4–8, and only where the screen carries information the words do not.
+- A slide deck: usually 8–14. Keep a distinct finished panel even when that goes past 14. Do not drop one to land inside the range.
+
+Do not write that a number is only spoken, or only printed, until the sheets show which it is. When the slide and the sentence differ, the digest says both.
+
+A spoken principle with no panel on the sheets stays text-only.
+
+### 4. Extract, then look
+
 ```bash
 ~/.cursor/skills/yt-digest/scripts/extract_frames.sh "$VIDEO_PATH" "$FRAMES_DIR" 96 117 334
 python3 ~/.cursor/skills/yt-digest/scripts/frame_manifest.py "$FRAMES_DIR"
@@ -98,21 +105,19 @@ python3 ~/.cursor/skills/yt-digest/scripts/frame_manifest.py "$FRAMES_DIR"
 
 Timestamps may be seconds (`96`) or clock time (`1:36`). Files are `frame-MM-SS.jpg`.
 
-### 4. Look at the frames before writing
+Open every full JPEG, not only the contact sheet. The manifest flags `near_black` and `duplicate_of`.
 
-Open every JPEG. The manifest flags `near_black` and `duplicate_of`.
-
-- Drop blank frames, transitions, and duplicates. Keep one picture per slide.
+- Drop blank frames, transitions, and duplicates. Keep one picture per finished panel.
 - `duplicate_of` is only a hint. White title slides often share a hash even when the content differs. Open the file.
-- If the frame is the speaker, or the previous slide, extract again a few seconds earlier and a few seconds later. One retry. If it is still the wrong picture, omit the image and keep the point.
-- An animated slide is kept when the cards have finished appearing, not on the first card.
+- If the frame is the speaker, or the previous panel, extract again a few seconds earlier and a few seconds later. One retry. If it is still the wrong picture, omit the image and keep the point.
+- An animated panel is kept when that state has finished appearing, not on the first card. A later state of the same titled deck is a different picture.
 - Caption the image from what is **on the screen**, not only from the sentence that cued it.
 
 ### 5. Write the digest and the page
 
 Read [reference.md](reference.md) and both files it names. The new digest follows the markdown file. The new page copies the HTML file's head, style, and script, then replaces the talk.
 
-Both languages are complete and sequential. `# Français` first, `# English` second. Quotes stay verbatim. The page shows one language at a time, keeps each section's transcript behind "Ses mots" / "Her words", and opens "Voir à …" in the popup at that moment.
+Both languages are complete and sequential. `# Français` first, `# English` second. Quotes stay verbatim. The page shows one language at a time, keeps each section's transcript behind "Ses mots" and "His words", "Her words", or "Their words" — match the speaker. The Levi page says "Her words" because that speaker is a woman. "Voir à …" opens in the popup at that moment. The hero is the first content slide. When the talk opens on a question card, that card is the hero, and the chart that follows stays a figure in the opening.
 
 Assembly rules that are easy to miss:
 
@@ -173,3 +178,4 @@ The catalog repo is the directory that contains this skill (`~/Documents/Dev/Pro
 - **ffmpeg misses one timestamp:** keep the other frames. Omit the broken image. Do not leave an image link to a missing file.
 - **Digest or page already exists:** stop, unless the user asked to regenerate. Do not publish a page you did not just write.
 - **Push rejected:** report the git error. Do not force-push. The vault copy is still the digest.
+- **Frames chosen only from `visual_cues`:** the deck was not surveyed. Make the contact sheets and open them before writing. A missing panel is a failed run.
