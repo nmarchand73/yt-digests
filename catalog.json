@@ -1,6 +1,52 @@
 {
   "events": [
     {
+      "id": "ai-code-summit",
+      "title": "AI Code Summit",
+      "publisher_id": "ai",
+      "publisher": "AI",
+      "note_fr": "17:31 · 14 novembre 2026",
+      "note_en": "17:31 · 14 November 2026",
+      "talks": [
+        {
+          "stem": "Full Walkthrough Workflow for AI Coding — Matt Pocock",
+          "kicker": "Summit",
+          "title_fr": "Coder dans la zone intelligente",
+          "title_en": "Full Walkthrough: Workflow for AI Coding",
+          "byline": "Matt Pocock",
+          "meta_fr": "1:36:29 · 24 avril 2026",
+          "meta_en": "1:36:29 · 24 April 2026",
+          "hero": "Full Walkthrough Workflow for AI Coding — Matt Pocock.frames/frame-37-48.jpg",
+          "alt": "Smart Zone / Dumb Zone, barre coupée à 40%?, quatre barres de plus en plus longues.",
+          "date": "2026-04-24"
+        },
+        {
+          "stem": "All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI",
+          "kicker": "Summit",
+          "title_fr": "Tout code est du slop, sauf le mien",
+          "title_en": "All Code Is Slop (Except Mine)",
+          "byline": "Lauren Tan · Grok Bot",
+          "meta_fr": "17:31 · 14 novembre 2026",
+          "meta_en": "17:31 · 14 November 2026",
+          "hero": "All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI.frames/frame-00-24.jpg",
+          "alt": "Carton d'ouverture : all code is slop, poteto, Grok Bot @ SpaceXSI.",
+          "date": "2026-11-14"
+        },
+        {
+          "stem": "Ship More as a Team of One with Kiro Crew — Doug Clauson, Kiro",
+          "kicker": "Summit",
+          "title_fr": "Livrer plus, en équipe d'un seul",
+          "title_en": "Ship more as a team of one with Kiro Crew",
+          "byline": "Doug Clauson · Kiro",
+          "meta_fr": "18:38 · 11 décembre 2026",
+          "meta_en": "18:38 · 11 December 2026",
+          "hero": "Ship More as a Team of One with Kiro Crew — Doug Clauson, Kiro.frames/frame-00-18.jpg",
+          "alt": "La question d'ouverture : who here thinks they're getting everything they can from their agent(s)?",
+          "date": "2026-12-11"
+        }
+      ]
+    },
+    {
       "id": "build-2026",
       "title": "Microsoft Build 2026",
       "note_fr": "Keynote d'ouverture, le 2 juin 2026.",
@@ -45,40 +91,6 @@
       "publisher_id": "github",
       "publisher": "GitHub",
       "youtube": "https://www.youtube.com/playlist?list=PLENrlACZ7mnU"
-    },
-    {
-      "id": "ai-code-summit",
-      "title": "AI Code Summit",
-      "publisher_id": "ai",
-      "publisher": "AI",
-      "note_fr": "17:31 · 14 novembre 2026",
-      "note_en": "17:31 · 14 November 2026",
-      "talks": [
-        {
-          "stem": "All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI",
-          "kicker": "Summit",
-          "title_fr": "Tout code est du slop, sauf le mien",
-          "title_en": "All Code Is Slop (Except Mine)",
-          "byline": "Lauren Tan · Grok Bot",
-          "meta_fr": "17:31 · 14 novembre 2026",
-          "meta_en": "17:31 · 14 November 2026",
-          "hero": "All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI.frames/frame-00-24.jpg",
-          "alt": "Carton d'ouverture : all code is slop, poteto, Grok Bot @ SpaceXSI.",
-          "date": "2026-11-14"
-        },
-        {
-          "stem": "Ship More as a Team of One with Kiro Crew — Doug Clauson, Kiro",
-          "kicker": "Summit",
-          "title_fr": "Livrer plus, en équipe d'un seul",
-          "title_en": "Ship more as a team of one with Kiro Crew",
-          "byline": "Doug Clauson · Kiro",
-          "meta_fr": "18:38 · 11 décembre 2026",
-          "meta_en": "18:38 · 11 December 2026",
-          "hero": "Ship More as a Team of One with Kiro Crew — Doug Clauson, Kiro.frames/frame-00-18.jpg",
-          "alt": "La question d'ouverture : who here thinks they're getting everything they can from their agent(s)?",
-          "date": "2026-12-11"
-        }
-      ]
     },
     {
       "id": "ignite-2026",

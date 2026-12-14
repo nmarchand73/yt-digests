@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="fr" data-lang="fr">
+<head>
+  <script>
+    (function () {
+      var lang = "fr";
+      try {
+        var saved = localStorage.getItem("digest-lang-choice");
+        if (saved === "en" || saved === "fr") lang = saved;
+        else {
+          var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "fr"];
+          for (var i = 0; i < list.length; i++) {
+            var code = String(list[i] || "").toLowerCase().split("-")[0];
+            if (code === "en" || code === "fr") { lang = code; break; }
+          }
+        }
+      } catch (e) {}
+      document.documentElement.lang = lang;
+      document.documentElement.dataset.lang = lang;
+    })();
+  </script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Coder dans la zone intelligente — Matt Pocock, AI Code Summit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,620&family=Figtree:ital,wght@0,400;0,560;0,650;1,460&display=swap" rel="stylesheet" />
+  <style>
+
+    :root {
+      --paper: #f4f0e8;
+      --sheet: #fffdf9;
+      --ink: #1c1915;
+      --soft: #4a453c;
+      --muted: #6f685e;
+      --line: #e4dcd0;
+      --copper: #8d3d16;
+      --copper-soft: #f6e6da;
+      --night: #12151c;
+      --night-ink: #f6f1e8;
+      --night-muted: #c9c0b3;
+      --display: "Fraunces", "Iowan Old Style", Palatino, Georgia, serif;
+      --sans: "Figtree", "Avenir Next", "Segoe UI", sans-serif;
+      --rail: 15.5rem;
+      --measure: 42rem;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 1.0625rem;
+      line-height: 1.6;
+    }
+    a { color: inherit; }
+    .progress {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 3px;
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      background: var(--copper);
+      z-index: 20;
+    }
+    .hero {
+      background: var(--paper);
+    }
+    .hero img {
+      display: block;
+      width: 100%;
+      height: min(62vh, 640px);
+      object-fit: cover;
+      object-position: center;
+    }
+    .hero-copy {
+      width: min(76rem, calc(100% - 2.5rem));
+      margin: 0 auto;
+      padding: 2.2rem 0 0.2rem;
+      color: var(--ink);
+    }
+    .kicker {
+      margin: 0 0 0.7rem;
+      font-size: 0.78rem;
+      font-weight: 650;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--copper);
+    }
+    h1 {
+      margin: 0;
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(3rem, 7vw, 5.4rem);
+      line-height: 0.94;
+      letter-spacing: -0.035em;
+    }
+    .subtitle {
+      margin: 0.85rem 0 0;
+      max-width: 34rem;
+      font-family: var(--display);
+      font-size: clamp(1.25rem, 2vw, 1.65rem);
+      font-weight: 500;
+      line-height: 1.25;
+    }
+    .byline {
+      margin: 1rem 0 0;
+      max-width: 40rem;
+      color: var(--soft);
+    }
+    .links { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.3rem; }
+    .links a {
+      text-decoration: none;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.92rem;
+      background: var(--sheet);
+    }
+    .links a:hover { border-color: var(--copper); }
+    .layout {
+      width: min(76rem, calc(100% - 2.5rem));
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: var(--rail) minmax(0, 1fr);
+      gap: 3rem;
+      padding: 3rem 0 5rem;
+    }
+    .rail {
+      position: sticky;
+      top: 1.4rem;
+      align-self: start;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      max-height: calc(100vh - 2rem);
+      overflow: auto;
+      padding-right: 0.4rem;
+    }
+    .rail a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.92rem;
+      padding: 0.28rem 0;
+      border-left: 2px solid transparent;
+      padding-left: 0.7rem;
+    }
+    .rail a[aria-current="true"] {
+      color: var(--ink);
+      border-left-color: var(--copper);
+    }
+    .rail .group {
+      margin: 0.85rem 0 0.2rem;
+      padding-left: 0.7rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    main { min-width: 0; }
+    .story {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 2rem;
+      align-items: end;
+      padding-bottom: 2.5rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .story h2, .brief h2, .questions h2 {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin: 0 0 1rem;
+    }
+    .time {
+      color: var(--copper);
+      font-weight: 650;
+      text-decoration: none;
+      font-size: 0.92rem;
+    }
+    .time:hover { text-decoration: underline; }
+    .pull {
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      font-weight: 500;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+    }
+    .brief { padding: 2.6rem 0; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.8rem;
+      margin: 0 0 1.6rem;
+      padding: 0;
+      list-style: none;
+    }
+    .stats li {
+      background: var(--sheet);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      padding: 0.9rem 0.85rem 0.8rem;
+    }
+    .stats strong {
+      display: block;
+      font-family: var(--display);
+      font-size: 1.7rem;
+      font-weight: 560;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .stats span { display: block; margin-top: 0.4rem; color: var(--muted); font-size: 0.86rem; }
+    .brief ol, .questions ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.85rem; }
+    .brief li, .questions li {
+      background: var(--sheet);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      padding: 1rem 1.1rem;
+    }
+    .point {
+      padding: 2.4rem 0;
+      border-top: 1px solid var(--line);
+    }
+    .point h3 {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(1.6rem, 3vw, 2.15rem);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin: 0.35rem 0 0.8rem;
+    }
+    .num {
+      font-variant-numeric: tabular-nums;
+      color: var(--copper);
+      font-weight: 650;
+      font-size: 0.86rem;
+      letter-spacing: 0.08em;
+    }
+    p { margin: 0 0 0.9rem; max-width: var(--measure); }
+    .brief li p, .questions li p { margin: 0; max-width: none; }
+    .lang-switch {
+      position: fixed;
+      top: 0.85rem;
+      right: 1rem;
+      z-index: 25;
+      display: flex;
+      gap: 0.15rem;
+      padding: 0.2rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--sheet);
+      box-shadow: 0 8px 24px rgba(28, 25, 21, 0.08);
+    }
+    .lang-switch button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 650;
+      padding: 0.38rem 0.8rem;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lang-switch button[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--paper);
+    }
+    html[data-lang="fr"] .en,
+    html[data-lang="fr"] .en-title { display: none !important; }
+    html[data-lang="en"] .fr { display: none; }
+    html[data-lang="en"] main p:not(.en):not(.num):not(.spoken) { display: none; }
+    .passage { margin-top: 1.35rem; max-width: var(--measure); }
+    .passage summary {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.65rem;
+      cursor: pointer;
+      list-style: none;
+      color: var(--copper);
+      font-weight: 650;
+      font-size: 0.92rem;
+    }
+    .passage summary::-webkit-details-marker { display: none; }
+    .passage summary::before {
+      content: "";
+      width: 0.42rem;
+      height: 0.42rem;
+      border-right: 1.5px solid currentColor;
+      border-bottom: 1.5px solid currentColor;
+      transform: translateY(-0.1rem) rotate(-45deg);
+    }
+    .passage[open] summary::before { transform: translateY(0.05rem) rotate(45deg); }
+    .passage .range {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.2rem 1rem;
+      margin: 0.85rem 0 0;
+      color: var(--ink);
+      font-size: 0.98rem;
+      font-weight: 400;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+    .passage .watch {
+      color: var(--ink);
+      font-weight: 400;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      text-underline-offset: 0.18em;
+    }
+    .passage .stamp {
+      color: var(--ink);
+      font-weight: 400;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+    .passage .spoken {
+      margin: 0.8rem 0 0;
+      max-width: var(--measure);
+      color: var(--ink);
+      font-size: 1.0625rem;
+      font-weight: 400;
+      line-height: 1.65;
+    }
+    html[data-lang="en"] p.en { color: inherit; font-style: normal; }
+    html[data-lang="en"] .story h2,
+    html[data-lang="en"] .brief h2,
+    html[data-lang="en"] .questions h2,
+    html[data-lang="en"] .point h3 { font-size: 0; letter-spacing: 0; }
+    html[data-lang="en"] .en-title {
+      display: block;
+      margin-top: 0;
+      color: inherit;
+      font-style: normal;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+    }
+    html[data-lang="en"] .story h2 .en-title,
+    html[data-lang="en"] .brief h2 .en-title,
+    html[data-lang="en"] .questions h2 .en-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.05;
+    }
+    html[data-lang="en"] .point h3 .en-title {
+      font-size: clamp(1.6rem, 3vw, 2.15rem);
+      line-height: 1.15;
+    }
+    html[data-lang="en"] figcaption { font-size: 0; }
+    html[data-lang="en"] figcaption .en {
+      display: block;
+      font-size: 0.92rem;
+      font-style: normal;
+      color: var(--muted);
+    }
+    html[data-lang="en"] .stats li > span { font-size: 0; }
+    html[data-lang="en"] .stats .en {
+      display: block;
+      margin-top: 0.4rem;
+      font-size: 0.86rem;
+      font-style: normal;
+      color: var(--muted);
+    }
+    figure { margin: 1.2rem 0 0.4rem; }
+    figure img {
+      width: 100%;
+      display: block;
+      border-radius: 1rem;
+      background: var(--night);
+      cursor: zoom-in;
+    }
+    figcaption { margin-top: 0.55rem; color: var(--muted); font-size: 0.92rem; }
+    blockquote {
+      margin: 1.1rem 0 0;
+      padding: 0 0 0 1rem;
+      border-left: 2px solid var(--copper);
+      font-family: var(--display);
+      font-size: 1.28rem;
+      line-height: 1.35;
+      max-width: 36rem;
+    }
+    .questions { padding-top: 2.4rem; }
+    footer {
+      width: min(76rem, calc(100% - 2.5rem));
+      margin: 0 auto 3rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 21, 28, 0.92);
+      display: none;
+      place-items: center;
+      padding: 2rem;
+      z-index: 30;
+    }
+    .lightbox.open { display: grid; }
+    .lightbox img { max-width: min(1200px, 100%); max-height: 88vh; border-radius: 0.6rem; }
+    .lightbox button {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      border: 0;
+      background: transparent;
+      color: white;
+      font: inherit;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .player {
+      width: min(960px, calc(100vw - 2.5rem));
+      max-height: calc(100vh - 2.5rem);
+      margin: auto;
+      padding: 0;
+      border: 0;
+      border-radius: 0.8rem;
+      background: #000;
+      overflow: hidden;
+    }
+    .player::backdrop { background: rgba(18, 21, 28, 0.88); }
+    .player-frame { aspect-ratio: 16 / 9; }
+    .player-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+    .player-close {
+      position: absolute;
+      top: 0.7rem;
+      right: 0.7rem;
+      z-index: 1;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(18, 21, 28, 0.72);
+      color: white;
+      font: inherit;
+      font-size: 0.92rem;
+      padding: 0.35rem 0.75rem;
+      cursor: pointer;
+    }
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; gap: 1.5rem; }
+      .rail { position: static; flex-direction: row; flex-wrap: wrap; max-height: none; gap: 0.4rem 0.8rem; }
+      .rail .group { width: 100%; margin: 0.4rem 0 0; padding-left: 0; }
+      .rail a { border-left: 0; padding-left: 0; }
+      .story, .stats { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+
+    html[data-lang="en"] .hero h1 { font-size: 0; letter-spacing: 0; }
+    html[data-lang="en"] .hero h1 .en-title {
+      display: block;
+      font-size: clamp(3rem, 7vw, 5.4rem);
+      line-height: 0.94;
+      letter-spacing: -0.035em;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+  <div class="lang-switch" role="group" aria-label="Langue">
+    <button type="button" data-lang="fr" aria-pressed="true">Français</button>
+    <button type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
+  <header class="hero">
+    <img src="Full%20Walkthrough%20Workflow%20for%20AI%20Coding%20%E2%80%94%20Matt%20Pocock.frames/frame-37-48.jpg" alt="Smart Zone / Dumb Zone, barre coupée à 40%?, quatre barres de plus en plus longues." />
+    <div class="hero-copy">
+      <p class="kicker">AI Code Summit</p>
+      <h1>Coder dans la<br />zone intelligente.<span class="en-title" lang="en">Code inside the<br />smart zone.</span></h1>
+      <p class="subtitle">Full Walkthrough: Workflow for AI Coding</p>
+      <p class="byline">Matt Pocock</p>
+      <div class="links">
+        <a href="https://www.youtube.com/watch?v=-QFHIoCo-Ko">YouTube · 1:36:29</a>
+        <a href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=192s"><span class="fr">L'histoire</span><span class="en">The story</span> · 3:12</a>
+        <a href="Full%20Walkthrough%20Workflow%20for%20AI%20Coding%20%E2%80%94%20Matt%20Pocock.md">Transcript</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="rail" aria-label="Sommaire">
+      <a href="#histoire"><span class="fr">L'histoire</span><span class="en">The story</span></a>
+      <a href="#bref"><span class="fr">En bref</span><span class="en">In brief</span></a>
+      <span class="group">Points</span>
+      <a href="#p1">01 · <span class="fr">Quatre phases</span><span class="en">Four phases</span></a>
+      <a href="#p2">02 · <span class="fr">La phase N</span><span class="en">Phase N</span></a>
+      <a href="#p3">03 · <span class="fr">Memento</span><span class="en">Memento</span></a>
+      <a href="#p4">04 · <span class="fr">Le brief</span><span class="en">The brief</span></a>
+      <a href="#p5">05 · <span class="fr">Grill-me</span><span class="en">Grill-me</span></a>
+      <a href="#p6">06 · <span class="fr">Les points</span><span class="en">The points</span></a>
+      <a href="#p7">07 · <span class="fr">HITL et AFK</span><span class="en">HITL and AFK</span></a>
+      <a href="#p8">08 · <span class="fr">Le PRD</span><span class="en">The PRD</span></a>
+      <a href="#p9">09 · <span class="fr">744 issues</span><span class="en">744 issues</span></a>
+      <a href="#p10">10 · <span class="fr">Il ne relit pas</span><span class="en">He does not reread</span></a>
+      <a href="#p11">11 · <span class="fr">Un million</span><span class="en">One million</span></a>
+      <a href="#p12">12 · <span class="fr">Le résumé</span><span class="en">The summary</span></a>
+      <a href="#p13">13 · <span class="fr">Les tranches</span><span class="en">The slices</span></a>
+      <a href="#p14">14 · <span class="fr">L&#x27;horizontal</span><span class="en">Horizontal</span></a>
+      <a href="#p15">15 · <span class="fr">Le graphe</span><span class="en">The graph</span></a>
+      <a href="#p16">16 · <span class="fr">La carte</span><span class="en">The map</span></a>
+      <a href="#p17">17 · <span class="fr">Le prompt</span><span class="en">The prompt</span></a>
+      <a href="#p18">18 · <span class="fr">afk.sh</span><span class="en">afk.sh</span></a>
+      <a href="#p19">19 · <span class="fr">Le volume</span><span class="en">The volume</span></a>
+      <a href="#p20">20 · <span class="fr">Le prototype</span><span class="en">The prototype</span></a>
+      <a href="#p21">21 · <span class="fr">Revue à froid</span><span class="en">A fresh review</span></a>
+      <a href="#p22">22 · <span class="fr">TDD</span><span class="en">TDD</span></a>
+      <a href="#p23">23 · <span class="fr">La QA</span><span class="en">QA</span></a>
+      <a href="#p24">24 · <span class="fr">Modules plats</span><span class="en">Shallow modules</span></a>
+      <a href="#p25">25 · <span class="fr">Modules profonds</span><span class="en">Deep modules</span></a>
+      <a href="#p26">26 · <span class="fr">Boîtes grises</span><span class="en">Gray boxes</span></a>
+      <a href="#p27">27 · <span class="fr">La skill</span><span class="en">The skill</span></a>
+      <a href="#p28">28 · <span class="fr">La pourriture</span><span class="en">Doc rot</span></a>
+      <a href="#p29">29 · <span class="fr">Push et pull</span><span class="en">Push and pull</span></a>
+      <a href="#p30">30 · <span class="fr">Sandcastle</span><span class="en">Sandcastle</span></a>
+      <a href="#p31">31 · <span class="fr">Zéro test</span><span class="en">Zero tests</span></a>
+      <a href="#p32">32 · <span class="fr">La fin</span><span class="en">The close</span></a>
+      <a href="#questions">Questions</a>
+    </nav>
+
+    <main>
+      <section class="story" id="histoire">
+        <div>
+          <p><a class="time" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=192s">3:12</a></p>
+          <h2>Les fondamentaux, dans la zone intelligente.<span class="en-title" lang="en">The fundamentals, inside the smart zone.</span></h2>
+          <p>Il s&#x27;appelle Matt, il est prof, et maintenant il enseigne l&#x27;IA. La salle est pleine, le lien des exercices est déjà là, et il compte deux heures. La thèse qu&#x27;il traîne depuis six mois : l&#x27;IA change beaucoup de choses, et les fondamentaux du génie logiciel, ceux qui marchent avec des humains, marchent aussi très bien avec elle.</p>
+          <p class="en" lang="en">His name is Matt, he is a teacher, and now he teaches AI. The room is full, the exercise link is already up, and he is planning on two hours. The thesis he has been working from for six months: AI changes a lot, and the software-engineering fundamentals that work with humans also work very well with it.</p>
+          <p>Mains levées : qui a déjà codé avec l&#x27;IA, qui le fait tous les jours, qui a déjà été frustré. Presque tout le monde garde la main. Il salue aussi la salle Gilgud, en livestream, et le Slido pour les questions.</p>
+          <p class="en" lang="en">Hands up: who has coded with AI, who does it every day, who has been frustrated. Almost every hand stays up. He also waves at the Gilgud room, on the livestream, and at Slido for questions.</p>
+          <p>Première contrainte, celle de Dex Hardy, Human Layer. Au début d&#x27;une conversation, le modèle est au mieux, parce que les relations d&#x27;attention sont les moins tendues. Ajouter un token, dit-il, c&#x27;est ajouter une équipe à une ligue de foot. Il place le marqueur autour de 40 %, et il dit autour de 100 000 tokens, que la fenêtre fasse 200 000 ou un million. Après, ça devient plus bête. Le dessin fini s&#x27;appelle Smart Zone / Dumb Zone. Le sous-titre dit que les LLM ont une zone intelligente au début de la fenêtre et une zone bête ensuite. Une barre est coupée à « 40%? », en vert puis en rouge, et quatre barres #1 à #4 s&#x27;allongent. Le 100 000 est dans la phrase. Le carton imprime 40%?.</p>
+          <p class="en" lang="en">First constraint, from Dex Hardy at Human Layer. At the start of a conversation the model is at its best, because the attention relationships are the least strained. Adding a token, he says, is like adding a team to a football league. He puts the marker at about 40%, and he says about 100,000 tokens, whether the window is 200,000 or a million. After that it gets dumber. The finished drawing is titled Smart Zone / Dumb Zone. The subtitle says LLMs have a smart zone at the start of the context window and a dumb zone after that. A bar is split at &quot;40%?&quot;, green then red, and four bars #1 to #4 get longer. The 100,000 is in the sentence. The card prints 40%?.</p>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">00:07</span> – <span class="stamp">05:35</span><a class="watch" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=7s"><span class="fr">Voir à 00:07</span><span class="en">Watch at 00:07</span></a></div>
+          <p class="spoken">[music] Yeah, we&#x27;re good. Okay, folks. We&#x27;re at capacity. Let&#x27;s kick off. I don&#x27;t want you waiting here for 25 more minutes before we some arbitrary deadline. So, welcome. My name&#x27;s Matt, I&#x27;m a teacher, and I suppose now I teach AI. Um We have a link up here, if you&#x27;ve not already been to this, which is has the exercises for the um stuff we&#x27;re going to do today. This is going to be around 2 hours, so we might just sort of kick off 2 hours from now. Is that all right, Mike? Yeah, perfect. Um and the theory behind this talk, or at least the thesis under which I&#x27;ve been operating for the last kind of 6 months or so, is that we all think that AI is a new paradigm, right? AI is obviously changing a lot of things. You guys are obviously interested in this, and that&#x27;s why you&#x27;ve come to this talk.</p>
+          <p class="spoken">And I feel that when we talk about AI being a new paradigm, we forget that actually software engineering fundamentals, the stuff that&#x27;s really crucial to working with humans, also works super well with AI. And this is what my keynote is on tomorrow, really. I&#x27;m going to sort of be fleshing that out a lot more. And in this workshop, I&#x27;m hopefully going to be able to direct your attention to those things, and uh hopefully show you that I&#x27;m right. But we&#x27;ll see. Um can I get a quick heads-up first? How many of you guys um are coding have ever coded with AI? Raise your hand if you&#x27;ve ever coded with AI. Perfect. Okay. Uh keep your hand raised.</p>
+          <p class="spoken">Uh let&#x27;s all uh share those armpits with the world. Um how many of you code every day with AI? Cool. Okay. Uh right, keep your hand raised if you&#x27;ve ever been frustrated with AI. Okay, very good. You can put your hands down. Thank you for that show of obedience. I really appreciate that. And we are also being live-streamed to the Gilgood room as well. I&#x27;ve not uh Did we send someone up to the Gilgood room to just check they&#x27;re okay? Don&#x27;t know. But I see you, and there is a way that you can participate, which is we have the um a Q&amp;amp;A. We&#x27;re going to be doing kind of have a sort of hatred of Q&amp;amp;As cuz they&#x27;re not very democratic. They&#x27;re mostly the sort of um most talkative people get to um get to participate and share. And so, we&#x27;re going to be going through this um Q&amp;amp;A here. So, why do we have to wait till 3:45? The room is packed, the doors are closed. 100% agree.</p>
+          <p class="spoken">And so, if you want to uh ask a question, we&#x27;re going to be I would like you to pile into this async, and then we can vote on each other&#x27;s questions, and hopefully get the best questions surfaced so the for the entire room to enjoy.</p>
+          <p class="spoken">So, I want to talk about first the kind of weird constraints that LLMs have. And those weird constraints are sort of what we have to base a lot of our work around. Now, there&#x27;s a guy called Dex Hardy who runs a company called Human Layer, and he came up with this idea, which is that when you&#x27;re working with LLMs, they have a smart zone and a dumb zone.</p>
+          <p class="spoken">When you&#x27;re first kind of like working with an LLM, and it&#x27;s like you&#x27;ve just started a new conversation, you start from nothing, that&#x27;s when the LLM is going to do its best work. Because in that situation, the attention relationships are the least strained. Every time you add a token to an LLM, it&#x27;s kind of like you&#x27;re adding a team to a football league. You think of the number of matches that get added every time you add a team to a football league, it just goes it scales quadratically. And that&#x27;s because you have attention relationships going from essentially each token to the other that are positional and the sort of meaning of the individual token.</p>
+          <p class="spoken">And so, this means that by around sort of 40% or around I would say around 100K is kind of my new marker for this. Cuz it doesn&#x27;t matter whether you&#x27;re using 1 million uh context window or 200K, it&#x27;s always going to be about this.</p>
+          <p class="spoken">It starts to just get dumber. So, as you continually keep adding stuff to the same context window, it just gets dumber and dumber until it&#x27;s making kind of stupid decisions. Raise your hand if that feels familiar to you. Yeah, cool. So, this means that we kind of want to size our tasks in a way that sticks within the smart zone. Right? We don&#x27;t want the AI to bite off more than it can chew. This goes back to old advice like Martin Fowler in refactoring. Uh like uh the pragmatic programmer talks about this. Don&#x27;t bite off more than you can chew. Keep your tasks small so that you as a developer, a human developer, don&#x27;t freak out and don&#x27;t start acting and going into the dumb zone.</p>
+          <p class="spoken">But how do you tackle big tasks? How do you take a large task like I don&#x27;t know, cloning a company or something, or just doing something crazy, and how do you break it into small tasks so they all fit into the dumb zone?</p>
+          <p class="spoken">One way, of course, you could do is I mean, kind of what the AI companies maybe want you to do, or the natural way of doing it is just keep going and going and going, you end up in the dumb zone, charging you tons of tokens per request. You then compact back down. We&#x27;ll talk about compacting properly in a minute. And you keep going, keep going, keep going, compact back down, keep going, keep going, keep going. And I think that&#x27;s doesn&#x27;t really work very well because the more sediment I we&#x27;ll talk about that in a minute.</p>
+        </details>
+        </div>
+        <blockquote class="pull">software engineering fundamentals, the stuff that&#x27;s really crucial to working with humans, also works super well with AI.</blockquote>
+      </section>
+
+      <section class="brief" id="bref">
+        <h2>En bref<span class="en-title" lang="en">In brief</span></h2>
+        <ul class="stats">
+          <li><strong>40%? / ~100k</strong><span>sur le dessin, et dans la phrase<span class="en" lang="en">on the drawing, and in the sentence</span></span></li>
+          <li><strong>25k</strong><span>tokens à la fin du grill<span class="en" lang="en">tokens at the end of the grill</span></span></li>
+          <li><strong>18</strong><span>user stories, sur le résumé<span class="en" lang="en">user stories, on the summary</span></span></li>
+          <li><strong>284</strong><span>tests à la fin du run<span class="en" lang="en">tests at the end of the run</span></span></li>
+          <li><strong>0</strong><span>test sur quizScoringService<span class="en" lang="en">tests on quizScoringService</span></span></li>
+        </ul>
+        <ol>
+          <li><p>Les fondamentaux tiennent. Les deux contraintes : une zone intelligente, environ 100 000 tokens dans la phrase, 40%? sur le dessin, et une mémoire qui repart du prompt à chaque clear.</p><p class="en" lang="en">The fundamentals hold. The two constraints: a smart zone, about 100,000 tokens in the sentence, 40%? on the drawing, and a memory that restarts from the prompt on every clear.</p></li>
+          <li><p>Il refuse le specs-to-code. On grille jusqu&#x27;à un concept de design partagé, puis un PRD comme destination. Il ne le relit pas. À la fin du grill, le compteur dit 25k.</p><p class="en" lang="en">He refuses specs-to-code. Grill until a shared design concept, then a PRD as the destination. He does not reread it. At the end of the grill, the counter says 25k.</p></li>
+          <li><p>Le PRD se découpe en balles traceuses verticales, sur un Kanban avec des bloqueurs. L&#x27;implémentation peut être AFK, et parallèle. Le résumé à l&#x27;écran : 18 user stories.</p><p class="en" lang="en">The PRD splits into vertical tracer bullets, on a Kanban with blockers. Implementation can be AFK, and parallel. The summary on screen: 18 user stories.</p></li>
+          <li><p>Le TDD et les boucles de feedback sont le plafond. La revue automatique se fait dans un contexte neuf. La QA reste humaine, sinon c&#x27;est du slop. Le run finit à 284 tests.</p><p class="en" lang="en">TDD and feedback loops are the ceiling. Automated review happens in a fresh context. QA stays human, or the result is slop. The run ends at 284 tests.</p></li>
+          <li><p>Les modules profonds, ceux d&#x27;Ousterhout, gardent le dépôt lisible. On pousse les standards au relecteur, on les tire pour l&#x27;implémenteur. Sandcastle est la boucle parallèle. quizScoringService, sur le retour de la skill, a zéro test.</p><p class="en" lang="en">Deep modules, Ousterhout&#x27;s, keep the codebase legible. Push standards to the reviewer, pull them for the implementer. Sandcastle is the parallel loop. quizScoringService, on the skill&#x27;s way back, has zero tests.</p></li>
+        </ol>
+      </section>
+
+      <article class="point" id="p1">
+        <p class="num">01 · <a class="time" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=360s">6:00</a></p>
+        <h3>Quatre phases, encore humaines.<span class="en-title" lang="en">Four phases, still human.</span></h3>
+          <p>Compacter et continuer, il n&#x27;y croit pas : le sédiment s&#x27;accumule. Pendant un moment il découpait la grosse tâche, la barre #4, en phases numérotées, chacune tenue dans la zone intelligente. Le carton dit HITL Multi-Phase Plans. Quatre phases Smart, et la longue barre #4. Le titre AFK dépasse à peine. Ce n&#x27;est pas encore le dessin de la boucle.</p>
+          <p class="en" lang="en">Compact-and-continue, he does not trust: the sediment builds up. For a while he split the big task, the #4 bar, into numbered phases, each one kept inside the smart zone. The card says HITL Multi-Phase Plans. Four Smart phases, and the long #4 bar. The AFK title is only just peeking in. This is not the loop drawing yet.</p>
+        <figure>
+          <img loading="lazy" src="Full%20Walkthrough%20Workflow%20for%20AI%20Coding%20%E2%80%94%20Matt%20Pocock.frames/frame-06-00.jpg" alt="HITL Multi-Phase Plans : quatre phases Smart et la barre #4." />
+          <figcaption>Quatre phases, encore sous la main.<span class="en" lang="en">Four phases, still in hand.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">05:41</span> – <span class="stamp">06:09</span><a class="watch" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=341s"><span class="fr">Voir à 05:41</span><span class="en">Watch at 05:41</span></a></div>
+          <p class="spoken">So, the theory here is then, and this is what I was doing for a while, is I would use these kind of um multi-phase plans. Where I would say, &quot;Okay, we have this sort of number four thing here, this large large task. Let&#x27;s break it down into small sections so that we can then kind of chunk it up and do each little bit of work in the smart zone.&quot; Raise your hand if you&#x27;ve ever used a multi-phase plan before.</p>
+          <p class="spoken">Yeah, really common practice, right? This is kind of how we&#x27;ve been doing it. Certainly, this is how I was doing it up until December last year, really.</p>
+        </details>
+      </article>
+      <article class="point" id="p2">
+        <p class="num">02 · <a class="time" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=390s">6:30</a></p>
+        <h3>C&#x27;est une boucle.<span class="en-title" lang="en">This is a loop.</span></h3>
+          <p>N&#x27;importe quel développeur, dit-il, regarde phase 1, 2, 3, 4 et dit que c&#x27;est une boucle. On garde un plan en arrière-plan et on demande la phase N. Le carton le dessine : un exécuteur dans une boucle, @prd.md, @plan.md, la consigne « Do Phase N », une boîte Phase N marquée Smart, et en dessous la barre #4, la grosse tâche qu&#x27;on ne donne pas d&#x27;un coup.</p>
+          <p class="en" lang="en">Any developer, he says, looks at phase 1, 2, 3, 4 and says this is a loop. You keep a plan in the background and you ask for phase N. The card draws it: an executor inside a loop, @prd.md, @plan.md, the instruction &quot;Do Phase N&quot;, a Phase N box marked Smart, and below it the #4 bar, the big task you do not hand over in one go.</p>
+          <p>Ralph Wiggum, c&#x27;est cette idée : spécifier la destination et faire un petit pas vers elle. La salle est partagée, beaucoup ne connaissent pas le nom. Ralph marche à peu près, dit-il. Il veut plus de structure.</p>
+          <p class="en" lang="en">Ralph Wiggum is that idea: specify the destination and take a small step toward it. The room is split, and many people do not know the name. Ralph works okay, he says. He wants more structure.</p>
+        <figure>
+          <img loading="lazy" src="Full%20Walkthrough%20Workflow%20for%20AI%20Coding%20%E2%80%94%20Matt%20Pocock.frames/frame-06-30.jpg" alt="Boucle : @prd.md, @plan.md, Do Phase N, boîte Smart, barre #4." />
+          <figcaption>La phase N, une fois le carton fini.<span class="en" lang="en">Phase N, once the card is finished.</span></figcaption>
+        </figure>
+        <blockquote>This is a loop.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">06:14</span> – <span class="stamp">07:17</span><a class="watch" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=374s"><span class="fr">Voir à 06:14</span><span class="en">Watch at 06:14</span></a></div>
+          <p class="spoken">And any developer worth their salt will look at this and go, &quot;This is a loop.&quot; Right? This is a loop. We&#x27;ve just got phase one, phase two, phase three, phase four. Why don&#x27;t we just have phase N? Right? Phase N. Where we essentially just say, &quot;Okay, we have, let&#x27;s say, a plan operating in the background, and then we just loop over the top of it, and we go through until it&#x27;s complete.&quot; And this is where um Raise your hand if you&#x27;ve heard of Ralph Wiggum as a software practice. Okay, cool. Raise your hand if you&#x27;ve not heard of Ralph Wiggum as a software practice, actually. That&#x27;s more like it. Okay. So, there&#x27;s this idea called Ralph Wiggum, uh which is kind of um sort of based on this, which is essentially all you need to do is sort of specify the end of the journey, where you just say, &quot;Okay, we create a PRD, a product requirements document, to say, &#x27;Whoa, okay, let&#x27;s describe where we&#x27;re going.&#x27;&quot; And then we just say to the AI, &quot;Just make a small change. Make a small change that gets us closer and closer to that.&quot;</p>
+          <p class="spoken">And Ralph works okay, but I prefer a little bit more structure. So, that&#x27;s kind of where we got to in terms of thinking about the smart zone, and that&#x27;s kind of where I want you to first start thinking about here.</p>
+        </details>
+      </article>
+      <article class="point" id="p3">
+        <p class="num">03 · <a class="time" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=618s">10:18</a></p>
+        <h3>Comme le type de Memento.<span class="en-title" lang="en">Like the guy from Memento.</span></h3>
+          <p>Deuxième contrainte : le modèle oublie. Chaque session repart du prompt système, qu&#x27;il veut minuscule. Il a déjà vu 250 000 tokens fourrés dedans. Ensuite une phase d&#x27;exploration, en bleu, puis l&#x27;implémentation, puis les tests. Clear revient au prompt. Compact écrit un historique. Il déteste compact, parce que clear est déterministe.</p>
+          <p class="en" lang="en">Second constraint: the model forgets. Every session starts again from the system prompt, which he wants tiny. He has seen 250,000 tokens stuffed in there. Then an explore phase, in blue, then implementation, then tests. Clear goes back to the prompt. Compact writes a history. He hates compact, because clear is deterministic.</p>
+          <p>Le schéma Clearing / Compacting ne tient pas dans le cadre : le titre est coupé à « Com », puis c&#x27;est lui au pupitre. Le terminal, lui, est lisible. Claude Code, le cours s&#x27;appelle AI Engineer Workshop 2026, il lance /compact, et la ligne de statut dit 24.4k (2.0%). Il pointe un article d&#x27;AI Hero pour cette ligne. Il la juge indispensable.</p>
+          <p class="en" lang="en">The Clearing / Compacting diagram does not fit the frame: the title is clipped to &quot;Com&quot;, and then it is him at the lectern. The terminal is readable. Claude Code, the course titled AI Engineer Workshop 2026, he runs /compact, and the status line says 24.4k (2.0%). He points at an AI Hero article for that line. He calls it essential.</p>
+        <figure>
+          <img loading="lazy" src="Full%20Walkthrough%20Workflow%20for%20AI%20Coding%20%E2%80%94%20Matt%20Pocock.frames/frame-10-18.jpg" alt="Terminal Claude Code, /compact, statut 24.4k (2.0%)." />
+          <figcaption>24,4k tokens, après /compact.<span class="en" lang="en">24.4k tokens, after /compact.</span></figcaption>
+        </figure>
+        <blockquote>I much prefer my AI to behave like uh the guy from Memento.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">07:27</span> – <span class="stamp">10:40</span><a class="watch" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=447s"><span class="fr">Voir à 07:27</span><span class="en">Watch at 07:27</span></a></div>
+          <p class="spoken">Another weird constraint of LLMs is LLMs are kind of like the guy from Memento, right? They just continually forget. They could just keep resetting back to the base state. Let me pull up this diagram. I sort of I I I really should use slides, but I just prefer just like randomly scrolling around a uh infinite uh TL draw canvas. Thank you, Steve. Um So, let&#x27;s say another concept I want you to have is that every session with an LLM kind of goes through the same stages. You have, first of all, the system prompt here. This gray box here is essentially the stuff that&#x27;s always in your context. You want this to be as small as possible. Cuz if you have a ton of stuff in here, if you have 250K tokens, like I have seen people put in there, then that you&#x27;re just going to go straight into the dumb zone without even being able to do anything.</p>
+          <p class="spoken">So, you want this to be tiny. [snorts] You then go into a kind of exploratory phase. This blue sort of where the coding agent is going out and exploring the code base. Then you go into implementation. And then you go into testing. And sort of making sure that it works, running your feedback loops and things like this. Raise your hand if that feels familiar based on what you&#x27;ve done. Yeah. Sort of the like the the main cornerstones of any session.</p>
+          <p class="spoken">And when you clear the context, you go right back to the system prompt. Oof, you go right back there. So, you delete everything that&#x27;s come before. And raise your hand if you&#x27;ve heard of compacting, as well. Yeah, okay. There are some people who&#x27;ve not heard of compacting. So, let&#x27;s just quickly show what that means. For instance, I&#x27;ve just been having a little chat with my LLM.</p>
+          <p class="spoken">Uh I want to make sure we sort of, you know, just cover the basics so we&#x27;re all sort of on the same wavelength here. I&#x27;ve just been having a chat with my LLM. I&#x27;ve been talking about a thing that I want to build. How&#x27;s the font size? Should I bump it up? Folks in the back? Bump. Bump. Bump. Bump. Bump. Oh. I&#x27;m using Claude Code for this session, but you don&#x27;t need to use Claude Code. Uh in fact, it&#x27;s often nice not to use Claude Code. Um so, I&#x27;ve been having a chat with the LLM, just sort of planning out what I&#x27;m going to do next. It&#x27;s asking me a bunch of questions, and I can I highly recommend you do this.</p>
+          <p class="spoken">There&#x27;s this tiny little status line here that tells me how many tokens I&#x27;m using, the exact number of tokens I&#x27;m using. Um I have a article on my website AI Hero if you want to copy this. This is Oh, wow, that is that shakes, doesn&#x27;t it? Um this is essential information on every coding session cuz you need to know exactly how many tokens you&#x27;re using so that you know how close you are to the dumb zone.</p>
+          <p class="spoken">Absolutely essential. And so let&#x27;s watch it. So I&#x27;ve got two options. I can either clear wrong and go back to nothing or I can compact. And when I compact then it&#x27;s going to squeeze all of that conversation, which admittedly isn&#x27;t very much, into a much smaller space. And this in diagram terms kind of looks like this.</p>
+          <p class="spoken">Where you take all of the information from the session and you essentially create a history out of it, a written record of what happened. And devs love compacting for some reason, but I hate it. I much prefer my AI to behave like uh the guy from Memento because this state is always the same. Always the same every time you do it. You clear and you go back to the beginning. And so if you&#x27;re able to do that and you&#x27;re able to optimize for that then you&#x27;re in a great spot. So that&#x27;s kind of the two things I want you to think about with LLMs, the two constraints that we&#x27;re working with.</p>
+        </details>
+      </article>
+      <article class="point" id="p4">
+        <p class="num">04 · <a class="time" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=757s">12:37</a></p>
+        <h3>Le code est le terrain.<span class="en-title" lang="en">The code is the battleground.</span></h3>
+          <p>L&#x27;exercice est Cadence, un CMS de cours. Le brief est dans client-brief.md, un message Slack de Sarah Chen. Il dit que Claude choisit toujours ce nom. La rétention est mauvaise, on demande de la gamification. Le lien des exercices, sur le carton d&#x27;attente, est aihero.dev/s/ai-2026.</p>
+          <p class="en" lang="en">The exercise is Cadence, a course CMS. The brief is in client-brief.md, a Slack message from Sarah Chen. He says Claude always picks that name. Retention is bad, and the ask is gamification. The exercise link, on the holding card, is aihero.dev/s/ai-2026.</p>
+          <p>Il refuse l&#x27;étiquette de mouvement, et il refuse la méthode : on édite la spec, on ignore le code, on recommence. Il a essayé. Ça ne marche pas. Le code reste le terrain, parce qu&#x27;il faut savoir ce qu&#x27;il contient et le former.</p>
+          <p class="en" lang="en">He refuses the label of a movement, and he refuses the method: edit the spec, ignore the code, go again. He tried it. It does not work. The code stays the battleground, because you have to know what is in it and shape it.</p>
+        <blockquote>the code is your battleground.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">11:01</span> – <span class="stamp">14:54</span><a class="watch" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=661s"><span class="fr">Voir à 11:01</span><span class="en">Watch at 11:01</span></a></div>
+          <p class="spoken">They have a smart zone and a dumb zone and they&#x27;re like the guy from Memento. So let&#x27;s take a look at the first exercise. And I&#x27;m while I&#x27;m doing this, the way I want this to work is I&#x27;m going to sort of show you how um I&#x27;m going to be sort of walking through it up here and I want you folks to be kind of like tapping away and doing things as well. So that was just a little lecture bit. Let&#x27;s now actually get and do some coding.</p>
+          <p class="spoken">For anyone who arrived late or anyone in the Gilgud room uh go to this link this link up here to see the exercises and clone the repo. You absolutely do not have to, you can just watch me do it if you fancy it. But let&#x27;s go there myself and let&#x27;s see what exercises await us. So essentially I&#x27;ve built a um this is from my course.</p>
+          <p class="spoken">This is a uh a course management platform essentially, a kind of CMS for instructors, for students, and this is what we&#x27;re going to be building a feature in. So I&#x27;m going to take you from essentially the idea for the feature all the way up to building a PRD for the feature, all the way up to implementing the feature. And hopefully you can take inspiration from this process and use it in your own work.</p>
+          <p class="spoken">So uh let&#x27;s kick off. So we&#x27;re going to start by using a a skill which is very close to my heart. It&#x27;s the grill me skill. And this grill me skill is wonderfully small wonderfully tiny and it helps prevent one of I think the main issues when you&#x27;re working with an AI, which is misalignments.</p>
+          <p class="spoken">The uh the sort of silent idea that I&#x27;m talking against here, that I&#x27;m arguing against, is the specs to code movement. Has anyone heard of the specs to code movement? Raise your hand. It&#x27;s not really a movement I suppose, it&#x27;s just sort of people saying specs to code.</p>
+          <p class="spoken">Um what it is is people say, &quot;Okay, you can write a program or you want to build an app the best way to build that app is to take some specifications so to write some sort of like document and then turn that document into code.&quot;</p>
+          <p class="spoken">So they just turn it into code. How do you do that? You pass it to AI. If there&#x27;s something wrong with the resulting code, you don&#x27;t look at the code, you look back at the specs. You change the specs and you sort of just keep going like this. This is kind of like vibe coding by another name where you&#x27;re essentially ignoring the code. You don&#x27;t need to worry about the code.</p>
+          <p class="spoken">You just sort of keep editing the specs and eventually you just keep going. And I tried this. I really tried it. And it sucks. It doesn&#x27;t work. Because you need to keep a handle on the code. You need to understand what&#x27;s in it. You need to shape it because the code is your battleground. And so this is again is where we&#x27;re going. Let&#x27;s let&#x27;s get some exercises.</p>
+          <p class="spoken">So what I&#x27;d like you to do is go to this page, the the grill me skill. And inside the repo here we have a slack message from our pal. Uh where is it? It&#x27;s in the root of the repo and it&#x27;s under bur bur bur bur Oh, where is it?</p>
+          <p class="spoken">Mhm mhm client brief.md. It&#x27;s a slack message from Sarah Chen. For some reason the Claude always chooses Sarah Chen as the name. I don&#x27;t know why. Um it&#x27;s saying that in cadence, our um course platform, our retention numbers are not great. Students sign up to a few lessons then they drop off. I&#x27;d love to add some gamification to the platform.</p>
+          <p class="spoken">And so when you&#x27;re presented with an idea like this, you need to find some way of turning it into reality. Let&#x27;s say Sarah Chen is your client, you&#x27;re on a tight budget, you need to get this done fast. How do you go and do it? Um raise your hand if you would um enter plan mode when you&#x27;re doing this. Anyone a big user of plan mode? Yep. Um let&#x27;s actually shout out quickly any other ideas about what you would do with this or any Raise your hand if you what what would be your first port of call? Yep. Ask for more info. Sorry? Ask for more info to verify what is the purpose and where our current standing is. Yes, exactly. Let&#x27;s imagine that Sarah Chen&#x27;s gone on holiday, you have no idea, right? Uh she&#x27;s just posted this thing, you need to action it before you go. Well, my first port of call is I go for this particular skill. I&#x27;m going to clear my context.</p>
+        </details>
+      </article>
+      <article class="point" id="p5">
+        <p class="num">05 · <a class="time" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=984s">16:24</a></p>
+        <h3>Une skill minuscule.<span class="en-title" lang="en">A tiny skill.</span></h3>
+          <p>Il invoque grill-me. Le fichier .claude/skills/grill-me/SKILL.md tient en quelques lignes. À l&#x27;écran : interviewer sans relâche jusqu&#x27;à une compréhension partagée, descendre chaque branche de l&#x27;arbre de décision, résoudre les dépendances une par une, donner une réponse recommandée, une question à la fois, et explorer le dépôt quand la question peut s&#x27;y répondre. Dans la phrase, il s&#x27;arrête à « blah blah blah ».</p>
+          <p class="en" lang="en">He invokes grill-me. The file .claude/skills/grill-me/SKILL.md is a few lines. On screen: interview relentlessly until a shared understanding, walk down each branch of the decision tree, resolve dependencies one by one, provide a recommended answer, one question at a time, and explore the codebase when the question can be answered there. In the sentence he stops at &quot;blah blah blah&quot;.</p>
+          <p>En plan mode, dit-il, le modèle se dépêche de pondre un plan. La skill le retient. Le concept de design vient de Frederick P. Brooks, The Design of Design. Une session peut faire 40, 80, parfois 100 questions.</p>
+          <p class="en" lang="en">In plan mode, he says, the model rushes to produce a plan. The skill holds it back. The design concept is from Frederick P. Brooks, The Design of Design. A session can run to 40, 80, sometimes 100 questions.</p>
+        <figure>
+          <img loading="lazy" src="Full%20Walkthrough%20Workflow%20for%20AI%20Coding%20%E2%80%94%20Matt%20Pocock.frames/frame-16-24.jpg" alt="SKILL.md de grill-me, le texte court de l&#x27;entretien." />
+          <figcaption>Le fichier, en entier.<span class="en" lang="en">The file, in full.</span></figcaption>
+        </figure>
+        <blockquote>Interview me relentlessly about every aspect of this plan until we reach a shared understanding.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">15:15</span> – <span class="stamp">17:05</span><a class="watch" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=915s"><span class="fr">Voir à 15:15</span><span class="en">Watch at 15:15</span></a></div>
+          <p class="spoken">I&#x27;m going to uh get rid of you, you don&#x27;t need to be there. And I&#x27;m going to say um I&#x27;m going to invoke a skill which is the grill me skill. Let&#x27;s quickly check. Raise your hands if you don&#x27;t know what this is.</p>
+          <p class="spoken">Cool. Oh, sorry sorry. Let me be more specific. Raise your hands if you don&#x27;t know what I&#x27;m doing here when I uh do a forward slash and then type something. Anyone Everyone kind of understand what that is? I&#x27;m invoking a skill. I&#x27;m invoking the grill me skill. And what I&#x27;m going to do is I&#x27;m going to say grill me and I&#x27;m going to pass in the client brief. So now the LLM really has only a couple of things here. It just has the skill and it has the description of what I want to do. And this is virtually how I start every piece of work with AI.</p>
+          <p class="spoken">And while it&#x27;s exploring the code base I&#x27;m just going to show you what the grill me skill does. So this is inside the repo so you can check it out. It&#x27;s extremely short. &quot;Interview me relentlessly about every aspect of this plan until we reach a shared understanding. Walk down each branch of the decision tree resolving dependencies one by one. For each question provide your recommended answer. Ask the questions one at a time uh blah blah blah.&quot; What this does and what I noticed when I was working with AI, especially in plan mode actually is it would really eagerly try to produce a plan for me.</p>
+          <p class="spoken">It would say, &quot;Okay, I think I&#x27;ve got enough. I&#x27;m just going to poof plan plan.&quot; And what I found was that I was really trying to find the words for this, for for what I wanted instead of that. And Frederick P. Brooks in The Design of Design, he has a great quote uh talking about the design concept.</p>
+          <p class="spoken">When you&#x27;re working on something new with someone when you&#x27;re uh all trying to build something together then there&#x27;s this shared idea that&#x27;s shared between all participants and that is the design concept. And that&#x27;s what I realized I needed with Claude. I needed I needed to reach a shared understanding. need an asset, I didn&#x27;t need a plan, I needed to be on the same wavelength as the AI, as my agent. And this is an extremely effective way of doing it. So hopefully Here we go. Nice. It has done its exploration first of all.</p>
+        </details>
+      </article>
+      <article class="point" id="p6">
+        <p class="num">06 · <a class="time" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=1122s">18:42</a></p>
+        <h3>Le sous-agent explore.<span class="en-title" lang="en">The explore sub-agent.</span></h3>
+          <p>Un sous-agent explore brûle 93,7k tokens sur Opus. Le contexte du parent bouge à peine. Il définit le sous-agent comme un contexte isolé qui rapporte un résumé.</p>
+          <p class="en" lang="en">An explore sub-agent burns 93.7k tokens on Opus. The parent context barely moves. He defines a sub-agent as an isolated context that reports a summary.</p>
+          <p>Première question, à l&#x27;écran : l&#x27;économie de points. La recommandation : 10 points pour une leçon terminée, 25 pour un quiz réussi, +10 au-dessus de 90 %, et pas d&#x27;événements de visionnage. Il dit que ça lui va. D&#x27;habitude il dicte. La dictée lâche sur le portable Windows neuf.</p>
+          <p class="en" lang="en">First question, on screen: the points economy. The recommendation: 10 points for a completed lesson, 25 for a passed quiz, +10 above 90%, and no video-watch events. He says that looks right. He usually dictates. Dictation fails on the new Windows laptop.</p>
+          <p>Le rattrapage rétroactif passe au vote. Il prend la recommandation du modèle. Il reste dans la boucle : niveaux, courbe de progression, alignement. Le grill peut servir avec un expert du domaine, pas seulement seul devant l&#x27;écran.</p>
+          <p class="en" lang="en">Retroactive backfill goes to a vote. He takes the model&#x27;s recommendation. He stays in the loop: levels, the progression curve, alignment. The grill can run with a domain expert, not only alone at the screen.</p>
+        <figure>
+          <img loading="lazy" src="Full%20Walkthrough%20Workflow%20for%20AI%20Coding%20%E2%80%94%20Matt%20Pocock.frames/frame-18-42.jpg" alt="Question 1, points economy, recommandation 10 / 25 / +10." />
+          <figcaption>La première question, et la recommandation.<span class="en" lang="en">The first question, and the recommendation.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">17:39</span> – <span class="stamp">21:51</span><a class="watch" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=1059s"><span class="fr">Voir à 17:39</span><span class="en">Watch at 17:39</span></a></div>
+          <p class="spoken">It&#x27;s invoked a sub agent which spent 97 93.7k tokens on Opus. Um and it&#x27;s asked me the first question. Cool. We can see that even though the sub agent burned a a ton of tokens I haven&#x27;t actually um uh increased my token usage that much. Raise your hand if you don&#x27;t know what sub agents are. It&#x27;s important question. Everyone kind of clear what sub agents are? Okay, I&#x27;ll give a brief definition.</p>
+          <p class="spoken">Which is that this this sub agents thing here, this explore sub agent it has essentially gone and called another LLM which has an isolated context window. And then that LLM has reported a summary back. So a sub agent is kind of like a delegation. You&#x27;re delegating a task to a sub agent. It goes eagerly does all the thing, explores a ton of stuff and then just drip feeds the important stuff back up to the orchestrator agent.</p>
+          <p class="spoken">To the parent agent. So okay. So hopefully you guys have seen the same thing. It&#x27;s done an explore. And we now have our first question. Points economy. What actions earn points and how much? Ooh, okay. At this point you can ask it by the way questions to um deepen your understanding of the repo. I obviously know this repo really well cuz I wrote it, but you might not um know what&#x27;s going on.</p>
+          <p class="spoken">So let&#x27;s say my recommendation, keep it simple, two point sources to start. What&#x27;s so nice about this is that not only does it give us a question that kind of aligns us here, we get a recommendation too. And often what I&#x27;ll find is the AI&#x27;s recommendations are really good. And so I&#x27;ll just say skip video watch events, they&#x27;re noisy and gameable. I agree. Sarah&#x27;s asked we&#x27;ll keep the lessons in the bread and butter.</p>
+          <p class="spoken">Yeah. Looks good, pal. [snorts] Now what I usually do is I usually dictate to the AI. I&#x27;m usually actually chatting to the AI instead of uh typing here, but uh this is a relatively new laptop and I couldn&#x27;t get my dictation software working on it um because Windows is crap. Um So, should points be retroactive? There are existing lesson progress records with completion at timestamps. This is a really nasty question, right? Should we actually go back and backfill all of the lesson progress events?</p>
+          <p class="spoken">This is a kind of question that you need to be aligned on if you&#x27;re going to fulfill the feature properly. This is not something I considered and Sarah Chen certainly didn&#x27;t consider. Do I want it to be retroactive? Hmm. Let&#x27;s actually do a vote inside here. Should we go back and backfill all the records? Raise your hand if you think we should backfill all the records.</p>
+          <p class="spoken">Raise your hand if you think we shouldn&#x27;t backfill all the records. There are a lot of fence-sitters in the room. I&#x27;m going to say you know, this is the kind of discussion you&#x27;re sort of having with the AI. You&#x27;re getting further aligned. Yes, I&#x27;m just going to go with his recommendation cuz I&#x27;m lazy.</p>
+          <p class="spoken">Notice too how I&#x27;m able to keep in the loop here with AI. I&#x27;m not you know, it&#x27;s it&#x27;s pinging me these questions pretty quickly. I&#x27;m not having to go off and check Twitter or something. Levels. What&#x27;s the progression curve? Yeah, that looks about right. For instance, yes, okay. So hopefully you should be able to go and um kind of work through this with the AI. [clears throat] And essentially try to reach an alignment. And this grill me skill, this can last a long time. This can I&#x27;ve had it ask me 40 questions. I&#x27;ve had it ask me 80 questions. I&#x27;ve had some people that asks 100 questions too. Literally you&#x27;re sat there for an hour chatting to the AI.</p>
+          <p class="spoken">And what you end up with is essentially this conversation history that works really nicely and works really nicely as an asset of the design concept that you&#x27;re creating. This can also function like this. You can have a meeting with someone who&#x27;s a maybe a domain expert. Maybe I have a meeting with Sarah. I feed that meeting transcript into I don&#x27;t know, Gemini meetings or whatever you guys are using. You take that, you feed it into a grilling session and you grill through the assumptions that you didn&#x27;t have.</p>
+          <p class="spoken">So this ends up being a really nice kind of um a really nice way of just taking inputs from the world and then just turning and validating them. So okay. Let&#x27;s see. I really want to get to the end of this, but I also don&#x27;t want to just like be sat here talking to the AI in front of you for uh a thousand days. So I&#x27;m just going to say yes. Let&#x27;s see what happens. So I&#x27;ll tell you what, um while you guys sort of have a little fiddle with this locally, let&#x27;s start a little Q&amp;amp;A session now.</p>
+        </details>
+      </article>
+      <article class="point" id="p7">
+        <p class="num">07 · <a class="time" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=1610s">26:50</a></p>
+        <h3>Deux sortes de tâches.<span class="en-title" lang="en">Two kinds of task.</span></h3>
+          <p>La porte, le micro, le Slido #3178 382. On lui demande Spec Kit, Open Spec, Taskmaster. Il dit que ses étudiants s&#x27;accrochent à une pile, se coincent, et changent. Il veut l&#x27;inversion de contrôle. Le pair programming avec l&#x27;IA lui plaît. Les décisions cruciales, dit-il, demandent des humains, plusieurs.</p>
+          <p class="en" lang="en">The door, the microphone, Slido #3178 382. Someone asks about Spec Kit, Open Spec, Taskmaster. He says his students cling to one stack, get stuck, and switch. He wants inversion of control. Pair programming with AI appeals to him. The crucial decisions, he says, need humans, several of them.</p>
+          <p>Deux types. Le planning et l&#x27;alignement restent human-in-the-loop. L&#x27;implémentation peut être AFK, away from keyboard. Comme c&#x27;est un atelier, il demande au modèle une longue liste de recommandations. Le modèle répond à 22 de ses propres questions. Il déteste l&#x27;interface ask-user-question de Claude. Il s&#x27;en sert quand même.</p>
+          <p class="en" lang="en">Two kinds. Planning and alignment stay human-in-the-loop. Implementation can be AFK, away from the keyboard. Because this is a workshop, he asks the model for a long list of recommendations. The model answers 22 of its own questions. He hates Claude&#x27;s ask-user-question UI. He uses it anyway.</p>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">22:11</span> – <span class="stamp">28:35</span><a class="watch" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=1331s"><span class="fr">Voir à 22:11</span><span class="en">Watch at 22:11</span></a></div>
+          <p class="spoken">And let&#x27;s see. How&#x27;s this going to work? Can we keep the door closed or turn up the microphone? It&#x27;s quite noisy. Uh let&#x27;s see. Mike, can we uh door closed. Oh it has been closed. Mark has answered. Beautiful. So what I&#x27;d like you to do is there any air con? Yeah, there is some air con, I think. There is some air con. You guys aren&#x27;t being lit here. I&#x27;m being fro I&#x27;m being fried alive here.</p>
+          <p class="spoken">Uh so what I&#x27;d like you to do is go on to the Slido, which you can join here. Have a if if you&#x27;re not taking the exercise, go on to the Slido, have a little fiddle and vote on some good questions. I&#x27;m just going to chat to the AI for a second uh until we reach a stopping point. So do streaks earn points?</p>
+          <p class="spoken">Um streaks are standalone. Let&#x27;s see what else it comes up with. Where does gamification UI live? Let&#x27;s have it in the dashboard. I&#x27;m just going to scan these and blast through them basically. So how are we doing with our Slido? Okay. Have I tried Spec Kit, Open Spec or Taskmaster instead of the Grill Me skill? Do I find them more verbose or a structured alternative? This is a great question. So there are a ton of different frameworks out there that allow you to um sort of build up this planning process for you. I personally believe you at at this stage, when there&#x27;s no clear winner, when there&#x27;s no kind of like one true way and when things are changing all the time, you need to own as much of your planning stack as you possibly can.</p>
+          <p class="spoken">What I&#x27;ve noticed and a lot of my students is they tend to overuse a certain stack. They get into trouble and they because they don&#x27;t own the stack and they don&#x27;t have observability over the whole thing, they just go this isn&#x27;t working. This sucks. Whereas if um if you have control over the whole thing, then at least you know how to fix it or potentially know how to fix it.</p>
+          <p class="spoken">So I&#x27;m even though I&#x27;m sort of giving you uh a stack basically, I believe in inversion of control and you should be in control of the stack. So bur bur bur. Can I press zero, please? Sorry? Sorry, that was a lot of sort of mumbling. Can I Thank you. I&#x27;m so sorry. [laughter] What you didn&#x27;t want to give Claude good feedback? What is what is wrong with you? Uh okay, cool. Uh many of the questions asked by the Grill Me skill are not necessarily appropriate for a developer, rather a PO. In larger teams, who should use it? Yeah. Um Raise your hand if um you&#x27;ve ever done pair programming. Anyone ever done pair programming? Right. I keep Put your hands down and raise your hand again if you&#x27;ve ever done a pair programming session with an AI. Right. How did it go? Was it good? You enjoy it? I think pair programming sessions with AI is a great idea because you&#x27;ve got a third person in the room who will relentlessly quiz you and ask you questions. It should If you don&#x27;t know the answer, it should be you, the domain expert and the AI in the same room. If you&#x27;re have a question about implementation, it should be you, a fellow developer and the AI in the same room, you know. You can be sort of working through these questions in your team. And I think actually we&#x27;re going to look at implementation in a bit and we&#x27;re going to see how you can make implementation so much faster.</p>
+          <p class="spoken">And but I think the really crucial decisions, the ones you need humans for you actually need a lot of humans and it doesn&#x27;t really matter how many humans are in there. You can actually throw a bunch like a kind of like mob programming with AI essentially. Uh what&#x27;s my favorite meta prompting tool? I think I kind of answered that.</p>
+          <p class="spoken">Uh there&#x27;s no air con. Let&#x27;s just live with it. Uh how do I use the conversation as an asset after the Grill Me session? Well, we&#x27;re going to get there. Um okay, so I really want to I want to speed this up sort of artificially.</p>
+          <p class="spoken">Just what I This is the thing. So someone just said okay, Ralph loop this. But this is crucial because I can&#x27;t loop over this, right? I can&#x27;t um I think of there is being two types of tasks in the AI age. Where you have human in the loop tasks, where a human needs to sit there and do it.</p>
+          <p class="spoken">Which is this. We are the human in the loop, with multiple humans in the loop. And there are AFK tasks. There are tasks where the human can be away from the keyboard and it doesn&#x27;t matter. Implementation, as we&#x27;ll see, can be turned into an AFK task. But planning, this alignment phase, has to be human in the loop. Has to be. So I&#x27;ve got to do it, unfortunately. Um I don&#x27;t know.</p>
+          <p class="spoken">Uh give me a long list of all your recommendations. I&#x27;m running a workshop right now. So I artificially need you to pull more weight. So let&#x27;s see what it does. Uh let&#x27;s answer a couple more questions while it&#x27;s doing its thing.</p>
+          <p class="spoken">What is my opinion on PMs or other non-dev roles vibe coding task? Hmm. Um I&#x27;m going to return to this later, I think. I&#x27;m going to leave this unanswered. A bit of mystery. I notice I&#x27;m not using the ask user questions UI for Grill Me. Why? Um there&#x27;s a specific uh UI that you can bring up in Claude Code. I&#x27;ll answer this just quickly. Uh ask me a question using the ask user question tool.</p>
+          <p class="spoken">[snorts] And this UI um is just sort of broken in Claude and I really hate it. You notice I&#x27;m using Claude, but I don&#x27;t like Claude very much. Like you you really are free with this method to choose any um system you like. And this is what the UI looks like. It&#x27;s very pleasing when you first encounter it, but then you realize it is actually broken in a ton of different ways.</p>
+          <p class="spoken">All right, what did it come back with? Oh blimey. Oh no.</p>
+        </details>
+      </article>
+      <article class="point" id="p8">
+        <p class="num">08 · <a class="time" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=1950s">32:30</a></p>
+        <h3>Le document de destination.<span class="en-title" lang="en">The destination document.</span></h3>
+          <p>À ce stade il a utilisé 25k tokens, et il veut les garder. Le PRD est le document de destination. Le voyage, ce sera le découpage en issues. La skill write-a-prd demande d&#x27;abord une description longue, puis un nouvel entretien, puis le document.</p>
+          <p class="en" lang="en">By this point he has used 25k tokens, and he wants to keep them. The PRD is the destination document. The journey will be the split into issues. The write-a-prd skill asks first for a long description, then another interview, then the document.</p>
+          <p>À l&#x27;écran, le SKILL.md sépare Implementation Decisions, Testing Decisions, Out of Scope, Further Notes. Les décisions d&#x27;implémentation couvrent le schéma, les contrats d&#x27;API, les interactions. La consigne dit de ne pas mettre de chemins de fichiers ni de bouts de code : ils seront périmés très vite. Les tests visent le comportement externe, pas les détails d&#x27;implémentation. Il nomme le gamification service comme le seul module profond qui a de la logique.</p>
+          <p class="en" lang="en">On screen, the SKILL.md splits Implementation Decisions, Testing Decisions, Out of Scope, Further Notes. Implementation decisions cover the schema, the API contracts, the interactions. The instruction says not to include file paths or code snippets: they go stale very quickly. Tests aim at external behavior, not implementation details. He names the gamification service as the only deep module with meaningful logic.</p>
+        <figure>
+          <img loading="lazy" src="Full%20Walkthrough%20Workflow%20for%20AI%20Coding%20%E2%80%94%20Matt%20Pocock.frames/frame-32-30.jpg" alt="write-a-prd SKILL.md : Implementation Decisions, Testing Decisions, Out of Scope." />
+          <figcaption>Ce que le PRD a le droit de figer.<span class="en" lang="en">What the PRD is allowed to freeze.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">28:37</span> – <span class="stamp">33:44</span><a class="watch" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=1717s"><span class="fr">Voir à 28:37</span><span class="en">Watch at 28:37</span></a></div>
+          <p class="spoken">So while this is doing its thing, let me do some teaching in the meantime. The plan here is that we take our Grill Me skill and we need to essentially find some way of turning it into a destination. We need to go down to the uh We essentially need to we&#x27;re figuring out the shape of this. That&#x27;s what we&#x27;re doing. We&#x27;re figuring out the shape of the tasks during the grilling session.</p>
+          <p class="spoken">And in order to turn it into a bunch of actionable actions for the AI we essentially need to figure out the destination. We need to know where we&#x27;re going. We need to know the shape of this entire thing. So I think of there is being two essential documents that we need. We need a document that documents the destination.</p>
+          <p class="spoken">Oh no. It&#x27;s so not bright enough. There we go. Still not brighter. There we go. We need something to document the destination. And we need something to document the journey. In other words, we need something a document that&#x27;s going to figure out what this even looks like in all of its user stories and figure out a definition of done and then we need to figure out what the split looks like.</p>
+          <p class="spoken">So, that&#x27;s where we&#x27;re going to go to next. So, once we finish with the grilling session, yeah, it looks great. Fantastic. I love it. It answered it answered 22 of its own questions. There you go. That&#x27;s quite representative of what a grilling session looks like.</p>
+          <p class="spoken">So, at this point now, I have used 25k tokens and all of that or loads of that stuff is gold. I want to keep that around. I&#x27;ve I&#x27;ve got 25k great tokens there. And what I want to do is kind of summarize it in some kind of destination documents. So, this is um the next exercise where we&#x27;re going to uh we&#x27;re going to write a product requirements document.</p>
+          <p class="spoken">And the the product requirements documents or the PRD is essentially that&#x27;s its function. It&#x27;s the destination documents. And it&#x27;s sort of doesn&#x27;t matter what shape it is. I&#x27;ve got a shape that I prefer and I quite like. But, you can just choose your own shape or whatever your company uses. And all we&#x27;re really doing is I&#x27;m not too worried about that. All we&#x27;re really doing is summarizing the design concept that we have so far.</p>
+          <p class="spoken">And the So, let let&#x27;s try this. So, I&#x27;m going to initiate this. I&#x27;m going to say zoom all the way to the bottom. All I&#x27;m going to do is just say write a PRD. And we can take a look at that skill now.</p>
+          <p class="spoken">Write a PRD. So, this skill it does a few things. It first asks the user for a long detailed description of the problem. You can use write a PRD without grilling first, but I just like to grill first and then write the PRD afterwards. Then you can um get it to install the repo which we&#x27;ve kind of already done.</p>
+          <p class="spoken">Then we get it to interview the user relentlessly so we have a kind of grilling session again and then we start um putting together a PRD template. So, this is available in the repo if you want to check it out.</p>
+          <p class="spoken">And essentially this is what it looks like. We&#x27;ve got some problem statements, the problem the user is facing, the solution to the problem and a set of user stories. And these user stories sort of define what this is. You know, as you you guys have probably seen things like this if you&#x27;ve been a developer at all. Um you know, there are cucumber is a language you can use to write these in or we just sort of um uh write them ourselves essentially.</p>
+          <p class="spoken">Then we have a list of implementation decisions that were made and list of crucially testing decisions, too. So, I&#x27;m going to run this. Okay. And so, it&#x27;s finished its thing. Ah! Windows, let me close the thing. Thank you. I don&#x27;t know why I bought a Windows laptop. I think I just I like the challenge. Um [clears throat] So, the first thing that it&#x27;s going to give me are a set of proposed modules it wants to modify.</p>
+          <p class="spoken">Now, there&#x27;s a deep reason why I&#x27;m thinking about this. So, this is at this stage we have an idea, we have sort of specked out the idea, we&#x27;ve reached a sort of understanding of what we&#x27;re trying to do and then we need to start thinking about the code because at this point we need to this is not specs to code. This is not where we&#x27;re ignoring the code. We actually keep the code in mind throughout the whole process.</p>
+          <p class="spoken">And the way I like to do this is I like to just sort of think about a set of proposed modules to modify. We&#x27;re going to return to this this idea of continually designing your system and keeping your system in mind. So, it&#x27;s it&#x27;s saying recommend tests for the gamification service is the only deep module with meaningful logic. These modules look right. Yeah.</p>
+          <p class="spoken">Looks good. And it&#x27;s going to hang out a PRD. Now, for ease of setup I&#x27;ve got it so that it creates a set of issues locally. So, it&#x27;s just going to create essentially a PRD inside this issues directory.</p>
+        </details>
+      </article>
+      <article class="point" id="p9">
+        <p class="num">09 · <a class="time" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=2082s">34:42</a></p>
+        <h3>Les issues, pour de vrai.<span class="en-title" lang="en">The issues, for real.</span></h3>
+          <p>Pour l&#x27;atelier, les issues sont des fichiers locaux. Chez lui, ce sont des issues GitHub sur course-video-manager. Il dit avoir enregistré environ un millier de vidéos, et il dit 744 issues fermées.</p>
+          <p class="en" lang="en">For the workshop, the issues are local files. In his real setup they are GitHub issues on course-video-manager. He says he has recorded about a thousand videos, and he says 744 closed issues.</p>
+          <p>L&#x27;écran n&#x27;affiche pas un badge 744. C&#x27;est la liste des issues fermées, les numéros visibles descendent de #740 à #734, plusieurs avec l&#x27;étiquette Sandcastle. Le dépôt, sur l&#x27;onglet Code une prise plus tôt, affiche 271 étoiles, 48 forks, 3 watching. Le chiffre 744 est dans la phrase.</p>
+          <p class="en" lang="en">The screen does not show a 744 badge. It is the closed-issues list, the visible numbers running from #740 down through #734, several with a Sandcastle label. The repo, on the Code tab one shot earlier, shows 271 stars, 48 forks, 3 watching. The number 744 is in the sentence.</p>
+        <figure>
+          <img loading="lazy" src="Full%20Walkthrough%20Workflow%20for%20AI%20Coding%20%E2%80%94%20Matt%20Pocock.frames/frame-34-42.jpg" alt="Issues fermées de course-video-manager, de #740 à #734." />
+          <figcaption>La liste. Pas le badge.<span class="en" lang="en">The list. Not the badge.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">33:59</span> – <span class="stamp">34:40</span><a class="watch" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=2039s"><span class="fr">Voir à 33:59</span><span class="en">Watch at 33:59</span></a></div>
+          <p class="spoken">But, the way I usually do it and you can check this out yourself is you can go to my um essentially what I consider my work repo which is GitHub um dot com forward slash Matt Pocock forward slash course video manager up here.</p>
+          <p class="spoken">And in here, this is essentially a app that I create um that I use all the time to record my videos and things like this. I think I&#x27;ve recorded like I pulled out the stats. I think I&#x27;ve recorded like a thousand videos in here or something nuts. Um and you can see here that it&#x27;s got 744 closed issues.</p>
+          <p class="spoken">And this is essentially all of the uh PRDs and all of the implementation issues that I&#x27;ve put into here. So, this is how I usually like to do it. [clears throat] So, that&#x27;s what I&#x27;m doing with the There we go. Yeah, I&#x27;m just going to say yes and uh and get that issue out. Let&#x27;s see. It is inside here. So, we&#x27;ve got the problem statements. People signing up for courses. Uh the solution, the user stories, uh 18 user stories looks nice, some implementation decisions, level thresholds, etc. This is enough information. We&#x27;ve kind of clarified where we&#x27;re going and what we&#x27;re doing.</p>
+        </details>
+      </article>
+      <article class="point" id="p10">
+        <p class="num">10 · <a class="time" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=2116s">35:16</a></p>
+        <h3>Il ne relit pas le PRD.<span class="en-title" lang="en">He does not reread the PRD.</span></h3>
+          <p>Faut-il relire le document ? Mains levées, et lui ne le lit pas. Il sait que les modèles résument bien. Le grill a déjà produit un concept de design partagé. Lire le PRD, dit-il, ne teste plus que la capacité du modèle à résumer.</p>
+          <p class="en" lang="en">Should he review the document? Hands go up, and he does not read it. He knows models summarize well. The grill has already produced a shared design concept. Reading the PRD, he says, only tests the model&#x27;s ability to summarize.</p>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">35:09</span> – <span class="stamp">35:36</span><a class="watch" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=2109s"><span class="fr">Voir à 35:09</span><span class="en">Watch at 35:09</span></a></div>
+          <p class="spoken">So, that&#x27;s what we do. We essentially have a grilling session and we&#x27;ve created an asset out of it. Now, raise your hand. Should I be reviewing this document? Raise your hand if you think I should be reviewing the documents. Yeah, I don&#x27;t I don&#x27;t look at these. I don&#x27;t look at these. The reason I don&#x27;t look at these is because what am I testing at this point? What am I Like when I read it, what am I testing? What am I What are the failure modes I&#x27;m trying to test for? I know that LLMs are great at summarization cuz they are. They&#x27;re really good at summarization. I have reached the same wavelength as the LLM, right? Using the grill me skill, we have a shared design concept. So, if I have a shared design concept, all I&#x27;m doing is I&#x27;m just essentially checking the LLM&#x27;s ability to summarize. So, I don&#x27;t tend to read these.</p>
+        </details>
+      </article>
+      <article class="point" id="p11">
+        <p class="num">11 · <a class="time" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=2250s">37:30</a></p>
+        <h3>Un million, surtout de zone bête.<span class="en-title" lang="en">A million, mostly dumb zone.</span></h3>
+          <p>Claude Code, c&#x27;est la démocratie : le pire système, à part tous les autres. Sur TypeScript, un mauvais dépôt donne un mauvais agent. Si le code est pourri, l&#x27;agent qui y travaille sort du pourri.</p>
+          <p class="en" lang="en">Claude Code is democracy: the worst system, except for all the others. On TypeScript, a bad codebase makes a bad agent. If the code is garbage, the agent working in it produces garbage.</p>
+          <p>Une fenêtre d&#x27;un million de tokens : il revient au même dessin. Ils ont surtout livré davantage de zone bête. C&#x27;est bon pour retrouver un passage dans Guerre et Paix. C&#x27;est moins bon pour coder. Il tient toujours 100 000 comme marqueur. La zone intelligente, dit-il, va grandir. Le carton propre de Smart Zone / Dumb Zone est celui du héros. Il ne le redessine pas.</p>
+          <p class="en" lang="en">A one-million-token window: he goes back to the same drawing. What they shipped was mostly more dumb zone. It is good for retrieving a passage from War and Peace. It is less good for coding. He still holds 100,000 as the marker. The smart zone, he says, will get bigger. The clean Smart Zone / Dumb Zone card is the hero. He does not draw a second one.</p>
+        <blockquote>If you have a garbage code base, you&#x27;re going to get garbage out of the agent.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">36:00</span> – <span class="stamp">39:32</span><a class="watch" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=2160s"><span class="fr">Voir à 36:00</span><span class="en">Watch at 36:00</span></a></div>
+          <p class="spoken">Let&#x27;s have Let&#x27;s have a Q&amp;amp;A cuz I can feel you guys are itching for it. And I think we might have like I don&#x27;t know, just a 5-minute comfort break just to uh rest my voice and so you can catch up with the exercises for a minute if that&#x27;s all right. So, let&#x27;s have a little Q&amp;amp;A sesh.</p>
+          <p class="spoken">Uh If I don&#x27;t like Claude Code, which one do I actually like? Um uh Have you ever heard the phrase um uh democracy is the worst way to run a country apart from all the other ways? That&#x27;s how I feel about Claude Code. Uh we&#x27;ve answered that one. Uh What&#x27;s your thoughts on developers needing to very deeply understand TypeScript now that fix the TS make no mistakes exist? I don&#x27;t understand the phrasing of this, but I think I understand meaning, which is that I believe that code is very important and this is kind of going to feed through the whole session and that bad code bases make bad agents. If you have a garbage code base, you&#x27;re going to get garbage out of the agent that&#x27;s working in that code base. We&#x27;ll talk more about that in a bit.</p>
+          <p class="spoken">And so, I think understanding these tools very deeply, understanding code deeply is going to make you a much much better developer and get more out of AI. Uh and that answers that question, too. Sweet. Uh Get out of there. There you are. Now that we have 1 million tokens available, do we ever actually want to take advantage of that? I&#x27;ve noticed that the dumb zone has become less dumb lately. Okay, great question. This goes back to our kind of initial idea on the dumb zone. Uh I am I recorded my Claude Code course using a 200k context window and on the day that I launched the course they announced the 1 million context window. My take on this is that what Claude Code did is they essentially just did this.</p>
+          <p class="spoken">Wee! They shipped a lot more dumb zone to you essentially. Now, this is good for tasks where you want to retrieve things from a large context window. If you want to pass five copies of War and Peace or something to it and you want to find out all the things that uh uh I can&#x27;t remember a character from War and Peace. Uh Why did I start with that?</p>
+          <p class="spoken">It&#x27;s good for retrieval. It&#x27;s less good for coding. So, I consider that it is about 100k at the moment is the smart zone. The smart zone will get bigger and that will be a really nice improvement. So, folks, we&#x27;re going to take it like a 5-minute comfort break if that&#x27;s all right just for my voice and to maybe you can have a little move around or something or grab a drink. I can just notice some sleepy eyes and I want to make sure that we&#x27;re awake for the next bit if that&#x27;s all right. So, we&#x27;ll take 5 minutes and I will see you back here then. All right?</p>
+          <p class="spoken">So, we have our PRD which I&#x27;m not going to read, our kind of destination document. Let&#x27;s quickly scan for any good questions before we zoom ahead. And Rediscovering the role of software engineering today&#x27;s world, top three disciplines you recommend. Um Taekwondo is good, I&#x27;ve heard. I&#x27;ve no I&#x27;ve no idea how to answer this question. Um thank you for asking it though. Um Top three disciplines I recommend. I mean Sorry? Plumbing. Plumbing is a good one.</p>
+          <p class="spoken">Yeah, yeah, yeah. I don&#x27;t know if that&#x27;s a discipline. I the plumbers I&#x27;ve hired are not usually very disciplined. Um Right. So, okay. We now have our destination, okay? Um Perfect.</p>
+        </details>
+      </article>
+      <article class="point" id="p12">
+        <p class="num">12 · <a class="time" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=2412s">40:12</a></p>
+        <h3>Dix-huit histoires, 30,0k.<span class="en-title" lang="en">Eighteen stories, 30.0k.</span></h3>
+          <p>Pause de cinq minutes, puis la question : comment arriver à la destination. Le PRD est volontairement vague. Il lance /prd-to-issues. Avant la liste, l&#x27;écran résume le document : 18 user stories, les décisions d&#x27;implémentation au complet, 12 cas de test, et un hors-périmètre (classements, notifications, admin, fuseaux, badges, toasts). La ligne de statut dit 30.0k (3.0%).</p>
+          <p class="en" lang="en">A five-minute break, then the question: how to reach the destination. The PRD is deliberately vague. He runs /prd-to-issues. Before the list, the screen summarizes the document: 18 user stories, the implementation decisions in full, 12 test cases, and an out-of-scope block (leaderboards, notifications, admin, time zones, badges, toasts). The status line says 30.0k (3.0%).</p>
+        <figure>
+          <img loading="lazy" src="Full%20Walkthrough%20Workflow%20for%20AI%20Coding%20%E2%80%94%20Matt%20Pocock.frames/frame-40-12.jpg" alt="Résumé du PRD : 18 user stories, 12 tests, 30.0k (3.0%)." />
+          <figcaption>Le document, juste avant le découpage.<span class="en" lang="en">The document, just before the split.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">39:38</span> – <span class="stamp">40:17</span><a class="watch" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=2378s"><span class="fr">Voir à 39:38</span><span class="en">Watch at 39:38</span></a></div>
+          <p class="spoken">So, how do we actually get to our destination? How do we We have a sort of vague PRD? How do we split it so that we don&#x27;t put things into the dumb zone? In other words, we have our number four, how do we split it into this kind of multi-phase plan? Well, probably what you would do at this point is you would say, &quot;Okay, Claude, give me a multi-phase plan that gets me to this destination, right?&quot; That sort of makes sense. This is what we&#x27;ve been doing before.</p>
+          <p class="spoken">But I have um a sort of better way of doing it now, which is that I like creating a Kanban board out of this. Raise your hand if you don&#x27;t know what a Kanban board is. Mm, cool. Okay. A Kanban board is essentially just a set of tickets that you put on the wall that have blocking relationships to each other. So, we&#x27;re going to see what it kind of looks like here. This is how we&#x27;ve worked um as developers for a long time, really since Agile came around. And what it does, we can see it here, it has proposed that we split this setup into um five different tasks here.</p>
+        </details>
+      </article>
+      <article class="point" id="p13">
+        <p class="num">13 · <a class="time" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=2448s">40:48</a></p>
+        <h3>Un Kanban, avec des bloqueurs.<span class="en-title" lang="en">A Kanban, with blockers.</span></h3>
+          <p>Le Kanban, pour lui, c&#x27;est des tickets et des relations de blocage. Le fichier 001-gamification-system.md s&#x27;ouvre sur Proposed vertical slices. Les trois premières sont AFK. 1. Schema + Gamification Service, bloqué par rien, histoires 1, 2, 3, 14, 16, table point_events, awardPointsForLesson, awardPointsForQuiz, getUserStats. 2. Streak tracking, bloqué par #1. 3. Wire points + streaks, bloqué par #1 et #2, en modifiant progressService.markLessonComplete.</p>
+          <p class="en" lang="en">A Kanban, for him, is tickets and blocking relationships. The file 001-gamification-system.md opens on Proposed vertical slices. The first three are AFK. 1. Schema + Gamification Service, blocked by nothing, stories 1, 2, 3, 14, 16, a point_events table, awardPointsForLesson, awardPointsForQuiz, getUserStats. 2. Streak tracking, blocked by #1. 3. Wire points + streaks, blocked by #1 and #2, by changing progressService.markLessonComplete.</p>
+          <p>Il continue de vive voix : le rattrapage rétroactif, bloqué par la première, et une dernière tâche bloquée par toutes les autres. La fenêtre montre le haut de la liste. Le compte de cinq est dans la phrase.</p>
+          <p class="en" lang="en">He keeps going out loud: retroactive backfill, blocked by the first, and a last task blocked by all the others. The window shows the top of the list. The count of five is in the sentence.</p>
+        <figure>
+          <img loading="lazy" src="Full%20Walkthrough%20Workflow%20for%20AI%20Coding%20%E2%80%94%20Matt%20Pocock.frames/frame-40-48.jpg" alt="Proposed vertical slices : schéma, streaks, puis le câblage, tous AFK." />
+          <figcaption>Les trois premières tranches, dans le fichier.<span class="en" lang="en">The first three slices, in the file.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">40:43</span> – <span class="stamp">41:37</span><a class="watch" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=2443s"><span class="fr">Voir à 40:43</span><span class="en">Watch at 40:43</span></a></div>
+          <p class="spoken">We have the first one, which is the schema and the gamification service. Yeah, well, that looks pretty good. This is blocked by nothing. And we can even see here that it&#x27;s a it&#x27;s given it a type of AFK, too. You remember I talked about human in the loop and AFK earlier? This is an AFK task. This is something we can just pass off to an agent to do its thing. Streak tracking, okay, that looks good.</p>
+          <p class="spoken">Uh then wire points and streaks into lessons quiz completion. This is blocked by one and two. Retroactive backfill. This is blocked only by one. And then this one here is blocked by all of the tasks. Cool. Hmm. Now, I consider this you could say, &quot;Why don&#x27;t we just make this sort of generation of the issues, why don&#x27;t we just hand that over to the AI? Why do I need to be involved here, right?&quot; Cuz it&#x27;s given us quite a good selection of tools here. Why do I need to review this and sort of figure out what&#x27;s next?</p>
+          <p class="spoken">Now, my take here is that this is really cheap to do, like very quick to do once I&#x27;ve done the PR, and I can immediately see some issues here. There&#x27;s a really, really important technique when you&#x27;re kind of figuring out what the shape of this journey should look like. And it sort of comes to this very classic idea, uh which comes from the Pragmatic Programmer called traceable bullets or vertical slices.</p>
+        </details>
+      </article>
+      <article class="point" id="p14">
+        <p class="num">14 · <a class="time" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=2586s">43:06</a></p>
+        <h3>Les modèles codent à l&#x27;horizontale.<span class="en-title" lang="en">Models code horizontally.</span></h3>
+          <p>Le dessin fini s&#x27;appelle LLM&#x27;s Code Horizontally. Les LLM préfèrent construire une couche entière avant la suivante. Trois barres : Phase 1 jaune, Phase 2 orange, Phase 3 verte. Le titre Use Tracer Bullets dépasse seulement en bas. Quelqu&#x27;un dans la salle dit le problème : pas de boucle de feedback avant la phase 3.</p>
+          <p class="en" lang="en">The finished drawing is titled LLM&#x27;s Code Horizontally. LLMs prefer to build an entire layer before the next one. Three bars: Phase 1 yellow, Phase 2 orange, Phase 3 green. The title Use Tracer Bullets only peeks in at the bottom. Someone in the room names the problem: no feedback loop until phase 3.</p>
+          <p>Il veut des tranches verticales, minces, de bout en bout. La métaphore des balles traceuses est parlée : un obus sur six, un peu de phosphore pour voir la trajectoire. La skill prd-to-issues, sur la scène, est illisible, le cadre coupe l&#x27;écran. Le texte qu&#x27;il lit dit : découper le PRD en issues saisissables indépendamment, une tranche verticale fine, pas une couche horizontale, HITL ou AFK, de préférence AFK, chaque tranche livre schéma, API, UI et tests. Il corrige la première tranche, trop horizontale. La bonne : award points for lesson completion visible on dashboard. Il ne dépensera pas de tokens à insulter le modèle.</p>
+          <p class="en" lang="en">He wants vertical slices, thin, end to end. The tracer-bullet metaphor is spoken: one round in six, a little phosphorescence so you can see the path. The prd-to-issues skill, from the stage, is unreadable, the frame cuts the screen. The text he reads says: break a PRD into independently grabbable issues, a thin vertical slice, not a horizontal slice, HITL or AFK, prefer AFK, each slice delivers schema, API, UI, and tests. He corrects the first slice as too horizontal. The good one: award points for lesson completion visible on dashboard. He will not spend tokens insulting the model.</p>
+        <figure>
+          <img loading="lazy" src="Full%20Walkthrough%20Workflow%20for%20AI%20Coding%20%E2%80%94%20Matt%20Pocock.frames/frame-43-06.jpg" alt="LLM&#x27;s Code Horizontally : trois barres Phase 1, 2 et 3." />
+          <figcaption>La manière qu&#x27;il ne veut pas.<span class="en" lang="en">The way he does not want.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">42:07</span> – <span class="stamp">49:29</span><a class="watch" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=2527s"><span class="fr">Voir à 42:07</span><span class="en">Watch at 42:07</span></a></div>
+          <p class="spoken">And traceable bullets really transformed the way I think about actually getting AI to pick its own tasks. Systems have layers, right? There are layers in your system. These might be different deployable units. You might have a database that lives somewhere. You might have an API that lives maybe close to the database but in a separate bit. You might have a front end that lives somewhere totally different like a CDN.</p>
+          <p class="spoken">Or within these deployable units, you might have different layers within those. In for instance, the code base that we&#x27;re working in, we have a ton of different services. Service. We have a quiz service, a team service, a user service, coupon service, core service. And these services have dependencies on each other. So, they&#x27;re kind of like individual layers. Well, what I noticed is that AI loves to code horizontally. So, it loves to code layer by layer.</p>
+          <p class="spoken">So, in other words, in phase one, it will do all of the database stuff, all of the schema, all of the you know, all the stuff related to that unit. Then it will go into phase two and do all of the API stuff. Then it will add the front end on top of that.</p>
+          <p class="spoken">Does Can anyone tell me what&#x27;s wrong with that picture? Why is that not a good thing to do? Raise your hand if you have an answer. Yeah. have that whole feedback loop. Exactly. You don&#x27;t get feedback on your work until you&#x27;ve really started or completed phase three. So, what you really need to do is you you&#x27;re not until you get to phase three, you&#x27;re not actually testing that all the layers work together. You haven&#x27;t got an integrated system that you can test against.</p>
+          <p class="spoken">And so, instead you need to think about vertical layers. You need to think about thin slices of functionality that cross all of the layers that you need to. And this is a much better way to work, much better way for the AI to work, too, because it means at the end of phase one or during phase one it can get feedback on its entire flow.</p>
+          <p class="spoken">So, what this means to me is inside the PRD to issues skill up here, I have got break a PRD into independently grabbable issues using vertical slices traceable bullets written as local markdown files. [snorts] We first locate the PRD. Uh again, explore the code base if this is a fresh session. We draft vertical slices.</p>
+          <p class="spoken">So, we break the PRD into traceable issues. A traceable bullet, by the way, is uh essentially when you&#x27;re like an anti-aircraft gunner. It&#x27;s quite a violent idea, actually. Uh and you&#x27;re looking up in the sky and it&#x27;s night. If you&#x27;re just shooting normal bullets, you have no idea what you&#x27;re firing at, right? You could just be you know, you you see the plane but you don&#x27;t see where your bullets are going.</p>
+          <p class="spoken">Traceable bullets is they attach a tiny bit of phosphorescence or phosphor or something to make it glow as it goes. So, this means that every sixth bullet or something you actually see a line in the sky. So, you have feedback on where you&#x27;re aiming. So, this is what this is the idea here is that we increase our level of feedback and we get near instant feedback on what we&#x27;re building.</p>
+          <p class="spoken">Cuz without that the AI is kind of coding blind until it reaches the later phases. We got some vertical slice rules. We quiz the user. And then we create the issue files. So, what I see here is that even though I&#x27;ve I&#x27;ve told it to do vertical slices, it&#x27;s proposing to create the gamification service first on its own. That&#x27;s just one slice there. And that to me feels like a horizontal slice. What I want to see in the first vertical slice especially is I want to see the schema changes or some schema changes. I want to see some new service being created and I want a minimal representation of that on the front end.</p>
+          <p class="spoken">So, I want it to go through the vertical slices, not just the horizontal. Does that make sense? Okay. So, I&#x27;m going to give the AI a rollicking. Uh bad boy. No, I&#x27;m not. I&#x27;m not going to waste tokens just being just naming. Um So, the first slice is too horizontal. I&#x27;ll just start with that and see if it picks it up.</p>
+          <p class="spoken">Does that make sense as a concept? And I think having that um what I really like about going back to those old books is that we&#x27;re really trying to in this day and age like get uh verbalize best software practices in English. And these books, 20-year-old books, have already done that. And it&#x27;s an absolute gold mine if you want to throw that into prompts. But even with that, it&#x27;s not going to um not going to do a perfect job each time.</p>
+          <p class="spoken">So, award points for lesson completion visible on dashboard. Yes, that&#x27;s a beautiful vertical slice because it&#x27;s definitely a big chunk of stuff. It&#x27;s doing a lot of stories there, but we&#x27;re going to see something visible at the end and the AI will then just be able to add to that. You see why that&#x27;s preferable to the first one. Cool.</p>
+          <p class="spoken">Uh looks great. So, we&#x27;re getting closer now. Anyone following at home as well, you know, not at home but you get the idea. Um will hopefully see the same thing, too, and start developing the same instincts. Let&#x27;s open up for questions just while I&#x27;m still creating these GitHub issues. Uh ba ba ba ba Oh, not GitHub issues. Uh local issues. When will I stop using Windows? Never. What is your Okay, we&#x27;ll get to that later.</p>
+          <p class="spoken">How does AI um decide when to stop grilling? Cuz AI can ask incessantly, can we have a smarter way to decide the stop point? Yeah, it does tend to really um those grilling sessions can be super intense. And the thing about these skills is you can tune them if you want to. If you feel like the AI is just absolutely hammering you, hammering you, hammering you, then you can just tell it to just pull back a little bit or get it to do, you know, stop points and that kind of thing. So, if that&#x27;s a failure mode that you run into a lot, then you just, you know, change the skill.</p>
+          <p class="spoken">Uh do I still use uh be extremely concise, sacrifice grammar for the sake of concision? Um there was a tip that I gave folks um 5 months ago, which is that to basically increase the readability of your plans. So, when you&#x27;re using plan mode, then you can put it in your Claude.md and you can say, &quot;Okay, yeah, approve that.&quot; Let&#x27;s open up Claude.md. Uh do I have a Claude.md? Maybe I don&#x27;t.</p>
+          <p class="spoken">I I really don&#x27;t use Claude.md very much. I&#x27;m just going to put a dummy inside here. Um when No. When talking to me, uh sacrifice grammar for the sake of concision. And this um prompt was uh really useful to me when I was reading the plans because it meant that the plans would come out and they would be very concise, really nice, easy to read, often very concise. But I&#x27;ve since dropped this idea in preference to a grilling session because what I noticed with it just I didn&#x27;t want to read the plans. I wanted to get on the same wavelength as the LLM. I wanted it to ask aggressive questions to me. And when I stopped reading the plans, I stopped needing them to be concise.</p>
+          <p class="spoken">So, I think of the plans really in the destination document as uh the end state. And I don&#x27;t need that end state to be concise. Hopefully that answers your question. Uh What do I think will be the outcome of the Mexican standoff of future roles of PMs and other roles converging? Uh I&#x27;ve no idea. I&#x27;m not a pundit. I&#x27;ve no idea.</p>
+          <p class="spoken">Uh okay.</p>
+        </details>
+      </article>
+      <article class="point" id="p15">
+        <p class="num">15 · <a class="time" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=3048s">50:48</a></p>
+        <h3>Un graphe, pas une file.<span class="en-title" lang="en">A graph, not a queue.</span></h3>
+          <p>Les issues saisissables indépendamment forment un graphe : une boîte se divise en deux, l&#x27;une des deux continue plus bas. Pas d&#x27;étiquettes sur le dessin. Deux agents peuvent avancer en parallèle une fois le bloqueur passé. Des phases numérotées, elles, ne se parallélisent pas. Il le dit devant l&#x27;autre plan, celui à une seule boucle.</p>
+          <p class="en" lang="en">Independently grabbable issues form a graph: one box fans out to two, and one of those continues down. No labels on the drawing. Two agents can move in parallel once the blocker is done. Numbered phases cannot be parallelized. He says so in front of the other plan, the one that is a single loop.</p>
+          <p>Il lance la création des issues sur GitHub par accident. Il reprend : des fichiers markdown locaux, pas GitHub. « You fool », deux fois. Puis il s&#x27;excuse.</p>
+          <p class="en" lang="en">He accidentally starts creating the issues on GitHub. He takes it back: local markdown files, not GitHub. &quot;You fool&quot;, twice. Then he apologizes.</p>
+        <figure>
+          <img loading="lazy" src="Full%20Walkthrough%20Workflow%20for%20AI%20Coding%20%E2%80%94%20Matt%20Pocock.frames/frame-50-48.jpg" alt="Quatre boîtes sans étiquette : une se divise, une branche continue." />
+          <figcaption>Le graphe, sans légende.<span class="en" lang="en">The graph, with no labels.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">49:31</span> – <span class="stamp">52:15</span><a class="watch" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=2971s"><span class="fr">Voir à 49:31</span><span class="en">Watch at 49:31</span></a></div>
+          <p class="spoken">So, we should uh after a couple of approvals, uh end up with a set of issues. Now, these issues that we&#x27;re creating, they&#x27;re designed to be independently grabbable, which means that this Kanban board ends up looking kind of like this. Where you have essentially a set of tickets with a whole load of independent relationships. So, this one needs to be done before this one. This one needs to be done before this one.</p>
+          <p class="spoken">And this one, let&#x27;s say we got another one over here. This one needs to be done before this one. This means that you can start to parallelize. You can start to get agents working at the same time on these tasks. Because yeah, this one needs to be done first. And then these two can be grabbed at the same time by independent agents. Raise your hand if you&#x27;ve done any kind of parallelization work with agents.</p>
+          <p class="spoken">Okay, cool. So, this allows you um to turn those plans into to optimally kind of like into a directed acyclic graphs essentially, where you just are able to um essentially have three phases here. Where you have phase one. Uh let me grab move that. Uh above this line here, you do this one. Then phase two, you do the two below it. And then phase three, you do this third one and add it onto that.</p>
+          <p class="spoken">And when you think about there could be This could This is a relatively simple plan, but you could have many different plans operating all at once. It means that you can do really nice parallelization. And we&#x27;ll talk more about that in a bit. But that&#x27;s why I prefer a Kanban board set up like this to a sequential plan. Because a sequential plan can really only be picked up by one agent.</p>
+          <p class="spoken">So, this Where did it go? Over here. Yeah, this plan here This is really only one loop, right? Only one agent can work on these because we have numbered phases and they&#x27;re not parallelizable. Does that make sense? Cool. So, we&#x27;ve got our issues. Ah, come on. Stop asking me for I know it&#x27;s creating them on GitHub. I really don&#x27;t want that. Oh, no. You fool. Create them in issues instead. No. That&#x27;s not precise enough. Uh you fool. Create them in local markdown files instead, referencing the local version. Sorry about this. So, once we get to this point, we [clears throat] have a bunch of issues locally that we can start um looping over and implementing. And it&#x27;s at this point that the human leaves the loop. So, so far Let me pull up a a proper overview of this kind of flow that we&#x27;re exploring here. So far we have taken an idea. I&#x27;ll zoom this in a bit for the folks at the back.</p>
+        </details>
+      </article>
+      <article class="point" id="p16">
+        <p class="num">16 · <a class="time" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=3180s">53:00</a></p>
+        <h3>Sept cases, un seul départ.<span class="en-title" lang="en">Seven boxes, one handoff.</span></h3>
+          <p>La carte tient en sept cases. Idea. Research, optionnel, research.md. Prototype, optionnel. PRD. Kanban. Implementation : in a loop, run a coding agent. QA / Code Review : un plan de QA pour un humain. Recherche et prototype peuvent sauter. Jusqu&#x27;au Kanban, un humain relit. L&#x27;implémentation est l&#x27;endroit où il s&#x27;en va. Jour et nuit : on prépare le backlog, l&#x27;agent tourne après.</p>
+          <p class="en" lang="en">The map is seven boxes. Idea. Research, optional, research.md. Prototype, optional. PRD. Kanban. Implementation: in a loop, run a coding agent. QA / Code Review: a QA plan for a human. Research and prototype can be skipped. Through the Kanban, a human reviews. Implementation is where the human leaves. Day shift and night shift: you prepare the backlog, the agent runs after.</p>
+        <figure>
+          <img loading="lazy" src="Full%20Walkthrough%20Workflow%20for%20AI%20Coding%20%E2%80%94%20Matt%20Pocock.frames/frame-53-00.jpg" alt="Carte : Idea, Research, Prototype, PRD, Kanban, Implementation, QA." />
+          <figcaption>Le flux, une fois toutes les cases posées.<span class="en" lang="en">The flow, once every box is drawn.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">52:46</span> – <span class="stamp">53:37</span><a class="watch" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=3166s"><span class="fr">Voir à 52:46</span><span class="en">Watch at 52:46</span></a></div>
+          <p class="spoken">And we&#x27;ve grilled ourselves about the idea. We can skip over research and prototype, but we turn that into a PRD, into a destination document. We then turn that PRD into a Kanban board. And all of those steps are human reviewed. And now the implementation stage, we step back. And we let an agent um work through that Kanban board or multiple agents work through the Kanban board.</p>
+          <p class="spoken">Now, what this means is that yeah, we spent a lot of time planning here, but it means that we&#x27;ve queued up a lot of work for the agent. We can think of this as kind of like the day shift and the night shift. This is the day shift for the human, right? Planning everything, getting all the all the stuff ready. And then once we kick it over to the night shift, the AI can just work AFK. But what does that look like?</p>
+          <p class="spoken">Well, so I&#x27;m just going to Oh, yeah. Just allow it. It&#x27;s perfect. So, this looks like if we head to the next exercise, which is uh in fact, the last exercise here, running your AFK agent. Now, I&#x27;ve called this uh Ralph really cuz it is a it is essentially a Ralph loop. And this prompt here, I want to walk through this really closely.</p>
+        </details>
+      </article>
+      <article class="point" id="p17">
+        <p class="num">17 · <a class="time" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=3258s">54:18</a></p>
+        <h3>Le prompt de Ralph.<span class="en-title" lang="en">The Ralph prompt.</span></h3>
+          <p>ralph/prompt.md lit les issues locales au début du contexte. Seulement les tâches AFK, pas les HITL. Les derniers commits. Si tout est fini, la sortie est &lt;promise&gt;NO MORE TASKS&lt;/promise&gt;. Ensuite : bugs critiques, puis l&#x27;infrastructure de développement. Il dit aussi, sans que tout soit sur cet écran : balles traceuses, puis polish, quick wins, refactors, puis explore, TDD, boucles de feedback.</p>
+          <p class="en" lang="en">ralph/prompt.md reads the local issues at the start of the context. AFK tasks only, not HITL. The last few commits. If everything is done, the output is &lt;promise&gt;NO MORE TASKS&lt;/promise&gt;. Then: critical bugfixes, then development infrastructure. He also says, not all of it on this screen: tracer bullets, then polish, quick wins, refactors, then explore, TDD, feedback loops.</p>
+          <p>once.sh est le tour unique, avec un humain. Un bash qui envoie le prompt à Claude Code en mode accept edits. C&#x27;est le moyen de se mouiller les pieds, un agent à la fois.</p>
+          <p class="en" lang="en">once.sh is the single run, with a human. A bash script that sends the prompt to Claude Code in accept-edits mode. That is how you get your feet wet, one agent at a time.</p>
+        <figure>
+          <img loading="lazy" src="Full%20Walkthrough%20Workflow%20for%20AI%20Coding%20%E2%80%94%20Matt%20Pocock.frames/frame-54-18.jpg" alt="ralph/prompt.md : issues AFK, promesse NO MORE TASKS." />
+          <figcaption>Ce que l&#x27;agent lit en arrivant.<span class="en" lang="en">What the agent reads when it starts.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">54:06</span> – <span class="stamp">54:52</span><a class="watch" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=3246s"><span class="fr">Voir à 54:06</span><span class="en">Watch at 54:06</span></a></div>
+          <p class="spoken">The first thing it&#x27;s doing here is we&#x27;re essentially going to run Claude and we&#x27;re going to basically try to encourage it to work um completely AFK. I&#x27;ll show you what the sort of script for this looks like in a minute. But you say, &quot;Okay, local issue files from issues are provided at the start of context.&quot;</p>
+          <p class="spoken">The way we do that is if you look inside once.sh here inside the repo, we have uh it&#x27;s essentially just a bash script, where we grab all of the issues, um [clears throat] which are inside markdown files, and we cat them into a local variable. So, that issues variable contains all of the issues that are in our entire backlog. Then we grab the last five commits. I&#x27;ll explain why in a minute.</p>
+          <p class="spoken">And then we grab the prompt and we just run Claude code with permission mode accept edits. And then just essentially just pass it all of the information. This is what the implementer looks like. So, that&#x27;s what a very very simple version of this sort of loop looks like. And of course, this is not a loop. This is just running it once.</p>
+        </details>
+      </article>
+      <article class="point" id="p18">
+        <p class="num">18 · <a class="time" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=3318s">55:18</a></p>
+        <h3>La boucle, dans Docker.<span class="en-title" lang="en">The loop, in Docker.</span></h3>
+          <p>afk.sh est la version qui tourne sans personne. Une boucle for, docker sandbox run claude, le contenu des issues et du prompt, et une sortie quand la promesse tombe. Il dit à la salle de ne pas installer Docker : le Wi-Fi de la conférence ne suivra pas. Ils lancent une fois, pour voir.</p>
+          <p class="en" lang="en">afk.sh is the version that runs with nobody there. A for loop, docker sandbox run claude, the issues and the prompt, and an exit when the promise matches. He tells the room not to install Docker: the conference Wi-Fi will not keep up. They run it once, to watch.</p>
+        <figure>
+          <img loading="lazy" src="Full%20Walkthrough%20Workflow%20for%20AI%20Coding%20%E2%80%94%20Matt%20Pocock.frames/frame-55-18.jpg" alt="afk.sh : boucle for, docker sandbox run claude." />
+          <figcaption>La boucle qu&#x27;il ne leur fait pas installer.<span class="en" lang="en">The loop he does not have them install.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">55:12</span> – <span class="stamp">57:56</span><a class="watch" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=3312s"><span class="fr">Voir à 55:12</span><span class="en">Watch at 55:12</span></a></div>
+          <p class="spoken">The loop is in the AFK version up here, which is uh a fair bit more complicated. And the crucial part here is we&#x27;re running it in Docker sandbox as well. So, I I don&#x27;t want you to install Docker on your laptops because we&#x27;re just going to be like, &quot;You need to download a special image and we&#x27;re going to tank the conference Wi-Fi if we do that.&quot; So, I&#x27;m I am going to demo this to you, but you um won&#x27;t need to run this yourself, but I&#x27;ll talk through this in a minute. But essentially, this once loop here, and ba ba ba ba boom.</p>
+          <p class="spoken">We&#x27;re just essentially running one version of the thing that we&#x27;re going to loop again and again and again. So, this is kind of like the human in the loop version. And this is essential. Running this again and again is essential because you&#x27;re going to see what the agent does and see how it ends up working. And any tuning that you need to add to the prompt, then you can do that. Let&#x27;s go to the prompt.</p>
+          <p class="spoken">Um So, local issue files are being passed in. You&#x27;re going to work on the AFK issues only. That makes sense. If all AFK tasks are complete, output this no more tasks thing. And then the next thing, pick the next task. So, what we&#x27;re doing here is we&#x27;re essentially running a backlog or curating a backlog that our AFK agent is going to pick up. That&#x27;s the purpose of all of these um setups in the beginning.</p>
+          <p class="spoken">In this uh all the way to this Kanban board here, we&#x27;re just essentially creating a backlog of tasks for the night shift to pick up. And the night shift, this sort of Ralph prompt here, it&#x27;s got its own idea about what a good task looks like to next pick up. I&#x27;m I did talk about parallelization. I will show you this later, but this is essentially a sequential loop here.</p>
+          <p class="spoken">We&#x27;re just going to run one coding agent at a time. This is a good way to just sort of um get your feet wet essentially. So, it&#x27;s prioritizing critical bug fixes, development infrastructure, then trace bullets, then polishing quick wins and refactors. And then we just have a very simple kind of instruction on how to complete the task. So, we explore the repo. Use TDD to complete the task. I&#x27;ll get to that later.</p>
+          <p class="spoken">And we then run some feedback loops. So, let&#x27;s let&#x27;s just try this and let&#x27;s just see what happens. So, good. It&#x27;s created the issue files. We should be good to go. I&#x27;m going to cancel out of this. I&#x27;ll clear and I&#x27;m going to run uh Where is it? Ralph once.sh. And you can feel free if you&#x27;re following along to do the same thing.</p>
+          <p class="spoken">So, we can see it&#x27;s just running Claude inside here with the prompt and with all of the issues that have been passed in. And while it&#x27;s doing its thing, you probably have some questions about this setup and about the decisions that I&#x27;ve made to essentially delegate all of my coding to AI, right?</p>
+        </details>
+      </article>
+      <article class="point" id="p19">
+        <p class="num">19 · <a class="time" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=3576s">59:36</a></p>
+        <h3>Quatre issues, et ensuite.<span class="en-title" lang="en">Four issues, and then what.</span></h3>
+          <p>Pendant que Claude explore, les questions arrivent. Dans le PRD, le bas du document sert à ce que l&#x27;agent s&#x27;arrête de griller. Il n&#x27;a pas de parade au volume. Si l&#x27;implémentation est le seul morceau AFK, une boucle peut poser quatre issues d&#x27;un coup. Une pile de PR lui semble aussi mauvaise. Il pense que la revue de code va augmenter, et que ce n&#x27;est pas drôle. Il dit qu&#x27;il ne sait pas.</p>
+          <p class="en" lang="en">While Claude explores, the questions come in. In the PRD, the bottom of the document is what gets the agent to stop grilling. He has no answer for the volume. If implementation is the only AFK piece, one loop can land four issues at once. A stack of PRs looks just as bad to him. He thinks code review is going to increase, and that it is not fun. He says he does not know.</p>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">58:08</span> – <span class="stamp">1:00:31</span><a class="watch" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=3488s"><span class="fr">Voir à 58:08</span><span class="en">Watch at 58:08</span></a></div>
+          <p class="spoken">So, let&#x27;s let&#x27;s do a quick Q&amp;amp;A while it&#x27;s getting its feet under it. Uh okay. Ba ba ba ba ba. I&#x27;m going to just remove those. How do you retain negative decisions, things that you decided against, and rationales when persisting the results from the grill me session? Uh great question.</p>
+          <p class="spoken">There&#x27;s a very simple answer, which is the in the PRD uh write a PRD section, there is a stuff at the bottom, a section of the things that are out of scope. So, the things we&#x27;re not going to tackle in this PRD, which is very important for giving a definition of done. Feel free to ping on the Slido if you&#x27;ve got any more questions.</p>
+          <p class="spoken">Uh what&#x27;s my front end workflow? Okay, it&#x27;s a great question. I&#x27;m going to I&#x27;m going to answer that in a minute, I think. How to deal with agents producing more code that we can review? How to properly parallelize and use multiple agents separate way. Okay, that&#x27;s That&#x27;s two questions there. Um Raise your hand if you feel like you&#x27;re doing more code review now than you used to.</p>
+          <p class="spoken">Yeah, definitely. Um I don&#x27;t think there&#x27;s a way to avoid this. If we delegate all of our coding to agents, you notice that the implementation here is really the only AFK bit. We then also need to QA the work and code review the work, right?</p>
+          <p class="spoken">And if we are running these loops where it&#x27;s essentially going to implement four issues in one, it&#x27;s hard to pair that with the dictum that you should keep pull requests small and self-contained, right? Like small self-contained pull requests means you&#x27;re needing to do fewer loops or shorter loops or something.</p>
+          <p class="spoken">Or maybe you do like a big stack of PRs, but that seems horrible as well. That&#x27;s still just more separated code to review. I don&#x27;t honestly know what the answer to this yet. I think we just need to be ready to be doing more code review, essentially.</p>
+          <p class="spoken">Which is not fun. That&#x27;s not fun thing to say. That&#x27;s not like I don&#x27;t know. I don&#x27;t feel good saying that, but I do think it&#x27;s probably the the way things are going. It&#x27;s a great question. Uh Can we grab a couple of questions from the room as well? Let&#x27;s not We won&#x27;t do the mic, but uh raise your hand if you&#x27;ve got a question for me immediately.</p>
+          <p class="spoken">Yeah.</p>
+        </details>
+      </article>
+      <article class="point" id="p20">
+        <p class="num">20 · <a class="time" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=3755s">1:02:35</a></p>
+        <h3>Trois prototypes, puis on jette.<span class="en-title" lang="en">Three prototypes, then throw them away.</span></h3>
+          <p>D&#x27;une idée au PRD, c&#x27;est du travail d&#x27;équipe : grill avec des experts, prototype, recherche d&#x27;une librairie tierce. Une fois la destination connue, le Kanban. Un prototype n&#x27;a pas besoin d&#x27;un PRD complet.</p>
+          <p class="en" lang="en">From an idea to a PRD, that is team work: a grill with domain experts, a prototype, research on a third-party library. Once the destination is known, the Kanban. A prototype does not need a full PRD.</p>
+          <p>Le front, l&#x27;IA le rate sur une interface mûre. Agent browser et Playwright ne lui suffisent pas. Il demande trois prototypes jetables, cliquables, et il renvoie celui qu&#x27;il choisit dans le grill.</p>
+          <p class="en" lang="en">On the front end, AI is bad at a mature UI. Agent browser and Playwright are not enough for him. He asks for three throwaway prototypes he can click between, and he feeds the one he picks back into the grill.</p>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">1:00:32</span> – <span class="stamp">1:04:26</span><a class="watch" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=3632s"><span class="fr">Voir à 1:00:32</span><span class="en">Watch at 1:00:32</span></a></div>
+          <p class="spoken">So, the approach is very linear from an idea to uh QA code review. Of course, the real world is a lot more messy. So, you have all these ideas that are in parallel and nobody has the full picture. And uh while you&#x27;re working on something, something else comes in as a bug. Yeah. How do you deal with the messiness? How do you tighten that feedback loop? Great question. So, the question was if this all looks great if you&#x27;re a solo developer, but actually how do you implement this in a team? How do you gather team feedback on this?</p>
+          <p class="spoken">And my answer to that is that if you have an idea up there and essentially the sort of journey from the idea to the destination is something you need to figure out with the team, right? So, all of this stuff up here, this is kind of like team stuff, you know what I mean? This So, if you have an idea and you do a grilling session on it and you have a question that you don&#x27;t know how to answer, then you need to loop in your team as we described before. Then you might need to go, &quot;Okay, like we just need to build a prototype of this. We need to actually hash this out. We need something that the domain experts can fiddle with.&quot;</p>
+          <p class="spoken">Or okay, we might need to integrate a a third-party library into this. We might need to do some research. We might need to actually kind of like um ping this back and forth and find a third-party service that we can get the most out of. We might need to go back with the information that we gathered there to the idea phase. So, all the way up to the sort of PRD in the journey, that&#x27;s something you need to involve your team with. That&#x27;s something where these assets are going to be shared over and you&#x27;re going to have requests for comments on them and that that loop is going to just keep grinding and grinding until you figure out where you&#x27;re going.</p>
+          <p class="spoken">Once you figure out where you&#x27;re going, then you can start doing the Kanban board implementation. But this is essentially super arguable and the you&#x27;ll be bouncing back and forth between the phases. Does that make sense? Yeah. Would you not need a PRD for your prototype? Say again, sorry. Would you not want to have a PRD for your prototype? The question was, do you want to go through this whole session just to sort of create a prototype? You don&#x27;t need a PRD for your prototype as well. Let&#x27;s just quickly talk about prototypes for a second.</p>
+          <p class="spoken">Um there was a question about how do you make this work for front end? Like how do you cuz front end is like really sensitive to human eyes. You need human eyes looking at the front end all the time to make sure that it looks good. AI doesn&#x27;t really have any eyes. It can look at code, but it front end is multimodal.</p>
+          <p class="spoken">And so my experiences with trying to plug AI into um let&#x27;s say agent browser or Playwright MCP to give it You can give it tools to allow it to look through a front end and sort of look at images, but in my experience the um it&#x27;s not very good at that yet and it can&#x27;t create a nice front end in a mature code base. It can sort of spit one out. But what it can do is you say, &quot;Okay, uh I want some ideas on how uh this front end might look.</p>
+          <p class="spoken">Give me three prototypes um that I can click between in a throwaway uh throwaway route that I can decide which one looks best.&quot; And you take the asset of that prototype and you then feed it back into the grilling session or you get feedback on it, blah blah blah blah blah.</p>
+          <p class="spoken">Answer your question kind of thing? The prototype is just, you know, it&#x27;s messy. It&#x27;s supposed to give you feedback earlier on the process. So, that&#x27;s a great way of working with front end code, great way of looking at software architecture in general. Let&#x27;s go one more question here. Yes. [clears throat] In your system, how do you integrate respecting an architecture and design with API contracts and fitting with your larger system? Uh security constraints, all kinds of constraints like that. Yeah. There&#x27;s a lot in that question. The question was, how do you conform with existing architecture? How do you do um how do you make it conform to the code standards like of your code base or Yeah, the architecture design APIs, Yeah. security rules that constrain your design. Yeah. I&#x27;m going to answer that in a bit.</p>
+          <p class="spoken">That&#x27;s okay. So, hopefully we have started to get some stuff cook cooking. Uh it&#x27;s just pinging on the explore phase here. Hmm, tempted to just start running it AFK. Maybe I will, maybe I won&#x27;t. Um What it&#x27;s essentially doing is it&#x27;s exploring the repo. It&#x27;s going to then start implementing based on what we wanted. Let&#x27;s actually have one more question just while it&#x27;s running. Yeah. Why not AI QA everything Yeah.</p>
+        </details>
+      </article>
+      <article class="point" id="p21">
+        <p class="num">21 · <a class="time" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=3975s">1:06:15</a></p>
+        <h3>Relire dans la zone intelligente.<span class="en-title" lang="en">Review inside the smart zone.</span></h3>
+          <p>Pourquoi ne pas laisser l&#x27;IA faire la QA ? Il veut une revue automatique, dans un contexte neuf. Sinon le relecteur est déjà dans la zone bête, plus bête que celui qui a implémenté. Clear, puis la revue. Il commence un schéma, une barre large et un petit carré, sans légende, encore en train d&#x27;être dessinés. Le carton ne sera pas gardé. Le point, lui, reste.</p>
+          <p class="en" lang="en">Why not let AI do the QA? He wants an automated review, in a fresh context. Otherwise the reviewer is already in the dumb zone, dumber than the one that implemented. Clear, then the review. He starts a diagram, a wide bar and a small square, unlabeled, still being drawn. The card will not be kept. The point stays.</p>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">1:04:59</span> – <span class="stamp">1:06:15</span><a class="watch" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=3899s"><span class="fr">Voir à 1:04:59</span><span class="en">Watch at 1:04:59</span></a></div>
+          <p class="spoken">So, the question was, why do you not get AI to QA? AI to QA. I just got uh jargon overload for a second. Um why do you not get AI to uh test its own code? Now, of course, you absolutely can. And I think while it&#x27;s doing while it&#x27;s cooking here, okay, it&#x27;s got a clear picture of the code base. It&#x27;s assessing the issues. It&#x27;s doing issue 02 as the next task.</p>
+          <p class="spoken">I&#x27;m again going to show you that in a bit, I think. The sort of uh cuz you definitely should do an automated review step as part of implementation. So, you have your implementation, you should then, because tokens are pretty cheap and AI is actually really good at reviewing stuff, you should get it to review its own code before you then QA it.</p>
+          <p class="spoken">I found that that catches a ton of different bugs and the way that works is I will just do a little diagram is if you have, let&#x27;s say, an implementation that sort of like used up a bunch of tokens in the smart zone, if you get it to sort of try to do its reviewing, it&#x27;s going to be doing the reviewing in the dumb zone.</p>
+          <p class="spoken">And so, the reviewer will be dumber than the thing that actually implemented it. If we imagine this is the uh let&#x27;s be consistent. That&#x27;s the review. That&#x27;s the implementation. Whereas if you clear the context, then you&#x27;re essentially going to be able to just review in the smart zone, which is where you want to be. Let&#x27;s see how our implementation is doing. Okay, good. It&#x27;s generating a migration. That looks pretty nice. We&#x27;re getting some code spitting out. And while I&#x27;m sort of like Aha, here we go.</p>
+        </details>
+      </article>
+      <article class="point" id="p22">
+        <p class="num">22 · <a class="time" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=4040s">1:07:20</a></p>
+        <h3>Rouge, puis vert.<span class="en-title" lang="en">Red, then green.</span></h3>
+          <p>Le TDD est indispensable. Rouge, vert, refactor. À l&#x27;écran : « Now let&#x27;s start the TDD cycles. RED: Test 1 — Completing a lesson awards 10 points. » Il écrit app/services/gamificationService.test.ts, vitest, un mock de ~/db. Il autorise npx vitest. Si l&#x27;agent écrit l&#x27;implémentation d&#x27;abord et les tests ensuite, il triche. Le test qui échoue parce que le module n&#x27;existe pas encore, c&#x27;est le garde-fou.</p>
+          <p class="en" lang="en">TDD is essential. Red, green, refactor. On screen: &quot;Now let&#x27;s start the TDD cycles. RED: Test 1 — Completing a lesson awards 10 points.&quot; It writes app/services/gamificationService.test.ts, vitest, a mock of ~/db. He allows npx vitest. If the agent writes the implementation first and the tests second, it cheats. The test that fails because the module does not exist yet is the guard.</p>
+        <figure>
+          <img loading="lazy" src="Full%20Walkthrough%20Workflow%20for%20AI%20Coding%20%E2%80%94%20Matt%20Pocock.frames/frame-67-20.jpg" alt="Test rouge : Completing a lesson awards 10 points, gamificationService.test.ts." />
+          <figcaption>Le premier test, avant le code.<span class="en" lang="en">The first test, before the code.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">1:06:42</span> – <span class="stamp">1:08:38</span><a class="watch" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=4002s"><span class="fr">Voir à 1:06:42</span><span class="en">Watch at 1:06:42</span></a></div>
+          <p class="spoken">TDD. Let&#x27;s talk about TDD and then I think we&#x27;ll have a little another little break. TDD I found is absolutely essential for getting the most out of agents. Uh raise your hand if uh you know what TDD is.</p>
+          <p class="spoken">Cool. Okay. TDD is test-driven development. What it&#x27;s essentially doing is it&#x27;s doing a something called red green refactor. And if you look in the code base, you&#x27;ll be able to find a um a skill which really describes how to do red green refactor and teaches the AI how to do it.</p>
+          <p class="spoken">So, what it&#x27;s doing is it&#x27;s writing a failing test first. So, it&#x27;s saying, &quot;Okay, I&#x27;ve broken down the idea of what I&#x27;m doing and I&#x27;m just going to write a single test that fails and then I need to make the implementation pass.&quot; I have found that first of all, this adds tests to the code base and these this tends to add good tests to the code base. And so, we&#x27;ve got this kind of gamification service.</p>
+          <p class="spoken">It looks like it&#x27;s using some existing stuff to create a test database. Test fails because the module doesn&#x27;t exist yet. Okay, we&#x27;ve confirmed red. And then it goes and hopefully runs it and it passes. I found that uh raise your hand if you&#x27;ve ever had AI write bad tests.</p>
+          <p class="spoken">Yeah. It tends to try to cheat at the tests because it&#x27;s sort of doing it in layers. It will do the entire implementation and then it will do the entire test layer just below it. Uh I&#x27;m just going to say yes, you&#x27;re allowed to use NPX V test.</p>
+          <p class="spoken">And using this technique, it generally is a lot harder to cheat because it&#x27;s sort of instrumenting the code before it&#x27;s then writing the code. So, I find that TDD is so so good for places where you can pull it off. In fact, it&#x27;s so good that I sort of warped my whole uh technique around getting TDD to work better. I can see some dripping eyes. It is so hot in here.</p>
+          <p class="spoken">You can&#x27;t imagine how hot it is up here. Let&#x27;s take another 5-minute comfort break. Let&#x27;s come back at quarter to, I think. Have a nice generous one. And we&#x27;ll be back in about 6 7 minutes and I&#x27;ll talk about how uh I think about modules, think about constructing a code base to make this possible. I&#x27;ve just been sort of fiddling with the AI here and we have ended up with some with a commit.</p>
+        </details>
+      </article>
+      <article class="point" id="p23">
+        <p class="num">23 · <a class="time" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=4314s">1:11:54</a></p>
+        <h3>Le goût revient à la main.<span class="en-title" lang="en">Taste comes back by hand.</span></h3>
+          <p>Les boucles de feedback sont le plafond. Sans elles, l&#x27;agent code à l&#x27;aveugle. Le run fait npm run test et npm run typecheck, une erreur de type, puis 284 tests. Il relit les tests d&#x27;abord, le code ensuite. Le front, ici, est peu testé : ils testent le service.</p>
+          <p class="en" lang="en">Feedback loops are the ceiling. Without them the agent codes blind. The run does npm run test and npm run typecheck, one type error, then 284 tests. He reviews the tests first, the code second. The front end, here, is barely tested: they are testing the service.</p>
+          <p>Il se connecte comme Emma Wilson, cours Introduction to TypeScript, leçon Error Handling in TypeScript. Une erreur SQLite : la table point_events manque. Il lance la migration. Il ne montre pas toute la réparation.</p>
+          <p class="en" lang="en">He logs in as Emma Wilson, course Introduction to TypeScript, lesson Error Handling in TypeScript. A SQLite error: the point_events table is missing. He starts the migration. He does not show the whole repair.</p>
+          <p>Il refuse d&#x27;automatiser l&#x27;idée, la QA, la recherche et le prototype. Le résultat n&#x27;a plus de goût, et ça devient du slop. La QA est l&#x27;endroit où le goût revient, et elle crée de nouvelles issues sur le Kanban.</p>
+          <p class="en" lang="en">He refuses to automate the idea, the QA, the research, and the prototype. The result has no taste, and it becomes slop. QA is where taste goes back into the codebase, and it creates new issues on the Kanban.</p>
+        <figure>
+          <img loading="lazy" src="Full%20Walkthrough%20Workflow%20for%20AI%20Coding%20%E2%80%94%20Matt%20Pocock.frames/frame-71-54.jpg" alt="Cadence : Emma Wilson, Error Handling in TypeScript." />
+          <figcaption>La leçon, au moment où ça casse.<span class="en" lang="en">The lesson, at the moment it breaks.</span></figcaption>
+        </figure>
+        <blockquote>without that, you just end up with slop.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">1:09:02</span> – <span class="stamp">1:14:03</span><a class="watch" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=4142s"><span class="fr">Voir à 1:09:02</span><span class="en">Watch at 1:09:02</span></a></div>
+          <p class="spoken">So, we have something to test. Issue number two is complete. Here&#x27;s what was done. This is kind of what it looks like when a Ralph loop completes is you end up with a little summary. Um and we have now something we can QA. Because we did the feedback loops because we did the trace bullets because we were uh said, &quot;Okay, give us something reviewable at the end of this.&quot; We can immediately go and QA it.</p>
+          <p class="spoken">Now, there&#x27;s nothing uh less exciting than watching someone else QA something. But, hopefully we can have a little play. Let&#x27;s just check that it uh works at all. In fact, before I go there, I just want to sort of work through what just happened. Which is we see that it&#x27;s created some stuff on the dashboard. And it then ran the feedback loops. So, it then ran the tests and the types. Now, TDD is obviously really important.</p>
+          <p class="spoken">And it&#x27;s really important because these feedback loops are essential to AI, essential to get AI to produce anything reasonable. Because without this, AI is totally coding blind, right? You have to have to um If if your code base doesn&#x27;t have feedback loops, you&#x27;re never ever ever going to get decent AI decent output out of AI. And often what you&#x27;ll find is that the quality of your feedback loops influences how good your AI can code, essentially. That is the ceiling. So, if you&#x27;re getting bad outputs from your AI, you often need to increase the quality of your feedback loops.</p>
+          <p class="spoken">We&#x27;ll talk about how to do that in a minute. Now, so it ran NPM run test, NPM run type check. It got one type error, and it needed to fix it with a nice bit of TypeScript magic. Very good. Yeah, type of level threshold number. Okay. Uh you see why I stopped teaching TypeScript cuz just AI knows everything now.</p>
+          <p class="spoken">Um So, and it ran the tests, and it passed, and it&#x27;s looking good. So, we now end up with 284 tests in this repo. Pretty good. I I do find uh front end really hard to test here. We&#x27;re essentially just testing the service. So, we&#x27;ve created a gamification service, if we look up here. And then we have a test for that service. You can see that the service and the test itself.</p>
+          <p class="spoken">Now, if I was doing code review here, I would then go to I would first go to review the tests, make sure the tests were testing reasonable things, and then go and kind of review the code itself just to make sure that it&#x27;s it&#x27;s not doing anything too crazy, right?</p>
+          <p class="spoken">The essential thing is I need to actually um look at the dashboard. I&#x27;m going to log in as a student. Oh, if it&#x27;ll let me. Maybe it won&#x27;t let me. Come on, son. There we go. Let&#x27;s log in as Emma Wilson.</p>
+          <p class="spoken">Head into courses. Uh let&#x27;s say I&#x27;ve got an introduction to TypeScript. Continue learning. Uh yes, I completed this lesson. And something went wrong. I imagine it&#x27;s because I don&#x27;t have Uh SQLite error. I don&#x27;t have the right table. So, I need a table point events. Point events is a strange table name. I&#x27;m not sure quite what it was thinking there. Uh let&#x27;s suspend. Let&#x27;s run uh NPM DB migrate.</p>
+          <p class="spoken">Push, I think. I can&#x27;t remember which one it was. But, you kind of get the idea, right? I I&#x27;m not going to subject you to uh watching me do QA because it&#x27;s so dull. Um but at this point, I would essentially go back in. I would um Let me open the project back up.</p>
+          <p class="spoken">Uh and I would This This is a crucial moment, um and it&#x27;s so important to um QA it manually here because QA Oh, dear, oh dear. What&#x27;s going wrong? There we go. QA is how I then um impose my uh opinions back onto the code base, how I impose my taste.</p>
+          <p class="spoken">What you&#x27;ll often find is that um there are teams out there who are trying to automate everything, like every part of this process. And they will tend to uh if you try to like automate the sort of creation of the idea, automate uh the QA, automate the research, automate the prototype, you end up with uh apps that I feel just lack taste and are bad.</p>
+          <p class="spoken">Maybe they just don&#x27;t work, or they they don&#x27;t even work as intended, or there&#x27;s just no You need a human touch when you&#x27;re building this stuff because without that, you just end up with slop. And we are not producing slop here. We&#x27;re trying to produce high-quality stuff, and so that&#x27;s what the QA is for.</p>
+          <p class="spoken">Mhm. So, I&#x27;m going to do two things in this final section. Which is I&#x27;m going to first tell you how to There&#x27;s probably a question in your mind here, which is let&#x27;s say I have a code base that I&#x27;m working on. And it&#x27;s a bad code base. It&#x27;s a code base that&#x27;s like really complicated, uh that AI just never does good work in, and maybe actually most humans that go into that code base don&#x27;t do good work.</p>
+          <p class="spoken">How what How do I improve that code base?</p>
+        </details>
+      </article>
+      <article class="point" id="p24">
+        <p class="num">24 · <a class="time" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=4596s">1:16:36</a></p>
+        <h3>La grille que l&#x27;agent produit seul.<span class="en-title" lang="en">The grid an unaided agent produces.</span></h3>
+          <p>John Ousterhout, The Philosophy of Software Design. Un mauvais dépôt, pour l&#x27;agent, c&#x27;est une grille de petites boîtes, des flèches de dépendance jaunes, trois boîtes entourées en rouge. Où poser la frontière de test : autour de chaque module, ou autour d&#x27;un groupe. Les mauvais tests, dit-il, ressemblent à ça. L&#x27;agent livré à lui-même produit cette grille.</p>
+          <p class="en" lang="en">John Ousterhout, The Philosophy of Software Design. A bad codebase, for the agent, is a grid of small boxes, yellow dependency arrows, three boxes outlined in red. Where to draw the test boundary: around each module, or around a group. Bad tests, he says, look like that. An agent left alone produces this grid.</p>
+        <figure>
+          <img loading="lazy" src="Full%20Walkthrough%20Workflow%20for%20AI%20Coding%20%E2%80%94%20Matt%20Pocock.frames/frame-76-36.jpg" alt="Grille de petits modules, flèches jaunes, trois boîtes en rouge." />
+          <figcaption>Le dépôt plat.<span class="en" lang="en">The shallow codebase.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">1:14:06</span> – <span class="stamp">1:16:36</span><a class="watch" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=4446s"><span class="fr">Voir à 1:14:06</span><span class="en">Watch at 1:14:06</span></a></div>
+          <p class="spoken">And the second thing is I&#x27;ll show you my setup for parallelization. So, let&#x27;s go with um bad code first. Now, where is it? Where&#x27;s the diagram? Here it is. In his book, um The Philosophy of Software Design, John Ousterhout talks about the ideal type of module. And let&#x27;s imagine that you have a code base that looks like this. Each of these uh blocks here are individual files.</p>
+          <p class="spoken">And these files export things from them. You know, they have um things that you pull from the files that you then use in other things. And so, you might have these weird dependencies where this file over here might rely on this file, or might rely on that file, for instance.</p>
+          <p class="spoken">Now, if these files are small and they don&#x27;t kind of ex- like export many things, then John Ousterhout would call these shallow modules, essentially. Where they&#x27;re not very um They kind of look like uh this, if I No, actually no. I can&#x27;t can&#x27;t make a good diagram of it.</p>
+          <p class="spoken">They&#x27;re essentially lots and lots of small chunks. Now, this is hard for the AI to navigate cuz it doesn&#x27;t really understand the dependencies between everything. It can&#x27;t work out where everything is. You know, it has to sort of manually track through the entire graph and go, &quot;Okay, this relies on this. This one relies on this one. This one relies on this one.&quot;</p>
+          <p class="spoken">And it&#x27;s then also hard to test this, as well, because where do you draw your test boundaries here? Do you test each module individually? Like just literally draw a test boundary No, don&#x27;t do that. Around this one? And then maybe another test boundary around the next one, and then the next one? Or should you sort of do big groups of it? Should you say, &quot;Okay, we&#x27;re going to test all of these related modules together, and just sort of, you know, hope and pray that they work.&quot;</p>
+          <p class="spoken">Now, [sighs] this means that if I think that bad tests mostly look like that, where the AI essentially tries to sort of wrap every tiny function in its own test boundary, and then just sort of test that those individually work. But, what that does is it means that when, let&#x27;s say, this module over here calls those two, so it depends on both of these, then this module might miss order the functions, or there might be sort of stuff inside that poor module that&#x27;s worth testing on its own.</p>
+          <p class="spoken">And if you then wrap this in a test boundary, what do you do? Do you mock the other two modules? How does that work? So, actually figuring out how to um build a code base that is easy to test is essential here. Because if our code base is easy to test, then our code our feedback loops are going to be better, and the AI is going to do better work in our code base. Does that make sense?</p>
+        </details>
+      </article>
+      <article class="point" id="p25">
+        <p class="num">25 · <a class="time" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=4668s">1:17:48</a></p>
+        <h3>Une frontière, un module.<span class="en-title" lang="en">One boundary, one module.</span></h3>
+          <p>Le bon dépôt a peu de grandes boîtes. Une interface petite, beaucoup de comportement dedans. La frontière de test, en pointillés rouges, entoure le module en haut à gauche, avec une flèche rouge vers le voisin. On ne mocke pas toute la grille. Il dit que la version plate est mauvaise, et que l&#x27;agent non surveillé y retourne.</p>
+          <p class="en" lang="en">A good codebase has a few large boxes. A small interface, a lot of behavior inside. The test boundary, a red dashed line, wraps the top-left module, with a red arrow to the box beside it. You do not mock the whole grid. He says the shallow version is bad, and that an unwatched agent goes back to it.</p>
+        <figure>
+          <img loading="lazy" src="Full%20Walkthrough%20Workflow%20for%20AI%20Coding%20%E2%80%94%20Matt%20Pocock.frames/frame-77-48.jpg" alt="Quelques grands modules, frontière de test en pointillés rouges." />
+          <figcaption>Le module profond, et son test.<span class="en" lang="en">The deep module, and its test.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">1:16:54</span> – <span class="stamp">1:18:21</span><a class="watch" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=4614s"><span class="fr">Voir à 1:16:54</span><span class="en">Watch at 1:16:54</span></a></div>
+          <p class="spoken">So, what does a good code base looks like look like? Well, not like that. It looks like this. Where you have what John Ousterhout calls deep modules. Modules that have a little interface on there that expose a small, simple interface that have a lot of functionality inside them. Now, what this means is that these are easy to test cuz you just Let&#x27;s say that there&#x27;s a dependency between this one and this one. My arrow working? Yeah, there we go.</p>
+          <p class="spoken">Then, what you do is you just wrap a big test boundary around that one module, around this one up here, and you&#x27;re going to catch a lot of good stuff. Because there&#x27;s lots of functionality that you&#x27;re testing, and really the caller, the person calling the module, is going to have a simple interface to work from. So, it&#x27;s not not too tricky. That makes sense? Deep modules versus shallow modules. This is good.</p>
+          <p class="spoken">This shallow version is bad. And what I find is that unaided um or if you don&#x27;t uh if you don&#x27;t watch AI carefully, it&#x27;s going to produce a code base that looks like this. So, you need to be really, really careful when you&#x27;re directing it. And that&#x27;s why, too, is that if we look inside the PRD, uh where is the PRD gone? It&#x27;s inside the issues. It&#x27;s inside the gamification system.</p>
+          <p class="spoken">Uh not found. Of course, it&#x27;s not. Here it is. Then I have uh inside here data model the modules. So, it&#x27;s specifically saying, &quot;Okay, this gamification service is a new deep module, which we&#x27;re going to test around. It&#x27;s going to have this particular interface. And it&#x27;s going to have um Okay, we&#x27;re modifying the progress service, too.</p>
+        </details>
+      </article>
+      <article class="point" id="p26">
+        <p class="num">26 · <a class="time" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=4827s">1:20:27</a></p>
+        <h3>Connaître la forme, pas chaque ligne.<span class="en-title" lang="en">Know the shape, not every line.</span></h3>
+          <p>Dans le PRD, le gamification service est un module profond neuf. Il liste aussi le progress service, la route des leçons, la route du dashboard. Mains levées : on travaille plus dur que jamais, et on connaît moins bien le dépôt. Les modules deviennent des boîtes grises. On conçoit l&#x27;interface, on délègue l&#x27;intérieur, on ne relit pas chaque ligne dedans.</p>
+          <p class="en" lang="en">In the PRD, the gamification service is a new deep module. He also lists the progress service, the lesson route, the dashboard route. Hands up: people are working harder than ever, and they know the codebase less well. Modules become gray boxes. You design the interface, you delegate the inside, you do not code-review every line in there.</p>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">1:18:46</span> – <span class="stamp">1:21:08</span><a class="watch" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=4726s"><span class="fr">Voir à 1:18:46</span><span class="en">Watch at 1:18:46</span></a></div>
+          <p class="spoken">We&#x27;re modifying the lesson route. We&#x27;re modifying the dashboard route, etc. So, it&#x27;s I&#x27;m being really specific about the modules that I&#x27;m editing, and I&#x27;m making sure that I keep that module map in my mind at all times, throughout the planning, and then throughout the implementation. Does that make sense?</p>
+          <p class="spoken">Very, very useful. It&#x27;s useful for one other reason, too. Not only does it make your app more testable, but you get to do a little mental trick. And I&#x27;m going to refill my water while you wait for what that is. Uh let me Let me get a question from you guys. So, raise your hands if you feel like Uh if you feel like you&#x27;re working harder than ever before with AI.</p>
+          <p class="spoken">Yeah. Uh raise your hands if you feel like you know your code base less well than you used to. Yeah. This is a real thing. Um because we&#x27;re moving fast, because we&#x27;re delegating more things, we end up losing a sense of our code base. And if we lose the sense of our code base, we&#x27;re not going to be able to improve it, and we&#x27;re essentially delegating the shape of it to AI.</p>
+          <p class="spoken">I [snorts] don&#x27;t think that&#x27;s good. But then how do we how do we make it so that we can move fast while still keeping enough space in our brains? I think that this is a way to do it. Because what you&#x27;re doing here is not only are you thinking about creating big shapes in your code base, big services. What I think you should do is design the interface for these modules, but then delegate the implementation.</p>
+          <p class="spoken">In other words, these modules can become like gray boxes, where you just need to know the shape of them, you need to know what they do, and it&#x27;s sort of how they behave, but you can delegate the implementation of those modules. I found this is really nice. I don&#x27;t necessarily need to code review everything inside that module. I don&#x27;t necessarily need to know everything of what it&#x27;s doing. I just need to know that it behaves a certain way under certain conditions, and that it does its thing.</p>
+          <p class="spoken">So, it&#x27;s kind of like okay, I&#x27;ve got a big overview of my code base, and I understand kind of the shapes inside it, understand what the interfaces all do, but I can delegate what&#x27;s inside. I found that has been a really nice way to retain my sense of the code base while preserving my sanity.</p>
+          <p class="spoken">Make sense?</p>
+        </details>
+      </article>
+      <article class="point" id="p27">
+        <p class="num">27 · <a class="time" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=4883s">1:21:23</a></p>
+        <h3>S&#x27;il ne fallait en garder qu&#x27;une.<span class="en-title" lang="en">If you keep one skill.</span></h3>
+          <p>La skill s&#x27;appelle improve-codebase-architecture. Il la lance. Elle scanne le dépôt. Pendant qu&#x27;elle tourne, il raconte un éditeur vidéo dans le navigateur, enveloppé en un seul module profond via une union discriminée. Le jour et la nuit, dit-il. Le résultat chiffré arrive plus tard, quand il y revient. S&#x27;il ne fallait retenir qu&#x27;une chose de l&#x27;outillage, ce serait cette skill. L&#x27;autre takeaway, les vieux livres, il le dira à la fin.</p>
+          <p class="en" lang="en">The skill is called improve-codebase-architecture. He runs it. It scans the codebase. While it runs, he tells a story about a browser video editor wrapped as one deep module through a discriminated union. Night and day, he says. The numbered result comes later, when he goes back to it. If you take one thing from the tooling, it is this skill. The other takeaway, the old books, he saves for the end.</p>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">1:21:12</span> – <span class="stamp">1:23:28</span><a class="watch" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=4872s"><span class="fr">Voir à 1:21:12</span><span class="en">Watch at 1:21:12</span></a></div>
+          <p class="spoken">And so, you might ask, how do I take a code base that looks like this and then turn it into a code base that looks like this? How do I deepen the modules? Well, we have Hopefully, it&#x27;s in here. Pretty sure it is. We have a skill. And that skill is called improve code base architecture. Nice and direct. Uh let&#x27;s run it. What this skill is going to do is it&#x27;s essentially just going to do it a scan of our code base and looking for what&#x27;s available here. And feel free to run this yourself if you&#x27;re um uh running the exercises. And it&#x27;s exploring the architecture, exploring um essentially how to work within this code base, and it&#x27;s going to attempt to uh find places to deepen the modules.</p>
+          <p class="spoken">Pretty simple. One really cool um thing that it found here is part of my uh part of my course video manager app is a video editor. A video editor built in the browser, which is really hardcore. Uh it&#x27;s a decent bit of engineering. And I wanted a way that I could wrap the entire front end all the way to the back end in like a single big module, so that I could test the fact that I press something on the front end and it goes all the way to the back end. And so, I found a way essentially by using a kind of discriminated union between the two types here by sort of I was able to use this uh skill to essentially have a huge great big module that just tested from the outside, it was testable from the outside, this video editor infrastructure.</p>
+          <p class="spoken">And it meant that AI could see the entire flow, could act on the entire flow, and test on the entire flow. And honestly, it was just night and day in terms of the uh ability of AI to actually make changes, cuz AI working on a video editor is pretty brutal if you don&#x27;t give it good tests. So, that is Honestly, I If you take one thing away from today, just try running this skill on your repo and see what happens.</p>
+          <p class="spoken">Let&#x27;s go to Slido. Let&#x27;s ask a check a couple of questions as well this is running. So, let&#x27;s see. Have you tried Claude&#x27;s auto mode with Claude enable auto mode? That way you can avoid many of the obvious permission checks. We&#x27;ll talk about permission checks in a second. Do I keep the markdown plans and issues for later reference? Okay.</p>
+        </details>
+      </article>
+      <article class="point" id="p28">
+        <p class="num">28 · <a class="time" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=5068s">1:24:28</a></p>
+        <h3>Il jette le PRD.<span class="en-title" lang="en">He throws the PRD away.</span></h3>
+          <p>Garder les plans ? Un mois plus tard, le code a tellement bougé que le PRD est méconnaissable. Il ne le garde pas dans le dépôt. Les issues GitHub fermées restent récupérables, marquées faites. BEADS, de Steve, il ne l&#x27;a pas testé. Écraser les migrations de base, il ne sait pas. Il ne pense pas qu&#x27;une heure à polir le PRD vaille le coup. Le travail est dans la QA et le grill.</p>
+          <p class="en" lang="en">Keep the plans? A month later the code has moved so much that the PRD is unrecognizable. He does not keep it in the repo. Closed GitHub issues can still be fetched, marked done. BEADS, from Steve, he has not tested. Squashing database migrations, he does not know. He does not think an hour polishing the PRD is worth it. The work is in the QA and the grill.</p>
+          <p>CLAUDE.md, il s&#x27;en sert à peine. L&#x27;ancien conseil, sacrifier la grammaire pour la concision, servait quand il lisait encore les plans. Il ne les lit plus.</p>
+          <p class="en" lang="en">CLAUDE.md, he barely uses it. The old tip, sacrifice grammar for concision, was for when he still read the plans. He does not read them anymore.</p>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">1:23:29</span> – <span class="stamp">1:27:40</span><a class="watch" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=5009s"><span class="fr">Voir à 1:23:29</span><span class="en">Watch at 1:23:29</span></a></div>
+          <p class="spoken">This is a great question. So, let&#x27;s say that you uh have a great idea, you turn it into a PRD, raise and you then implement that PRD, and the PRD is essentially done. Raise your hand if you keep that information in the repo, so you turn it into a markdown file. Raise your hand if you want to keep that around.</p>
+          <p class="spoken">Cool. Okay. And raise your hand if you if you don&#x27;t want to keep it around. If you want to get rid of it as soon as possible. Yeah, this is I think an a question that doesn&#x27;t have a clear answer. What I&#x27;m really scared of with any documentation decision is that let&#x27;s say that we have a PRD for this gamification system, we keep it in the repo.</p>
+          <p class="spoken">We go on, go on, go on. Let&#x27;s say a month later, we want some edits to the gamification system. And we go in with Claude, and it finds this old PRD and says, yes, I found the original documentation for the PRD system.</p>
+          <p class="spoken">Well, it turns out that the actual code has changed so much from the original PRD that it&#x27;s almost unrecognizable. The names of things have changed, the um file structure has changed, even the requirements may have changed. We might have actually tested it with users. This is doc rot, where the documentation for something is rotting away in your repo and influencing Claude badly. Or Claude, agents badly.</p>
+          <p class="spoken">So, I tend to not keep it around. I tend to get rid of it. And for me, because my setup uses GitHub issues, I just mark it as closed. It can fetch it if it wants to, but it&#x27;s got a visual indicator that it&#x27;s done. So, I tend to prefer ditching these.</p>
+          <p class="spoken">Thoughts on the BEADS framework from Steve. Uh I&#x27;ve not tested it, but it seems like sort of um another way to manage Kanban boards and issues. Seems uh very good, but I&#x27;ve not tried it. Um [clears throat] Uh let me just quickly check the uh setup here. Let&#x27;s take a couple of questions from the room. Anybody got any questions at this point about anything that we&#x27;ve covered so far, especially this last bit? Yes.</p>
+          <p class="spoken">I thought it was interesting your answer about like the markdown files that you delete because they create like doc rot. How about migrations? Like with migration files, would you also squash them after that? Like database migrations? Yeah. I don&#x27;t know. I hope that answers your question. I&#x27;m so sorry. No, no. I think database migrations are a different thing because you have a sort of running record of exactly what changed, and it&#x27;s more deterministic. And I think Yeah, it&#x27;s an interesting analogy. I&#x27;m not sure. Let&#x27;s talk about it afterwards. That&#x27;s a good way of saying I&#x27;ve no idea.</p>
+          <p class="spoken">Yeah. Yeah. So, you mentioned that you don&#x27;t delete the PRD. You mentioned you don&#x27;t review the PRD once it&#x27;s done. Sorry, guys. Um I&#x27;m just trying to listen to this guy&#x27;s question. Have you considered uh using a deep think like ChatGPT or something to tell it, &quot;Look at this PRD and tell me if it It takes about an hour.</p>
+          <p class="spoken">Yeah, the question The question here is um should I um in the sort of early planning stage be trying to optimize the plan? This is something I actually see a lot of people doing, and it&#x27;s a really good um idea. So, when you Let&#x27;s go back to the phases. So, let&#x27;s say that you have all of these phases here.</p>
+          <p class="spoken">And you uh you get to the point where you&#x27;ve sort of figured out everything with the LLM, you understand where you&#x27;re going, you&#x27;ve created this sort of uh journey destination documents here. How do you then uh Like should you then try to optimize and optimize and optimize that PRD until it&#x27;s the perfect PRD you can possibly imagine?</p>
+          <p class="spoken">I don&#x27;t think there&#x27;s a lot of value in that. Because I think the journey is really just sort of a hint of where you want to go, and the place that you need to be putting the work is in QA.</p>
+          <p class="spoken">And you can sort of do that AFK, I suppose, but in my experience, you&#x27;re not going to get a lot of juice out of it. Like it&#x27;s the The thing that really matters is getting alignment with the AI, which is you do in the grilling session initially.</p>
+          <p class="spoken">Let&#x27;s have one more question. Anyone got any more? Yeah. How do you get in in your workflow to get it to code the way you want it to code it so by the time you get to code review, it&#x27;s at least familiar, it uses the libraries you wanted to use, Yeah. Um we had this question before, actually, which was like uh how do you uh enforce your coding standards on the agents, essentially? How do you get it to code how you want it to code?</p>
+        </details>
+      </article>
+      <article class="point" id="p29">
+        <p class="num">29 · <a class="time" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=5376s">1:29:36</a></p>
+        <h3>Pousser au relecteur, tirer pour l&#x27;auteur.<span class="en-title" lang="en">Push to the reviewer, pull for the author.</span></h3>
+          <p>Deux façons de faire entrer une consigne. Push : elle est toujours là, CLAUDE.md, « talk like a pirate ». Pull : une skill, avec une description, que le modèle va chercher. Le carton fini oppose Reviewer / Push et Implementer / Pull. Les standards de code : en pull pour celui qui implémente, en push pour celui qui relit, pour qu&#x27;il ait les deux contextes.</p>
+          <p class="en" lang="en">Two ways to get an instruction in. Push: it is always there, CLAUDE.md, &quot;talk like a pirate&quot;. Pull: a skill, with a description, that the model goes and fetches. The finished card sets Reviewer / Push against Implementer / Pull. Coding standards: pull for the one who implements, push for the one who reviews, so the reviewer has both contexts.</p>
+        <figure>
+          <img loading="lazy" src="Full%20Walkthrough%20Workflow%20for%20AI%20Coding%20%E2%80%94%20Matt%20Pocock.frames/frame-89-36.jpg" alt="Reviewer / Push en face de Implementer / Pull." />
+          <figcaption>Qui reçoit la consigne, et comment.<span class="en" lang="en">Who receives the instruction, and how.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">1:28:02</span> – <span class="stamp">1:29:31</span><a class="watch" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=5282s"><span class="fr">Voir à 1:28:02</span><span class="en">Watch at 1:28:02</span></a></div>
+          <p class="spoken">Now, there&#x27;s essentially two different ways of doing it. Um you&#x27;ve got I don&#x27;t know. Come on. Push. And you&#x27;ve got pull. What do I mean mean by push and pull? Um Push is where you push instructions to the LLM. So, you say, okay, if you put something in Claude.md, uh talk like a pirate, that instruction is always going to be sent to the agent, right? So, that is a push, actually. You&#x27;re pushing tokens to it. Pull is where you give the agent an opportunity to pull more information.</p>
+          <p class="spoken">And that&#x27;s for instance like skills. So, a skill is something that can sit in the repo, and it has a little description header that says, okay, agent, you may pull this when you want to. My thinking, my current thinking about code review and about coding standards looks like this. When you have an implementer, What&#x27;s going on? There we go.</p>
+          <p class="spoken">Implementer. I&#x27;m going to make this less red in a second. Um then you want the coding standards to be available via pull. If it has a question, you want it to be able to sort of answer it. But if you then have an automated reviewer afterwards, then you want it to push. You want to push that information to the reviewer. You want to say, &quot;These are our coding standards. Um make sure that this code um follows them.&quot;</p>
+          <p class="spoken">So if you have skills for instance, then you want to push that stuff to the reviewer so the reviewer has both the code that&#x27;s written and the coding standards to compare to. Hopefully that answers your question. I can show you an automated version of this as well actually. Um Yeah, let&#x27;s do that now just while it&#x27;s fresh in my mind. I recently um spent uh maybe a week or so uh building this thing called Sandcastle.</p>
+        </details>
+      </article>
+      <article class="point" id="p30">
+        <p class="num">30 · <a class="time" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=5412s">1:30:12</a></p>
+        <h3>Un bac par issue.<span class="en-title" lang="en">A sandbox per issue.</span></h3>
+          <p>Sandcastle, il l&#x27;a écrit parce que les options AFK ne lui allaient pas. Le README, licence MIT, se lance avec npx tsx .sandcastle/main.ts. Le code importe run et claudeCode depuis @ai-hero/sandcastle, agent claude-opus-4-6, promptFile .sandcastle/prompt.md.</p>
+          <p class="en" lang="en">Sandcastle, he wrote it because the AFK options did not suit him. The README, MIT license, starts with npx tsx .sandcastle/main.ts. The code imports run and claudeCode from @ai-hero/sandcastle, agent claude-opus-4-6, promptFile .sandcastle/prompt.md.</p>
+          <p>À voix : un planner choisit des issues parallèles sur le graphe de blocage du Kanban. Chaque issue a un sandbox, un worktree. Un implémenteur, puis une revue des commits, puis un agent de merge. Il dit utiliser Sonnet pour implémenter et Opus pour relire, parce que la revue a besoin de la zone intelligente.</p>
+          <p class="en" lang="en">Out loud: a planner picks parallel issues from the Kanban blocking graph. Each issue gets a sandbox, a worktree. An implementer, then a review of the commits, then a merger agent. He says he uses Sonnet to implement and Opus to review, because the review needs the smart zone.</p>
+        <figure>
+          <img loading="lazy" src="Full%20Walkthrough%20Workflow%20for%20AI%20Coding%20%E2%80%94%20Matt%20Pocock.frames/frame-90-12.jpg" alt="README Sandcastle : npx tsx .sandcastle/main.ts, @ai-hero/sandcastle." />
+          <figcaption>Le README, pas le schéma d&#x27;architecture.<span class="en" lang="en">The README, not an architecture diagram.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">1:29:58</span> – <span class="stamp">1:32:15</span><a class="watch" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=5398s"><span class="fr">Voir à 1:29:58</span><span class="en">Watch at 1:29:58</span></a></div>
+          <p class="spoken">And Sandcastle is a I was sort of unhappy with the options out there for um running agents AFK. And what this does is it&#x27;s essentially a TypeScript library for running these loops. So you have uh a run function that creates a work tree, um sandboxes it in a Docker container, and then allows you to run a prompt inside that.</p>
+          <p class="spoken">And in that work tree then, it&#x27;s just a Git branch and you have that code and you can then merge it later. If I open up um there are some really really nice ways of viewing this and it essentially allows you to run these kind of automated loops and allows you to parallelize across multiple different agents really simply. So I&#x27;ll go into my Sandcastle file, go into main.ts here. And let&#x27;s just walk through this.</p>
+          <p class="spoken">So this is kind of like I showed you um a sort of version of the Ralph loop earlier. This is where we take it from sequential into parallel. We have here first of all a planner that takes in it&#x27;s has a plan prompt here that looks at the backlog and chooses a certain number of issues to work on in parallel. Remember I showed you that Kanban board where it had all the blocking relationships? It works out all the phases. So this one will say okay, uh let&#x27;s say we have uh you can ignore all this glue code here. This is essentially just a set of issues, GitHub issues with a title and with a a branch for you to work on.</p>
+          <p class="spoken">And then for each issue, we create a sandbox and then we run an implementer in that sandbox passing in the issue number, issue title, and the branch. This is like the loop that we ran just before. Then if it created some commits, we then review those commits. This is essentially the loop.</p>
+          <p class="spoken">What do we do with those commits? We pass those into a merger agent. Which takes in a merge prompt, takes in the branches that were created, takes in the issues, and it just merges them in. If there are any issues with the merge, you know, with the types and tests and that kind of thing, it solves them. And this has been my uh flow for quite a while now for working on most projects.</p>
+          <p class="spoken">It works super super well. And uh yeah, I recommend you check out Sandcastle if you want to sort of learn more. And to answer your question properly is that in the reviewer uh I would push the coding standards. In the implementer, I would allow it to pull. And I&#x27;m actually using uh Sonnet for implementation and Opus for um reviewing cuz I consider reviewing sort of I need I need the smarts then.</p>
+        </details>
+      </article>
+      <article class="point" id="p31">
+        <p class="num">31 · <a class="time" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=5592s">1:33:12</a></p>
+        <h3>Le plus gros trou.<span class="en-title" lang="en">The biggest gap.</span></h3>
+          <p>Il revient sur la skill. L&#x27;écran titre Deepening Candidates. 1. Quiz Scoring + Gamification Consolidation : regrouper quizScoringService, gamificationService et la complétion de leçon dans les routes. quizScoringService mélange du SQLite brut et Drizzle. Il a zéro test, « the biggest gap ». gamificationService.test.ts fait 136 lignes. 2. Reordering Logic Extraction, lessonService lignes 112-182, moduleService lignes 82-152. Il dit que les arguments de couplage et une catégorie de dépendance sont là aussi.</p>
+          <p class="en" lang="en">He goes back to the skill. The screen is titled Deepening Candidates. 1. Quiz Scoring + Gamification Consolidation: cluster quizScoringService, gamificationService, and lesson completion in the routes. quizScoringService mixes raw SQLite with Drizzle. It has zero tests, &quot;the biggest gap&quot;. gamificationService.test.ts is 136 lines. 2. Reordering Logic Extraction, lessonService lines 112-182, moduleService lines 82-152. He says the coupling arguments and a dependency category are on there too.</p>
+        <figure>
+          <img loading="lazy" src="Full%20Walkthrough%20Workflow%20for%20AI%20Coding%20%E2%80%94%20Matt%20Pocock.frames/frame-93-12.jpg" alt="Deepening Candidates : quizScoringService, zéro test, le plus gros trou." />
+          <figcaption>Ce que la skill remonte.<span class="en" lang="en">What the skill comes back with.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">1:32:44</span> – <span class="stamp">1:33:46</span><a class="watch" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=5564s"><span class="fr">Voir à 1:32:44</span><span class="en">Watch at 1:32:44</span></a></div>
+          <p class="spoken">Any question Actually, let me uh before we do more questions, let&#x27;s go back here. Okay, where are we at? Okay. We sort of zooming everywhere in this uh talk because I&#x27;m kind of having to run things in parallel. So let&#x27;s go back to the improve code base architecture. It has finally finished running and it&#x27;s found a bunch of architectural improvement candidates. So it&#x27;s got essentially a cluster of different modules that are all kind of related that could probably be tested as a unit. Got number one, the quiz scoring service. There&#x27;s some reordering logic extraction as well.</p>
+          <p class="spoken">It has arguments for why they&#x27;re coupled and it has a dependency category as well. So local substitutable in SQL light within memory test DB. Quiz scoring service just currently has zero tests. This is the biggest gap. So this is what it looks like when we come back of uh improve code base architecture.</p>
+          <p class="spoken">Okay. So we have nominally kind of 17 minutes left. I don&#x27;t know about you guys, but I&#x27;m knackered. [laughter] Um I want to [clears throat] Let me let me kind of sum up for you. Cuz I think we&#x27;re sort of reaching the end of our stamina. I&#x27;m going to be available for the full time if you want to um come and ask me questions. Um I might do one more check of the slide over, but let&#x27;s kind of sum up where we&#x27;ve got to. So this is essentially the flow.</p>
+        </details>
+      </article>
+      <article class="point" id="p32">
+        <p class="num">32 · <a class="time" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=5649s">1:34:09</a></p>
+        <h3>Ce n&#x27;est pas un compilateur.<span class="en-title" lang="en">This is not a compiler.</span></h3>
+          <p>Il est épuisé, il reste nominalement dix-sept minutes, il conclut. Tout du long, garder en tête la forme du dépôt. Ce n&#x27;est pas un compilateur de spec vers le code. On grille pour s&#x27;aligner. On ne surinvestit pas le PRD. On le tourne en issues parallélisables. On implémente. On QA et on relit dur. La QA ajoute des issues. Puis on partage avec l&#x27;équipe. La carte des sept cases réapparaît. C&#x27;est la même que tout à l&#x27;heure. Elle n&#x27;est pas remise.</p>
+          <p class="en" lang="en">He is worn out, seventeen minutes nominally left, and he sums up. The whole way through, bear the shape of the codebase in mind. This is not a spec-to-code compiler. Grill until you are aligned. Do not over-index the PRD. Turn it into parallelizable issues. Implement. QA and code-review hard. QA adds issues. Then share it with the team. The seven-box map comes back. It is the same one as before. It is not embedded again.</p>
+          <p>S&#x27;il ne fallait acheter qu&#x27;une chose : les vieux livres d&#x27;avant l&#x27;IA. The Pragmatic Programmer, Brooks, Ousterhout. Il dit avoir trouvé quelque chose d&#x27;utile sur chaque page. Merci pour la chaleur. Applaudissements.</p>
+          <p class="en" lang="en">If you buy one thing: the old pre-AI books. The Pragmatic Programmer, Brooks, Ousterhout. He says he found something useful on every page. Thanks for the heat. Applause.</p>
+        <blockquote>This is not a spec to code compiler.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">His words</span></summary>
+          <div class="range"><span class="stamp">1:34:09</span> – <span class="stamp">1:36:10</span><a class="watch" href="https://www.youtube.com/watch?v=-QFHIoCo-Ko&amp;t=5649s"><span class="fr">Voir à 1:34:09</span><span class="en">Watch at 1:34:09</span></a></div>
+          <p class="spoken">Where throughout this whole process, we&#x27;re bearing in mind the shape of our code base. This is not a spec to code compiler. This is not an AI that&#x27;s sort of just like churning out code. We are being very intentional with the kind of modules and the shape of the code base that we want. We are making sure that we are as aligned as possible by using the grilling session, by really hammering out our idea. We&#x27;re not over indexing into the PRD, we&#x27;re not trying to read every part of it. We&#x27;re not thinking too much about it even. We&#x27;re then just turning that into a set of parallelizable issues which can be worked on by agents in parallel.</p>
+          <p class="spoken">We implement it and we QA and code review the hell out of it and then keep going back to that implementation. One thing I didn&#x27;t really mention is that in the QA phase what the QA phase is for is creating more issues for that Kanban board.</p>
+          <p class="spoken">So while it&#x27;s implementing even, you can be QAing the stuff and going back, adding more issues. And the Kanban board just allows you to add blocking issues kind of um sort of infinitely really. And then once that&#x27;s all done, once you&#x27;ve got code that you&#x27;re happy with, once you&#x27;ve got work that you&#x27;re happy with, then you can share it with your team and you can get a full review.</p>
+          <p class="spoken">So this is kind of like once you get here, this is kind of one developer or maybe a couple of developers sort of um managing this and then it&#x27;s kind of up to you to figure out how to merge it back in. [sighs] Of course all of this can be customized by you. This is just something that I have found works. I&#x27;m not trying to like sell you on a kind of approach here. What I recommend if you take one thing away from this session is that you should head back, you should head to Amazon and just buy a ton of those old books because I mean, I just found it so enlightening reading them. Uh you know, pre-AI writing is always like a a really fun to read anyway.</p>
+          <p class="spoken">And I just on every single page I found that there was something useful and something interesting to to read. So thank you so much. Thank you for putting up with the heat. Um hopefully your body temperatures will reset soon. Uh thank you very much.</p>
+          <p class="spoken">[applause] [music]</p>
+        </details>
+      </article>
+
+      <section class="questions" id="questions">
+        <h2>Questions ouvertes<span class="en-title" lang="en">Open questions</span></h2>
+        <ol>
+          <li><p>Une boucle peut poser quatre issues d&#x27;un coup. Comment une équipe les relit-elle ? Il dit qu&#x27;il ne sait pas, et qu&#x27;une pile de pull requests ne le rassure pas.</p><p class="en" lang="en">One loop can land four issues at once. How should a team review them? He says he does not know, and that a stack of pull requests does not reassure him.</p></li>
+          <li><p>Il jette le PRD et garde les issues fermées. Est-ce que ça suffit quand le code a dérivé, un mois plus tard, au point que le document d&#x27;origine est méconnaissable ?</p><p class="en" lang="en">He throws the PRD away and keeps the closed issues. Is that enough once the code has drifted, a month later, to the point that the original document is unrecognizable?</p></li>
+          <li><p>La QA doit rester humaine, et Sandcastle envoie les commits à un agent de merge. Qu&#x27;est-ce qui empêche le merge tant qu&#x27;un humain n&#x27;a pas goûté le résultat ?</p><p class="en" lang="en">QA is supposed to stay human, and Sandcastle passes the commits to a merger agent. What holds the merge until a human has tasted the result?</p></li>
+        </ol>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <p>Matt Pocock · AI Code Summit · 24 avril 2026 · <a href="https://www.youtube.com/watch?v=-QFHIoCo-Ko"><span class="fr">voir la vidéo</span><span class="en">watch the talk</span></a></p>
+  </footer>
+
+<dialog class="player" id="player">
+    <button type="button" class="player-close" id="player-close"><span class="fr">Fermer</span><span class="en">Close</span></button>
+    <div class="player-frame">
+      <iframe id="player-frame" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+    </div>
+  </dialog>
+
+  <div class="lightbox" id="lightbox" hidden>
+    <button type="button" id="lightbox-close"><span class="fr">Fermer</span><span class="en">Close</span></button>
+    <img alt="" id="lightbox-img" />
+  </div>
+  <script>
+    const root = document.documentElement;
+    const nav = document.querySelector(".rail");
+    const langButtons = [...document.querySelectorAll(".lang-switch button")];
+    const applyLang = (lang, persist) => {
+      root.dataset.lang = lang;
+      root.lang = lang;
+      if (nav) nav.setAttribute("aria-label", lang === "en" ? "Contents" : "Sommaire");
+      for (const button of langButtons) {
+        button.setAttribute("aria-pressed", button.dataset.lang === lang ? "true" : "false");
+      }
+      if (persist) {
+        try { localStorage.setItem("digest-lang-choice", lang); } catch (error) { /* private mode */ }
+      }
+    };
+    applyLang(root.dataset.lang === "en" ? "en" : "fr", false);
+    for (const button of langButtons) {
+      button.addEventListener("click", () => applyLang(button.dataset.lang, true));
+    }
+
+    const bar = document.getElementById("progress");
+    const onScroll = () => {
+      const height = document.documentElement.scrollHeight - innerHeight;
+      bar.style.transform = "scaleX(" + (height > 0 ? scrollY / height : 0) + ")";
+    };
+    addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    const links = [...document.querySelectorAll(".rail a")];
+    const sections = links.map((link) => document.querySelector(link.getAttribute("href"))).filter(Boolean);
+    const mark = () => {
+      let current = sections[0];
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top < 140) current = section;
+      }
+      for (const link of links) {
+        if (link.getAttribute("href") === "#" + current.id) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      }
+    };
+    addEventListener("scroll", mark, { passive: true });
+    mark();
+
+    const box = document.getElementById("lightbox");
+    const shot = document.getElementById("lightbox-img");
+    const close = () => { box.classList.remove("open"); box.hidden = true; shot.src = ""; };
+    document.getElementById("lightbox-close").addEventListener("click", close);
+    box.addEventListener("click", (event) => { if (event.target === box) close(); });
+    addEventListener("keydown", (event) => { if (event.key === "Escape") close(); });
+    for (const image of document.querySelectorAll("figure img")) {
+      image.addEventListener("click", () => {
+        shot.src = image.src;
+        shot.alt = image.alt;
+        box.hidden = false;
+        box.classList.add("open");
+      });
+    }
+
+    const player = document.getElementById("player");
+    const frame = document.getElementById("player-frame");
+    let playerStart = 0;
+    const playerSrc = (start) => {
+      const lang = document.documentElement.lang === "en" ? "en" : "fr";
+      return "https://www.youtube.com/embed/-QFHIoCo-Ko?start=" + start + "&autoplay=1&rel=0&hl=" + lang;
+    };
+    const closePlayer = () => {
+      if (player.open) player.close();
+      frame.src = "";
+    };
+    document.getElementById("player-close").addEventListener("click", closePlayer);
+    player.addEventListener("click", (event) => {
+      const rect = player.getBoundingClientRect();
+      const inside = event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
+      if (!inside) closePlayer();
+    });
+    player.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      closePlayer();
+    });
+    for (const link of document.querySelectorAll("a.watch")) {
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        playerStart = parseInt(new URL(link.href).searchParams.get("t"), 10) || 0;
+        frame.src = playerSrc(playerStart);
+        player.showModal();
+      });
+    }
+    for (const button of langButtons) {
+      button.addEventListener("click", () => {
+        if (player.open) frame.src = playerSrc(playerStart);
+      });
+    }
+  </script>
+</body>
+</html>
+
