@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="fr" data-lang="fr">
+<head>
+  <script>
+    (function () {
+      var lang = "fr";
+      try {
+        var saved = localStorage.getItem("digest-lang-choice");
+        if (saved === "en" || saved === "fr") lang = saved;
+        else {
+          var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "fr"];
+          for (var i = 0; i < list.length; i++) {
+            var code = String(list[i] || "").toLowerCase().split("-")[0];
+            if (code === "en" || code === "fr") { lang = code; break; }
+          }
+        }
+      } catch (e) {}
+      document.documentElement.lang = lang;
+      document.documentElement.dataset.lang = lang;
+    })();
+  </script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tout code est du slop, sauf le mien — Lauren Tan à l'AI Code Summit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,620&family=Figtree:ital,wght@0,400;0,560;0,650;1,460&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #f4f0e8;
+      --sheet: #fffdf9;
+      --ink: #1c1915;
+      --soft: #4a453c;
+      --muted: #6f685e;
+      --line: #e4dcd0;
+      --copper: #8d3d16;
+      --copper-soft: #f6e6da;
+      --night: #12151c;
+      --night-ink: #f6f1e8;
+      --night-muted: #c9c0b3;
+      --display: "Fraunces", "Iowan Old Style", Palatino, Georgia, serif;
+      --sans: "Figtree", "Avenir Next", "Segoe UI", sans-serif;
+      --rail: 15.5rem;
+      --measure: 42rem;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 1.0625rem;
+      line-height: 1.6;
+    }
+    a { color: inherit; }
+    .progress {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 3px;
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      background: var(--copper);
+      z-index: 20;
+    }
+    .hero {
+      background: var(--paper);
+    }
+    .hero img {
+      display: block;
+      width: 100%;
+      height: min(62vh, 640px);
+      object-fit: cover;
+      object-position: 68% 42%;
+    }
+    .hero-copy {
+      width: min(76rem, calc(100% - 2.5rem));
+      margin: 0 auto;
+      padding: 2.2rem 0 0.2rem;
+      color: var(--ink);
+    }
+    .kicker {
+      margin: 0 0 0.7rem;
+      font-size: 0.78rem;
+      font-weight: 650;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--copper);
+    }
+    h1 {
+      margin: 0;
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(3rem, 7vw, 5.4rem);
+      line-height: 0.94;
+      letter-spacing: -0.035em;
+    }
+    .subtitle {
+      margin: 0.85rem 0 0;
+      max-width: 34rem;
+      font-family: var(--display);
+      font-size: clamp(1.25rem, 2vw, 1.65rem);
+      font-weight: 500;
+      line-height: 1.25;
+    }
+    .byline {
+      margin: 1rem 0 0;
+      max-width: 40rem;
+      color: var(--soft);
+    }
+    .links { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.3rem; }
+    .links a {
+      text-decoration: none;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.92rem;
+      background: var(--sheet);
+    }
+    .links a:hover { border-color: var(--copper); }
+    .layout {
+      width: min(76rem, calc(100% - 2.5rem));
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: var(--rail) minmax(0, 1fr);
+      gap: 3rem;
+      padding: 3rem 0 5rem;
+    }
+    .rail {
+      position: sticky;
+      top: 1.4rem;
+      align-self: start;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      max-height: calc(100vh - 2rem);
+      overflow: auto;
+      padding-right: 0.4rem;
+    }
+    .rail a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.92rem;
+      padding: 0.28rem 0;
+      border-left: 2px solid transparent;
+      padding-left: 0.7rem;
+    }
+    .rail a[aria-current="true"] {
+      color: var(--ink);
+      border-left-color: var(--copper);
+    }
+    .rail .group {
+      margin: 0.85rem 0 0.2rem;
+      padding-left: 0.7rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    main { min-width: 0; }
+    .story {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 2rem;
+      align-items: end;
+      padding-bottom: 2.5rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .story h2, .brief h2, .questions h2 {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin: 0 0 1rem;
+    }
+    .time {
+      color: var(--copper);
+      font-weight: 650;
+      text-decoration: none;
+      font-size: 0.92rem;
+    }
+    .time:hover { text-decoration: underline; }
+    .pull {
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      font-weight: 500;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+    }
+    .brief { padding: 2.6rem 0; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.8rem;
+      margin: 0 0 1.6rem;
+      padding: 0;
+      list-style: none;
+    }
+    .stats li {
+      background: var(--sheet);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      padding: 0.9rem 0.85rem 0.8rem;
+    }
+    .stats strong {
+      display: block;
+      font-family: var(--display);
+      font-size: 1.7rem;
+      font-weight: 560;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .stats span { display: block; margin-top: 0.4rem; color: var(--muted); font-size: 0.86rem; }
+    .brief ol, .questions ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.85rem; }
+    .brief li, .questions li {
+      background: var(--sheet);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      padding: 1rem 1.1rem;
+    }
+    .point {
+      padding: 2.4rem 0;
+      border-top: 1px solid var(--line);
+    }
+    .point h3 {
+      font-family: var(--display);
+      font-weight: 500;
+      font-size: clamp(1.6rem, 3vw, 2.15rem);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin: 0.35rem 0 0.8rem;
+    }
+    .num {
+      font-variant-numeric: tabular-nums;
+      color: var(--copper);
+      font-weight: 650;
+      font-size: 0.86rem;
+      letter-spacing: 0.08em;
+    }
+    p { margin: 0 0 0.9rem; max-width: var(--measure); }
+    .brief li p, .questions li p { margin: 0; max-width: none; }
+    .lang-switch {
+      position: fixed;
+      top: 0.85rem;
+      right: 1rem;
+      z-index: 25;
+      display: flex;
+      gap: 0.15rem;
+      padding: 0.2rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--sheet);
+      box-shadow: 0 8px 24px rgba(28, 25, 21, 0.08);
+    }
+    .lang-switch button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 650;
+      padding: 0.38rem 0.8rem;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lang-switch button[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--paper);
+    }
+    html[data-lang="fr"] .en,
+    html[data-lang="fr"] .en-title { display: none !important; }
+    html[data-lang="en"] .fr { display: none; }
+    html[data-lang="en"] main p:not(.en):not(.num):not(.spoken) { display: none; }
+    .passage { margin-top: 1.35rem; max-width: var(--measure); }
+    .passage summary {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.65rem;
+      cursor: pointer;
+      list-style: none;
+      color: var(--copper);
+      font-weight: 650;
+      font-size: 0.92rem;
+    }
+    .passage summary::-webkit-details-marker { display: none; }
+    .passage summary::before {
+      content: "";
+      width: 0.42rem;
+      height: 0.42rem;
+      border-right: 1.5px solid currentColor;
+      border-bottom: 1.5px solid currentColor;
+      transform: translateY(-0.1rem) rotate(-45deg);
+    }
+    .passage[open] summary::before { transform: translateY(0.05rem) rotate(45deg); }
+    .passage .range {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.2rem 1rem;
+      margin: 0.85rem 0 0;
+      color: var(--ink);
+      font-size: 0.98rem;
+      font-weight: 400;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+    .passage .watch {
+      color: var(--ink);
+      font-weight: 400;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      text-underline-offset: 0.18em;
+    }
+    .passage .stamp {
+      color: var(--ink);
+      font-weight: 400;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+    .passage .spoken {
+      margin: 0.8rem 0 0;
+      max-width: var(--measure);
+      color: var(--ink);
+      font-size: 1.0625rem;
+      font-weight: 400;
+      line-height: 1.65;
+    }
+    html[data-lang="en"] p.en { color: inherit; font-style: normal; }
+    html[data-lang="en"] .story h2,
+    html[data-lang="en"] .brief h2,
+    html[data-lang="en"] .questions h2,
+    html[data-lang="en"] .point h3 { font-size: 0; letter-spacing: 0; }
+    html[data-lang="en"] .en-title {
+      display: block;
+      margin-top: 0;
+      color: inherit;
+      font-style: normal;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+    }
+    html[data-lang="en"] .story h2 .en-title,
+    html[data-lang="en"] .brief h2 .en-title,
+    html[data-lang="en"] .questions h2 .en-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.05;
+    }
+    html[data-lang="en"] .point h3 .en-title {
+      font-size: clamp(1.6rem, 3vw, 2.15rem);
+      line-height: 1.15;
+    }
+    html[data-lang="en"] figcaption { font-size: 0; }
+    html[data-lang="en"] figcaption .en {
+      display: block;
+      font-size: 0.92rem;
+      font-style: normal;
+      color: var(--muted);
+    }
+    html[data-lang="en"] .stats li > span { font-size: 0; }
+    html[data-lang="en"] .stats .en {
+      display: block;
+      margin-top: 0.4rem;
+      font-size: 0.86rem;
+      font-style: normal;
+      color: var(--muted);
+    }
+    html[data-lang="en"] .hero h1 { font-size: 0; letter-spacing: 0; }
+    html[data-lang="en"] .hero h1 .en-title {
+      display: block;
+      font-size: clamp(3rem, 7vw, 5.4rem);
+      line-height: 0.94;
+      letter-spacing: -0.035em;
+    }
+    figure { margin: 1.2rem 0 0.4rem; }
+    figure img {
+      width: 100%;
+      display: block;
+      border-radius: 1rem;
+      background: var(--night);
+      cursor: zoom-in;
+    }
+    figcaption { margin-top: 0.55rem; color: var(--muted); font-size: 0.92rem; }
+    blockquote {
+      margin: 1.1rem 0 0;
+      padding: 0 0 0 1rem;
+      border-left: 2px solid var(--copper);
+      font-family: var(--display);
+      font-size: 1.28rem;
+      line-height: 1.35;
+      max-width: 36rem;
+    }
+    .questions { padding-top: 2.4rem; }
+    footer {
+      width: min(76rem, calc(100% - 2.5rem));
+      margin: 0 auto 3rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 21, 28, 0.92);
+      display: none;
+      place-items: center;
+      padding: 2rem;
+      z-index: 30;
+    }
+    .lightbox.open { display: grid; }
+    .lightbox img { max-width: min(1200px, 100%); max-height: 88vh; border-radius: 0.6rem; }
+    .lightbox button {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      border: 0;
+      background: transparent;
+      color: white;
+      font: inherit;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .player {
+      width: min(960px, calc(100vw - 2.5rem));
+      max-height: calc(100vh - 2.5rem);
+      margin: auto;
+      padding: 0;
+      border: 0;
+      border-radius: 0.8rem;
+      background: #000;
+      overflow: hidden;
+    }
+    .player::backdrop { background: rgba(18, 21, 28, 0.88); }
+    .player-frame { aspect-ratio: 16 / 9; }
+    .player-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+    .player-close {
+      position: absolute;
+      top: 0.7rem;
+      right: 0.7rem;
+      z-index: 1;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(18, 21, 28, 0.72);
+      color: white;
+      font: inherit;
+      font-size: 0.92rem;
+      padding: 0.35rem 0.75rem;
+      cursor: pointer;
+    }
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; gap: 1.5rem; }
+      .rail { position: static; flex-direction: row; flex-wrap: wrap; max-height: none; gap: 0.4rem 0.8rem; }
+      .rail .group { width: 100%; margin: 0.4rem 0 0; padding-left: 0; }
+      .rail a { border-left: 0; padding-left: 0; }
+      .story, .stats { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progress"></div>
+  <div class="lang-switch" role="group" aria-label="Langue">
+    <button type="button" data-lang="fr" aria-pressed="true">Français</button>
+    <button type="button" data-lang="en" aria-pressed="false">English</button>
+  </div>
+  <header class="hero">
+    <img src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-00-24.jpg" alt="Carton d'ouverture : all code is slop, poteto, Grok Bot @ SpaceXSI." />
+    <div class="hero-copy">
+      <p class="kicker">AI Code Summit</p>
+      <h1>Tout code est du slop,<br />sauf le mien.<span class="en-title" lang="en">All code is slop,<br />except mine.</span></h1>
+      <p class="subtitle">All Code Is Slop (Except Mine)</p>
+      <p class="byline">Lauren Tan, Principal Engineer · Grok Bot, SpaceXSI</p>
+      <div class="links">
+        <a href="https://www.youtube.com/watch?v=O_zcc6Xl12g">YouTube · 17:31</a>
+        <a href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=24s"><span class="fr">L'histoire</span><span class="en">The story</span> · 0:24</a>
+        <a href="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.md">Transcript</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="rail" aria-label="Sommaire">
+      <a href="#histoire"><span class="fr">L'histoire</span><span class="en">The story</span></a>
+      <a href="#bref"><span class="fr">En bref</span><span class="en">In brief</span></a>
+      <span class="group">Points</span>
+      <a href="#p1">01 · <span class="fr">La pyramide</span><span class="en">The pyramid</span></a>
+      <a href="#p2">02 · <span class="fr">Vérification</span><span class="en">Verification</span></a>
+      <a href="#p3">03 · <span class="fr">La mémoire</span><span class="en">Memory</span></a>
+      <a href="#p4">04 · <span class="fr">Le jardin</span><span class="en">The garden</span></a>
+      <a href="#p5">05 · <span class="fr">Les herbes</span><span class="en">The weeds</span></a>
+      <a href="#p6">06 · <span class="fr">Lire le code</span><span class="en">Read the code</span></a>
+      <a href="#p7">07 · <span class="fr">Dune</span><span class="en">Dune</span></a>
+      <a href="#p8">08 · <span class="fr">La nuance</span><span class="en">Nuance</span></a>
+      <a href="#p9">09 · <span class="fr">Les dossiers</span><span class="en">The folders</span></a>
+      <a href="#p10">10 · <span class="fr">Le markdown</span><span class="en">The markdown</span></a>
+      <a href="#p11">11 · <span class="fr">183 timers</span><span class="en">183 timers</span></a>
+      <a href="#p12">12 · <span class="fr">Commentaires</span><span class="en">Comments</span></a>
+      <a href="#p13">13 · <span class="fr">L&#x27;escalier</span><span class="en">The stair</span></a>
+      <a href="#p14">14 · <span class="fr">L&#x27;étape</span><span class="en">The step</span></a>
+      <a href="#p15">15 · <span class="fr">Runtime</span><span class="en">Runtime</span></a>
+      <a href="#p16">16 · <span class="fr">TLA+ et Lean</span><span class="en">TLA+ and Lean</span></a>
+      <a href="#p17">17 · <span class="fr">Bombadil</span><span class="en">Bombadil</span></a>
+      <a href="#p18">18 · <span class="fr">Cindy, mai</span><span class="en">Cindy, May</span></a>
+      <a href="#p19">19 · <span class="fr">70 %</span><span class="en">70%</span></a>
+      <a href="#p20">20 · <span class="fr">Le spectre</span><span class="en">The spectrum</span></a>
+      <a href="#p21">21 · <span class="fr">Statechart</span><span class="en">Statechart</span></a>
+      <a href="#p22">22 · <span class="fr">Et alors</span><span class="en">So what</span></a>
+      <a href="#p23">23 · <span class="fr">11k</span><span class="en">11k</span></a>
+      <a href="#p24">24 · <span class="fr">Les releases</span><span class="en">Releases</span></a>
+      <a href="#p25">25 · <span class="fr">227</span><span class="en">227</span></a>
+      <a href="#p26">26 · <span class="fr">Reverts</span><span class="en">Reverts</span></a>
+      <a href="#p27">27 · <span class="fr">La vélocité</span><span class="en">Velocity</span></a>
+      <a href="#p28">28 · <span class="fr">L&#x27;ordre</span><span class="en">The order</span></a>
+      <a href="#p29">29 · <span class="fr">La factory</span><span class="en">The factory</span></a>
+      <a href="#p30">30 · <span class="fr">La boucle</span><span class="en">The loop</span></a>
+      <a href="#p31">31 · <span class="fr">La boucle externe</span><span class="en">The outer loop</span></a>
+      <a href="#p32">32 · <span class="fr">Le fuzz</span><span class="en">The fuzz</span></a>
+      <a href="#p33">33 · <span class="fr">Sauf le vôtre</span><span class="en">Except yours</span></a>
+      <a href="#questions">Questions</a>
+    </nav>
+
+    <main>
+      <section class="story" id="histoire">
+        <div>
+          <p><a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=24s">0:24</a></p>
+          <h2>Du slop en or.<span class="en-title" lang="en">Slop into gold.</span></h2>
+          <p>Elle demande qui a déjà ouvert le code de quelqu&#x27;un d&#x27;autre en se disant que tout ça, c&#x27;est du slop. Elle aussi. Le carton d&#x27;ouverture dit « all code is slop », signé poteto (aka lauren tan), Grok Bot @ SpaceXSI. Le bandeau du bas porte le titre de la talk, All Code Is Slop (Except Mine), et Lauren Tan, Principal Engineer, SpaceX. La parenthèse « (except yours) » n&#x27;est pas encore là. Elle arrive sur le carton de fin.</p>
+          <p class="en" lang="en">She asks who has opened someone else&#x27;s code and thought, all of this is slop. She has too. The opening card says &quot;all code is slop&quot;, signed poteto (aka lauren tan), Grok Bot @ SpaceXSI. The lower third carries the talk title, All Code Is Slop (Except Mine), and Lauren Tan, Principal Engineer, SpaceX. The parenthesis &quot;(except yours)&quot; is not there yet. It arrives on the closing card.</p>
+          <p>Le dessin d&#x27;à côté oppose deux châteaux. OUR BLESSED CRAFT : our glorious agents, our great prompting, our noble iteration, our heroic 4000-line PR. THEIR BARBAROUS SLOP : their wicked agents, their primitive prompts, their backward vibe coding, their brutish 4000-line PR. Le mois dernier, dit-elle, elle a envoyé 3 000 pull requests en production. Le graphe titre la même chose. Les barres lisibles montent de 68 en mars jusqu&#x27;à un peu plus de 3 100 en octobre, et le coin marque 10 732 au total. Le titre et la phrase arrondissent à 3 000.</p>
+          <p class="en" lang="en">The drawing beside it sets two castles against each other. OUR BLESSED CRAFT: our glorious agents, our great prompting, our noble iteration, our heroic 4000-line PR. THEIR BARBAROUS SLOP: their wicked agents, their primitive prompts, their backward vibe coding, their brutish 4000-line PR. Last month, she says, she shipped 3,000 pull requests to production. The chart titles the same thing. The readable bars run from 68 in March to a little over 3,100 in October, and the corner marks 10,732 in total. The title and the sentence both round that to 3,000.</p>
+          <p>Avant les agents, ce volume était l&#x27;affaire des exceptions, les coding machines, comme le week-end où Bret Taylor réécrit Google Maps. Avec les agents, n&#x27;importe qui peut l&#x27;être. Le carton suivant dit quality &amp; quantity, everyone can be a coding machine, et the new meta is shipping fast without compromising on quality. Elle le dit : le métier, maintenant, c&#x27;est de tenir ou d&#x27;améliorer la qualité tout en faisant exploser la productivité.</p>
+          <p class="en" lang="en">Before agents, that volume belonged to the exceptions, the coding machines, like the weekend Bret Taylor rewrote Google Maps. With agents, anyone can be one. The next card says quality &amp; quantity, everyone can be a coding machine, and the new meta is shipping fast without compromising on quality. She says it: the job now is to hold or improve quality while productivity takes off.</p>
+          <p>Certains appellent ça une software factory. Elle appelle ça de la confiance, celle qu&#x27;on construit en investissant dans l&#x27;environnement de l&#x27;agent. Six mois pour en arriver à merger des milliers de PR, beaucoup en dormant. La courbe de confiance monte vite puis s&#x27;aplatit vers frontier, de 1 agent à des milliers. La boucle où la plupart restent coincés : l&#x27;agent écrit du slop, un humain vérifie, on trouve des problèmes.</p>
+          <p class="en" lang="en">Some people call that a software factory. She calls it trust, the kind you build by investing in the agent&#x27;s environment. Six months to get to merging thousands of PRs, many of them while asleep. The trust curve rises fast and then flattens toward frontier, from 1 agent to thousands. The loop where most people get stuck: the agent writes slop, a human verifies it, issues are found.</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-00-40.jpg" alt="Deux châteaux : OUR BLESSED CRAFT contre THEIR BARBAROUS SLOP." />
+          <figcaption>Le même château, deux légendes.<span class="en" lang="en">The same castle, two captions.</span></figcaption>
+        </figure>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-00-48.jpg" alt="Graphe i shipped 3,000 PRs to prod last month, total 10,732." />
+          <figcaption>Le titre dit 3 000. Le coin dit 10 732.<span class="en" lang="en">The title says 3,000. The corner says 10,732.</span></figcaption>
+        </figure>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-01-06.jpg" alt="quality &amp; quantity, everyone can be a coding machine." />
+          <figcaption>La thèse, sur le carton.<span class="en" lang="en">The thesis, on the card.</span></figcaption>
+        </figure>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-01-24.jpg" alt="Courbe trust contre number of agents, jusqu&#x27;à frontier." />
+          <figcaption>La confiance, de 1 agent à des milliers.<span class="en" lang="en">Trust, from 1 agent to thousands.</span></figcaption>
+        </figure>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-01-36.jpg" alt="Boucle low trust : agent writes slop code, human verifies it, issues found." />
+          <figcaption>Là où la plupart restent coincés.<span class="en" lang="en">Where most people get stuck.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">00:01</span> – <span class="stamp">01:56</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=1s"><span class="fr">Voir à 00:01</span><span class="en">Watch at 00:01</span></a></div>
+          <p class="spoken">[music] All right. Um so again I&#x27;m my name is Potato. Uh I work on Grokbot at SpaceX SI. And can I just get a quick show of hands? How many of you have ever looked at code that somebody else wrote and you thought that&#x27;s all slop. Well, I have too. But today I&#x27;m going to convince you that you can turn that slop into gold. Uh and so I did something crazy last month and I shipped 3,000 pull requests to production. Now before agents we never really cared about volume uh except for the outliers. And at my previous company we called these people coding machines. People like Brett Taylor who famously rewrote all of Google Maps uh in a weekend. Just an insanely productive engineer. Uh and well with agents anyone can now be a coding machine. And my thesis is that the job of the software engineer, the meta of being a software engineer is figuring out how to maintain or even improve the quality of your code while massively increasing your productivity.</p>
+          <p class="spoken">To get there some people like to call this a software factory. Uh but I like to keep it simple and I think of it as all about trust. Not blind trust but investing in your agents environment so you can trust that your agents are going to do the right thing. Now it takes quite a lot of effort to get there um and it took me six months to get to a point where I could ship thousands of pull requests, a lot of them in my sleep. But it&#x27;s certainly possible and it will take you much less time than I did. So let&#x27;s start by talking about how we move from a low trust to a high-trust one.</p>
+        </details>
+        </div>
+        <blockquote class="pull">But today I&#x27;m going to convince you that you can turn that slop into gold.</blockquote>
+      </section>
+
+      <section class="brief" id="bref">
+        <h2>En bref<span class="en-title" lang="en">In brief</span></h2>
+        <ul class="stats">
+          <li><strong>10 926</strong><span>PRs d'équipe en octobre, sur la barre<span class="en" lang="en">team PRs in October, on the bar</span></span></li>
+          <li><strong>0,47 %</strong><span>de commits annulés en octobre<span class="en" lang="en">of commits reverted in October</span></span></li>
+          <li><strong>227</strong><span>personnes avec au moins une PR<span class="en" lang="en">people with at least one PR</span></span></li>
+          <li><strong>65 824 → 1 227</strong><span>commentaires, du 31 juillet à aujourd'hui<span class="en" lang="en">comments, from July 31 to today</span></span></li>
+          <li><strong>70 %</strong><span>des tokens de Cindy, en vérification<span class="en" lang="en">of Cindy's tokens, on verification</span></span></li>
+        </ul>
+        <ol>
+          <li><p>Le métier, dit-elle, c&#x27;est de tenir ou d&#x27;améliorer la qualité tout en faisant exploser le volume. La confiance n&#x27;est pas aveugle : c&#x27;est l&#x27;environnement de l&#x27;agent.</p><p class="en" lang='en'>The job, she says, is to hold or improve quality while the volume takes off. Trust is not blind: it is the agent&#x27;s environment.</p></li>
+          <li><p>Les étages peu chers sont le codebase et l&#x27;analyse statique. La prose et la revue humaine sont au sommet, là où ça coûte.</p><p class="en" lang='en'>The cheap layers are the codebase and static analysis. Prose and human review sit at the tip, where it costs.</p></li>
+          <li><p>Dune rend le bon chemin le seul chemin : un dossier par feature, des imports interdits, useEffect banni dans le code produit. Les commentaires passent de 65 824 le 31 juillet à 1 227. Elle dit 99 %.</p><p class="en" lang='en'>Dune makes the right path the only path: one folder per feature, import bans, useEffect banned in product code. Comments go from 65,824 on July 31 to 1,227. She says 99%.</p></li>
+          <li><p>Les tokens partent dans la vérification. Le slide de Cindy dit 70 %. À côté : la feature map et la CLI, TLA+ et Lean, Bombadil.</p><p class="en" lang='en'>The tokens go to verification. Cindy&#x27;s slide says 70%. Beside that: the feature map and the CLI, TLA+ and Lean, Bombadil.</p></li>
+          <li><p>En octobre, elle dit 11 000 PR d&#x27;équipe. La barre lit 10 926. Le revert d&#x27;octobre est à 0,47 % de commits, elle dit un demi pour cent de PR. 227 personnes ont contribué au moins une PR. Et on n&#x27;automatise pas une mauvaise boucle.</p><p class="en" lang='en'>In October she says 11,000 team PRs. The bar reads 10,926. October&#x27;s revert rate is 0.47% of commits, and she says half a percent of PRs. 227 people contributed at least one PR. And you do not automate a bad loop.</p></li>
+        </ol>
+      </section>
+
+      <article class="point" id="p1">
+        <p class="num">01 · <a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=132s">2:12</a></p>
+        <h3>Le coût est en bas.<span class="en-title" lang="en">The cost sits at the bottom.</span></h3>
+          <p>La pyramide est inversée, et la flèche du coût pointe vers le bas. En haut, en gras : le codebase (good API design, architecture, refactoring) et l&#x27;analyse statique (lints, types, compilers, tests, CI). En dessous, en gris : verification, prose (rules, skills, AGENTS.md), human review.</p>
+          <p class="en" lang="en">The pyramid is upside down, and the cost arrow points down. At the top, in bold: the codebase (good API design, architecture, refactoring) and static analysis (lints, types, compilers, tests, CI). Below, in grey: verification, prose (rules, skills, AGENTS.md), human review.</p>
+          <p>Elle dit que les deux premiers étages sont déterministes. Une fois en place, ils tournent à chaque changement de code, et c&#x27;est là qu&#x27;on a le plus de levier pour le moins d&#x27;effort.</p>
+          <p class="en" lang="en">She says the first two layers are deterministic. Once they are in place they run on every code change, and that is the most leverage for the least effort.</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-02-12.jpg" alt="Pyramide inversée, codebase et static analysis en gras." />
+          <figcaption>Les deux premiers étages, en gras.<span class="en" lang="en">The first two layers, in bold.</span></figcaption>
+        </figure>
+        <blockquote>So, this inverse pyramid is how I think about where to spend time on your agent&#x27;s environment.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">02:03</span> – <span class="stamp">02:24</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=123s"><span class="fr">Voir à 02:03</span><span class="en">Watch at 02:03</span></a></div>
+          <p class="spoken">So, this inverse pyramid is how I think about where to spend time on your agent&#x27;s environment. The first two layers are deterministic, so using your code itself. So, things like good API design, architecture, refactoring, or using lint rules, type systems, compilers, or you know, different kinds of testing.</p>
+          <p class="spoken">And you can use both of these layers together to constrain what agents can do and force them to do the right thing by default.</p>
+        </details>
+      </article>
+      <article class="point" id="p2">
+        <p class="num">02 · <a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=156s">2:36</a></p>
+        <h3>Le gras passe sur la vérification.<span class="en-title" lang="en">The bold moves to verification.</span></h3>
+          <p>Même dessin, autre étage en gras : verification, formelle et runtime. Elle dit que c&#x27;est plus cher, et que les fondations viennent d&#x27;abord. Juste après, elle parle de la prose, rules, skills, agents.md, et de la revue humaine tout en haut, la plus chère.</p>
+          <p class="en" lang="en">Same drawing, a different layer in bold: verification, formal and runtime. She says it costs more, and the foundations come first. Right after, she talks about prose, rules, skills, agents.md, and human review at the tip, the most expensive layer.</p>
+          <p>À l&#x27;écran, le gras reste sur verification. La prose est dans la phrase. Le slide ne la surligne pas.</p>
+          <p class="en" lang="en">On screen, the bold stays on verification. Prose is in the sentence. The slide does not highlight it.</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-02-36.jpg" alt="La même pyramide, verification en gras." />
+          <figcaption>Un autre étage, le même dessin.<span class="en" lang="en">Another layer, the same drawing.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">02:32</span> – <span class="stamp">02:48</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=152s"><span class="fr">Voir à 02:32</span><span class="en">Watch at 02:32</span></a></div>
+          <p class="spoken">Verification, both runtime and formal, are great tools to layer on to find bugs and check properties and the invariance in your system that you want to hold true and also help you check whether or not the agent understood your goals and your intent.</p>
+          <p class="spoken">And then finally, you want to layer with a little bit of prose. So, things like rules, skills, agents.md, things that require judgment.</p>
+        </details>
+      </article>
+      <article class="point" id="p3">
+        <p class="num">03 · <a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=198s">3:18</a></p>
+        <h3>Le code est une mémoire.<span class="en-title" lang="en">Code is memory.</span></h3>
+          <p>« code is memory », en gros, sur la pyramide en filigrane. Le codebase est, dit-elle, l&#x27;un des plus gros inputs de l&#x27;agent. Les agents copient ce qu&#x27;ils voient. S&#x27;ils voient du mauvais code, ils en écrivent.</p>
+          <p class="en" lang="en">&quot;code is memory&quot;, in large type, over a faded pyramid. The codebase, she says, is one of the largest inputs to the agent. Agents copy what they see. If they see bad code, they write bad code.</p>
+          <p>Elle pose ses propres volumes : en 2024, peut-être trois pull requests. Aujourd&#x27;hui, plutôt 300. Les agents n&#x27;accélèrent pas seulement l&#x27;écriture. Ils accélèrent la copie.</p>
+          <p class="en" lang="en">She puts her own volumes on it: in 2024, maybe three pull requests. Today, more like 300. Agents do not only speed up writing. They speed up copying.</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-03-18.jpg" alt="code is memory, en gros sur la pyramide." />
+          <figcaption>Le codebase, comme input.<span class="en" lang="en">The codebase, as an input.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">02:59</span> – <span class="stamp">03:12</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=179s"><span class="fr">Voir à 02:59</span><span class="en">Watch at 02:59</span></a></div>
+          <p class="spoken">But let&#x27;s start with your codebase. Agents generate their outputs based on their inputs. And so the the quality of the input really matters, and it just so happens that your codebase is one of the largest inputs. So, whenever you&#x27;re correcting your agent, think about how you can make that a deterministic check instead of adding another line to your rules or your agents.md because it&#x27;s far more reproducible when it&#x27;s in code and it lets you trust it more.</p>
+        </details>
+      </article>
+      <article class="point" id="p4">
+        <p class="num">04 · <a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=248s">4:08</a></p>
+        <h3>L&#x27;architecture organique.<span class="en-title" lang="en">Organic architecture.</span></h3>
+          <p>Le jardin s&#x27;appelle Organic Architecture. Deux tours plantées, pas un schéma. Elle compare le métier à du jardinage : arracher les mauvaises herbes, planter ce qu&#x27;on veut voir pousser. Le bâtiment de la photo a été construit pour que chaque ajout suive la forme déjà là.</p>
+          <p class="en" lang="en">The garden is titled Organic Architecture. Two planted towers, not a diagram. She compares the job to gardening: pull the weeds, plant what you want to see grow. The building in the picture was built so each addition follows the shape already there.</p>
+          <p>Le codebase, pareil. Elle veut que la prochaine copie tombe sur du bon code. Les tours sans titre, une minute plus tôt, sont le même dessin avant la légende.</p>
+          <p class="en" lang="en">A codebase works the same way. She wants the next copy to land on good code. The untitled towers, a minute earlier, are the same drawing before the caption.</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-04-08.jpg" alt="Deux tours plantées, titre Organic Architecture." />
+          <figcaption>Le jardin, une fois le titre posé.<span class="en" lang="en">The garden, once the title has landed.</span></figcaption>
+        </figure>
+        <blockquote>And the analogy that I like to use is that your codebase is kind of like a garden.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">03:27</span> – <span class="stamp">04:18</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=207s"><span class="fr">Voir à 03:27</span><span class="en">Watch at 03:27</span></a></div>
+          <p class="spoken">And the analogy that I like to use is that your codebase is kind of like a garden. You know, code used to arrive a few pull requests at a time. And uh I remember going into work in 2024 and reviewing the three pull requests that my colleagues wrote colleagues wrote. And today, that number is more like 300. So, you know, every engineer is now a team of hundreds or even thousands of agents, and code is arriving so rapidly that it almost feels like a continuous stream, and it almost feels organic, like a living thing.</p>
+          <p class="spoken">And in this analogy, your codebase, the constraints that you impose, the guardrails that you put up are the concrete foundations that the new code that your agents write grow around, just like uh the building in this picture. And so in many ways, the job of being a software engineer is kind of becoming like gardening.</p>
+        </details>
+      </article>
+      <article class="point" id="p5">
+        <p class="num">05 · <a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=282s">4:42</a></p>
+        <h3>Chaque copie rend la suivante plus probable.<span class="en-title" lang="en">Each copy makes the next more likely.</span></h3>
+          <p>Le carton dit « each copy makes the next copy more likely ». Trois flèches copy, des herbes, « one workaround » qui devient « the pattern ». Elle parle des workarounds, des anti-patterns, du code déprécié et de la dette : tout ça se copie, comme des mauvaises herbes ou des nuisibles.</p>
+          <p class="en" lang="en">The card says &quot;each copy makes the next copy more likely&quot;. Three copy arrows, weeds, and &quot;one workaround&quot; becoming &quot;the pattern&quot;. She is talking about workarounds, anti-patterns, deprecated code, and tech debt: all of it gets copied, like weeds or pests.</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-04-42.jpg" alt="each copy makes the next copy more likely, des herbes et des flèches copy." />
+          <figcaption>Le slide dit more likely.<span class="en" lang="en">The slide says more likely.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">04:24</span> – <span class="stamp">04:39</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=264s"><span class="fr">Voir à 04:24</span><span class="en">Watch at 04:24</span></a></div>
+          <p class="spoken">Because code is the biggest input for agents, it means that any workarounds, um anti-patterns, deprecated code, tech debt, it&#x27;s now likely to be just copied by the next agent since it looks like the established pattern in your codebase.</p>
+          <p class="spoken">And uh it&#x27;s like you have some weeds or pests growing in your garden, and then they spread everywhere before you know it.</p>
+        </details>
+      </article>
+      <article class="point" id="p6">
+        <p class="num">06 · <a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=296s">4:56</a></p>
+        <h3>Lire le code, parfois.<span class="en-title" lang="en">Read the code, sometimes.</span></h3>
+          <p>Un autre carton : « yes, you should read the code sometimes », et une bulle, « Walk me through this code. » Dans ces secondes-là, elle dit autre chose. Rendre le codebase impeccable pour que les agents copient le bon, puis passer aux vrais exemples.</p>
+          <p class="en" lang="en">Another card: &quot;yes, you should read the code sometimes&quot;, and a speech bubble, &quot;Walk me through this code.&quot; In those seconds she says something else. Make the codebase pristine so agents copy the good stuff, then move on to real examples.</p>
+          <p>La phrase du slide est à l&#x27;écran. Elle n&#x27;est pas dans le passage.</p>
+          <p class="en" lang="en">The sentence on the slide is on screen. It is not in the passage.</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-04-56.jpg" alt="yes, you should read the code sometimes. Bulle : Walk me through this code." />
+          <figcaption>La phrase est sur le carton.<span class="en" lang="en">The sentence is on the card.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">04:51</span> – <span class="stamp">04:58</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=291s"><span class="fr">Voir à 04:51</span><span class="en">Watch at 04:51</span></a></div>
+          <p class="spoken">So you want to make your codebase as pristine as possible so that agents are always copying the good stuff. All right, let&#x27;s look at some real examples.</p>
+        </details>
+      </article>
+      <article class="point" id="p7">
+        <p class="num">07 · <a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=318s">5:18</a></p>
+        <h3>Dune, le cadre et les interdits.<span class="en-title" lang="en">Dune, the frame and the bans.</span></h3>
+          <p>Dune, « a framework for agents ». Le cadre : app framework, navigation, rendering, IPC. Trois barres : one folder per feature, strict import bans, no comments in code. Elle présente Dune comme le framework client de Grok Bot, dans le genre de Next.js pour des apps Electron. L&#x27;intéressant, dit-elle, ce sont les contraintes et les lint rules.</p>
+          <p class="en" lang="en">Dune, &quot;a framework for agents&quot;. The box: app framework, navigation, rendering, IPC. Three bars: one folder per feature, strict import bans, no comments in code. She introduces Dune as the client framework for Grok Bot, in the vein of Next.js for Electron apps. The interesting part, she says, is the constraints and the lint rules.</p>
+          <p>Le slide écrit déjà « no comments in code » pendant qu&#x27;elle en est encore à l&#x27;introduction. Le transcript entend « Graph Bot » et « Dunanaps ». Le carton dit Dune. Le produit, sur les autres cartons, est Grok Bot.</p>
+          <p class="en" lang="en">The slide already prints &quot;no comments in code&quot; while she is still introducing the framework. The transcript hears &quot;Graph Bot&quot; and &quot;Dunanaps&quot;. The card says Dune. The product, on the other cards, is Grok Bot.</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-05-18.jpg" alt="dune: a framework for agents. Un dossier par feature, imports interdits, pas de commentaires." />
+          <figcaption>Le framework, et déjà les trois barres.<span class="en" lang="en">The framework, and the three bars already.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">05:00</span> – <span class="stamp">05:15</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=300s"><span class="fr">Voir à 05:00</span><span class="en">Watch at 05:00</span></a></div>
+          <p class="spoken">Uh so Dune is a client framework that we created for Graph Bot to implement this idea for organic architecture. It&#x27;s not really that interesting technically. Uh you can kind of think of Dune as um kind of like Next.js for Electron apps. But the interesting part of Dune is that it has a lot of constraints and lint rules that we&#x27;ve encoded uh a lot of the lessons that we&#x27;ve learned building desktop applications.</p>
+        </details>
+      </article>
+      <article class="point" id="p8">
+        <p class="num">08 · <a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=354s">5:54</a></p>
+        <h3>La nuance mène au slop.<span class="en-title" lang="en">Nuance leads to slop.</span></h3>
+          <p>« nuance tends to lead to slop », et en rose, « just design better APIs ». Elle parle de useEffect : il faut un doctorat pour s&#x27;en servir, les agents sont mauvais dessus, c&#x27;est interdit dans le code produit, autorisé seulement à l&#x27;intérieur des API de Dune.</p>
+          <p class="en" lang="en">&quot;nuance tends to lead to slop&quot;, and in pink, &quot;just design better APIs&quot;. She is talking about useEffect: it takes a PhD to use well, agents are bad at it, it is banned in product code, and it is only allowed inside Dune&#x27;s APIs.</p>
+          <p>useEffect est dans la phrase. Il n&#x27;est pas imprimé sur ce carton.</p>
+          <p class="en" lang="en">useEffect is in the sentence. It is not printed on this card.</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-05-54.jpg" alt="nuance tends to lead to slop. just design better APIs." />
+          <figcaption>Le carton parle d&#x27;API. Elle parle de useEffect.<span class="en" lang="en">The card talks about APIs. She talks about useEffect.</span></figcaption>
+        </figure>
+        <blockquote>And one such lesson is that anything that requires nuance to use well often leads to slop.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">05:26</span> – <span class="stamp">06:02</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=326s"><span class="fr">Voir à 05:26</span><span class="en">Watch at 05:26</span></a></div>
+          <p class="spoken">And one such lesson is that anything that requires nuance to use well often leads to slop. Uh you know your classic example is uh you know use effect in React, right? It has its use cases, uh but it&#x27;s often misused. You know some people joke that you need a PhD to use use effect.</p>
+          <p class="spoken">Um and in in other words, it really requires a lot of nuance to use well. And agents are not good at using it. Um so our solution has been to just ban it in product code, and it&#x27;s really only allowed in some places inside of Dune APIs. And effectively, this problem has now been categorically eliminated, and we never need to catch that during code review again.</p>
+        </details>
+      </article>
+      <article class="point" id="p9">
+        <p class="num">09 · <a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=414s">6:54</a></p>
+        <h3>Le dossier est du contexte.<span class="en-title" lang="en">The folder is context.</span></h3>
+          <p>Le schéma fini : « directory structure is a form of context ». electron-renderer (features, client, primitives) et electron-main (startup, notifications, update). Une flèche en pointillés barrée d&#x27;une croix, « not even types », entre features et startup. Au milieu, en orange, shared / shared types.</p>
+          <p class="en" lang="en">The finished diagram: &quot;directory structure is a form of context&quot;. electron-renderer (features, client, primitives) and electron-main (startup, notifications, update). A dashed arrow with an X, &quot;not even types&quot;, between features and startup. In the middle, in orange, shared / shared types.</p>
+          <p>En bas, un encart que la parole ne commente pas : tibo.dog, un side project, src/sim/tick.hot.ts, « runs every tick », « no allocations ». Elle raconte que les agents de Cursor importaient du code du main thread dans le renderer. Grok Bot l&#x27;interdit, par un analyseur de graphe de dépendances et des lint rules.</p>
+          <p class="en" lang="en">Below, a panel the speech does not comment on: tibo.dog, a side project, src/sim/tick.hot.ts, &quot;runs every tick&quot;, &quot;no allocations&quot;. She says Cursor&#x27;s agents were importing main-thread code into the renderer. Grok Bot forbids it, with a dependency-graph analyzer and lint rules.</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-06-54.jpg" alt="directory structure is a form of context. Une croix entre features et startup, shared types au milieu, tibo.dog en bas." />
+          <figcaption>Le schéma une fois la croix dessinée.<span class="en" lang="en">The diagram once the X is drawn.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">06:10</span> – <span class="stamp">06:46</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=370s"><span class="fr">Voir à 06:10</span><span class="en">Watch at 06:10</span></a></div>
+          <p class="spoken">Another interesting pattern that we use is context through directory structure. Uh so one anti-pattern that we saw with Cursor, which is an Electron app, is that agents would often import main thread code into the renderer thread, which would cause long tasks and jank.</p>
+          <p class="spoken">So in uh Gulp bot and in Dunanaps, we&#x27;ve made this very very conventional. Uh we have these two top-level directories literally called Electron renderer and Electron main, and imports between them are forbidden or banned by our dependency graph analyzer and some lint rules.</p>
+          <p class="spoken">And again, you know, these are simple lint rules to set up, but it means one less thing that we need to review and think about uh you know, during code review.</p>
+        </details>
+      </article>
+      <article class="point" id="p10">
+        <p class="num">10 · <a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=432s">7:12</a></p>
+        <h3>Le markdown non demandé.<span class="en-title" lang="en">Unsolicited markdown.</span></h3>
+          <p>« stop agents from writing unsolicited markdown ». Le robot dit « I made it up ». Elle demande « Source? ». Des feuilles .md partout. Elle dit que les agents se servent du markdown, des commentaires, des rules et des skills pour justifier de ne pas faire la bonne chose, et qu&#x27;une petite correction les fait sur-corriger.</p>
+          <p class="en" lang="en">&quot;stop agents from writing unsolicited markdown&quot;. The robot says &quot;I made it up&quot;. She asks &quot;Source?&quot;. Pages labeled .md everywhere. She says agents use markdown, comments, rules, and skills to justify not doing the right thing, and that a small correction makes them over-rotate.</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-07-12.jpg" alt="stop agents from writing unsolicited markdown. I made it up. Source?" />
+          <figcaption>Le robot, et la question.<span class="en" lang="en">The robot, and the question.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">06:56</span> – <span class="stamp">06:56</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=416s"><span class="fr">Voir à 06:56</span><span class="en">Watch at 06:56</span></a></div>
+          <p class="spoken">And then one more surprising thing that I&#x27;ve seen is agents using Markdown. So things like documentation, uh code comments, rules or skills, and they use this as a place to write down their justifications for not doing the right thing. Or I don&#x27;t know if you&#x27;ve ever seen this, but they&#x27;ll over rotate on some small correction that you made, and they treat it like a hard rule that can never be broken ever again.</p>
+        </details>
+      </article>
+      <article class="point" id="p11">
+        <p class="num">11 · <a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=468s">7:48</a></p>
+        <h3>Les quick fixes considérés comme nuisibles.<span class="en-title" lang="en">Quick fixes considered harmful.</span></h3>
+          <p>« quick fixes considered harmful ». Le 9 septembre : un commentaire « release later, in case it comes back », un setTimeout(() =&gt; release(id), 0), « fixes a flicker », et l&#x27;agent, « it would be a larger change ». Le 3 octobre, copié dans un module partagé. Le 17 octobre, une boîte bleue : 183 timers.</p>
+          <p class="en" lang="en">&quot;quick fixes considered harmful&quot;. September 9: a comment, &quot;release later, in case it comes back&quot;, setTimeout(() =&gt; release(id), 0), &quot;fixes a flicker&quot;, and the agent, &quot;it would be a larger change&quot;. October 3, copied into a shared module. October 17, a blue box: 183 timers.</p>
+          <p>Elle nomme setTimeout, requestAnimationFrame et requestIdleCallback, des rustines entre l&#x27;impératif de VS Code et le déclaratif de React. Les timers ont fini par provoquer du GC et du jank. Elle dit « you can see in red here ». Le cadre montre une boîte orange et une légende noire.</p>
+          <p class="en" lang="en">She names setTimeout, requestAnimationFrame, and requestIdleCallback, patches between VS Code&#x27;s imperative style and React&#x27;s declarative one. The timers ended up causing GC and jank. She says &quot;you can see in red here&quot;. The frame shows an orange box and a black caption.</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-07-48.jpg" alt="quick fixes considered harmful. De setTimeout le 9 septembre à 183 timers le 17 octobre." />
+          <figcaption>183 timers, en bleu.<span class="en" lang="en">183 timers, in blue.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">07:22</span> – <span class="stamp">08:12</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=442s"><span class="fr">Voir à 07:22</span><span class="en">Watch at 07:22</span></a></div>
+          <p class="spoken">And here&#x27;s another example from Cursor. So agents really loved using imperative timers, so things like set timeout, request animation frame, request idle callback. And they were using these as quick fixes because they were really patching over an architecture clash between uh VS Code&#x27;s imperative style and React&#x27;s declarative style.</p>
+          <p class="spoken">So our choice of architecture actually made both the client and the agent performance much worse. And if you&#x27;ve ever done any performance work in JavaScript, you&#x27;ll know that when you have tons of timers being rapidly created and destroyed, causes a lot of uh major garbage collection, which causes a lot of lag and jank.</p>
+          <p class="spoken">Uh but the worst part is that agents wrote a a of code comments, like you can see in red here, explaining why this quick fix was justified. And before you know it, we had timers spreading everywhere and the you know the performance of the app really suffered.</p>
+        </details>
+      </article>
+      <article class="point" id="p12">
+        <p class="num">12 · <a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=510s">8:30</a></p>
+        <h3>Les commentaires sont des passifs.<span class="en-title" lang="en">Comments are liabilities.</span></h3>
+          <p>« comments are liabilities ». Barre rose, 31 juillet : 65 824. Barre verte, today : 1 227. Le renvoi : also see /no-comments in pstack, github.com/cursor/plugins. Elle dit qu&#x27;ils ont banni 99 % des commentaires, parce qu&#x27;ils pourrissent, que les humains ne les lisent pas, et qu&#x27;ils donnent aux agents une porte de sortie.</p>
+          <p class="en" lang="en">&quot;comments are liabilities&quot;. Pink bar, July 31: 65,824. Green bar, today: 1,227. The footnote: also see /no-comments in pstack, github.com/cursor/plugins. She says they banned 99% of comments, because they go stale, humans don&#x27;t read them, and they give agents an escape hatch.</p>
+          <p>1 227 sur 65 824, c&#x27;est environ 2 % qui restent. Le « 99 % » est son arrondi. Le graphe est le décompte. Le transcript écrit « Grabot ». Le produit sur les cartons est Grok Bot.</p>
+          <p class="en" lang="en">1,227 out of 65,824 is about 2% left. The &quot;99%&quot; is her rounding. The chart is the count. The transcript writes &quot;Grabot&quot;. The product on the cards is Grok Bot.</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-08-30.jpg" alt="comments are liabilities. 65 824 le 31 juillet, 1 227 today." />
+          <figcaption>65 824, puis 1 227.<span class="en" lang="en">65,824, then 1,227.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">08:20</span> – <span class="stamp">08:54</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=500s"><span class="fr">Voir à 08:20</span><span class="en">Watch at 08:20</span></a></div>
+          <p class="spoken">Now in Grabot, uh we learned our lesson there and we decided to just ban 99% of comments uh because they go stale easily. Uh you know humans just really don&#x27;t bother reading the comment slot anyway. And again it gives an agent the an escape hatch to justify not doing the right thing because it&#x27;s hard. Um and the worst part about comments though is that they&#x27;re not enforceable. So what seems well intentioned, you know like I&#x27;m going to tell the the next agent not to do something, never ends up actually being anything that you can trust. So in Grabot and Dune and in Dune uh we now have lint rules that give uh good and very helpful error messages telling the agent to fix the root cause, the real problem uh rather than just patch around it.</p>
+        </details>
+      </article>
+      <article class="point" id="p13">
+        <p class="num">13 · <a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=570s">9:30</a></p>
+        <h3>Plus rien à relire.<span class="en-title" lang="en">Nothing left to review.</span></h3>
+          <p>« whenever you correct your agent ». Un escalier vert, du 1er juillet au 1er novembre. Les marches lisibles : 38, 90, 139, 149, 157, et une dernière coupée au bord, dans les 160. La légende : « lint against it or categorically eliminate the problem ».</p>
+          <p class="en" lang="en">&quot;whenever you correct your agent&quot;. A green staircase, July 1 to November 1. The readable steps: 38, 90, 139, 149, 157, and a last step cut off at the edge, in the 160s. The caption: &quot;lint against it or categorically eliminate the problem&quot;.</p>
+          <p>Elle dit que chaque correction devient un check déterministe, ou une élimination par l&#x27;API et l&#x27;architecture, jusqu&#x27;à ce qu&#x27;il ne reste rien à relire, et que les agents mergent la plupart de leurs propres PR. Les hauteurs de marche sont sur le slide.</p>
+          <p class="en" lang="en">She says every correction becomes a deterministic check, or a categorical elimination through the API and the architecture, until there is nothing left to review, and agents merge most of their own PRs. The step heights are on the slide.</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-09-30.jpg" alt="whenever you correct your agent. Un escalier de juillet à novembre." />
+          <figcaption>Les marches lisibles, et la dernière coupée.<span class="en" lang="en">The readable steps, and the last one cut off.</span></figcaption>
+        </figure>
+        <blockquote>And at some point you&#x27;ll realize there&#x27;s there&#x27;s nothing left to review.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">09:10</span> – <span class="stamp">09:34</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=550s"><span class="fr">Voir à 09:10</span><span class="en">Watch at 09:10</span></a></div>
+          <p class="spoken">And so our general principle is that every time we correct our agents, it turns into one of these deterministic checks or we think about how to categorically eliminate that problem in the code through better API design, through better architecture.</p>
+          <p class="spoken">And if you do this enough times, you&#x27;ll find that you have just less things to look out for in code review. And at some point you&#x27;ll realize there&#x27;s there&#x27;s nothing left to review. And you can just let agents merge their most of their own pull requests.</p>
+        </details>
+      </article>
+      <article class="point" id="p14">
+        <p class="num">14 · <a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=588s">9:48</a></p>
+        <h3>La vérification est l&#x27;étape principale.<span class="en-title" lang="en">Verification is the main step.</span></h3>
+          <p>« verification is the most important step », sur la pyramide en filigrane. Elle passe à la vérification. La revue, dit-elle, se réduit à des artefacts : vidéos, screenshots, diagrammes, vérification formelle.</p>
+          <p class="en" lang="en">&quot;verification is the most important step&quot;, over a faded pyramid. She moves into verification. Review, she says, shrinks to artifacts: videos, screenshots, diagrams, formal verification.</p>
+          <p>Le carton porte le titre. La liste des artefacts est dans la phrase.</p>
+          <p class="en" lang="en">The card carries the title. The list of artifacts is in the sentence.</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-09-48.jpg" alt="verification is the most important step, sur la pyramide." />
+          <figcaption>Le titre, sur la pyramide.<span class="en" lang="en">The title, over the pyramid.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">09:40</span> – <span class="stamp">09:50</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=580s"><span class="fr">Voir à 09:40</span><span class="en">Watch at 09:40</span></a></div>
+          <p class="spoken">All right. Uh moving on, verification is also a really big part of how we make our agent more autonomous and also increase our confidence and trust in their work. And our code review process has now really shrunk into looking at verification artifacts instead. So things like videos, screenshots, diagrams, formal verification.</p>
+        </details>
+      </article>
+      <article class="point" id="p15">
+        <p class="num">15 · <a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=648s">10:48</a></p>
+        <h3>La vérification au runtime.<span class="en-title" lang="en">Runtime verification.</span></h3>
+          <p>Le panneau fini, « runtime verification ». Une feature map : what features exist, how users reach it, what proves it works. Une CLI : `$ app aria-click --accessible-name &quot;Settings&quot;`, `$ app snapshot`, `$ app screenshot proof.png`, « drive the real app ». Et « agent checks its own work ». Le renvoi : /create-verification-skill, dans pstack, github.com/cursor/plugins.</p>
+          <p class="en" lang="en">The finished panel, &quot;runtime verification&quot;. A feature map: what features exist, how users reach it, what proves it works. A CLI: `$ app aria-click --accessible-name &quot;Settings&quot;`, `$ app snapshot`, `$ app screenshot proof.png`, &quot;drive the real app&quot;. And &quot;agent checks its own work&quot;. The footnote: /create-verification-skill, in pstack, github.com/cursor/plugins.</p>
+          <p>Elle dit que l&#x27;agent lance le vrai code avec les outils de debug humains, le Chrome DevTools protocol. La feature map est un plan du point de vue de l&#x27;utilisateur, pour que « the thingy in the left sidebar » ait un vocabulaire commun. Les CLI se réutilisent, se testent, et coûtent moins de tokens. Les cadres d&#x27;avant montrent la carte seule, avant la CLI.</p>
+          <p class="en" lang="en">She says the agent runs the real code with human debugging tools, the Chrome DevTools protocol. The feature map is a sitemap from the user&#x27;s point of view, so &quot;the thingy in the left sidebar&quot; has a shared vocabulary. The CLIs get reused, tested, and spend fewer tokens. The earlier frames show the map alone, before the CLI.</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-10-48.jpg" alt="runtime verification : feature map, CLI, agent checks its own work." />
+          <figcaption>La carte, puis la CLI.<span class="en" lang="en">The map, then the CLI.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">10:02</span> – <span class="stamp">10:37</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=602s"><span class="fr">Voir à 10:02</span><span class="en">Watch at 10:02</span></a></div>
+          <p class="spoken">Um and the most basic example of this is runtime verification uh which is just a fancy way of saying giving your agent a way to run the code for itself and use debugging tools that, you know, human developers use as well, like the Chrome DevTools protocol.</p>
+          <p class="spoken">Um, in our runtime verification skills, we have this thing that we call a feature map. And that&#x27;s basically kind of like a site map of all of the features that are available in your application from the user&#x27;s point of view. And so with this, agents don&#x27;t need to guess when you say, you know, the thingy in the left sidebar, it gives you some shared vocabulary. And we also make use of custom CLIs inside these skills so that agents can reuse the the CLI and the driver every time, which cuts down on token usage and is also testable.</p>
+        </details>
+      </article>
+      <article class="point" id="p16">
+        <p class="num">16 · <a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=672s">11:12</a></p>
+        <h3>La vérification formelle.<span class="en-title" lang="en">Formal verification.</span></h3>
+          <p>« formal verification ». Deux bulles. TLA+ : « Model a state machine. Check that its rules hold. » Lean : « Write proofs about code. Check every logical step. » Deux cartes : un modèle TLA+ qui vérifie que tous les états sont traités, une preuve Lean qui cherche les bugs dans l&#x27;implémentation. Le renvoi : /create-formal-verification-skill.</p>
+          <p class="en" lang="en">&quot;formal verification&quot;. Two bubbles. TLA+: &quot;Model a state machine. Check that its rules hold.&quot; Lean: &quot;Write proofs about code. Check every logical step.&quot; Two cards: a TLA+ model that checks every state is handled, a Lean proof that looks for bugs in the implementation. The footnote: /create-formal-verification-skill.</p>
+          <p>Elle donne les cas : TLA+ pour les notifications entre appareils, Lean pour une bibliothèque de virtualisation maison, sans flicker ni jitter. Prometteur, des bugs trouvés, et ce n&#x27;est pas une silver bullet. Les exemples sont dans la phrase. Le carton reste aux définitions.</p>
+          <p class="en" lang="en">She gives the cases: TLA+ for notifications across devices, Lean for a custom virtualization library, no flicker and no jitter. Promising, bugs found, and it is not a silver bullet. The examples are in the sentence. The card stays with the definitions.</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-11-12.jpg" alt="formal verification. Bulles TLA+ et Lean." />
+          <figcaption>Les définitions. Les exemples sont dits.<span class="en" lang="en">The definitions. The examples are spoken.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">10:50</span> – <span class="stamp">11:25</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=650s"><span class="fr">Voir à 10:50</span><span class="en">Watch at 10:50</span></a></div>
+          <p class="spoken">Um, and then recently we&#x27;ve also started looking at formal verification. Uh, so we now use TLA Plus to do some model checking of major user flows such as notifications across multiple devices and platforms. Uh, we use a lean as well for proving certain algorithms. Uh, for example, we have our own we wrote our own custom virtualization library and we use lean there to check that we don&#x27;t have, you know, flickering or jittering problems. Um, and we&#x27;re still experimenting with this approach overall. It seems very promising. Uh, we&#x27;ve already found quite a few bugs with formal verification. Uh, but it&#x27;s certainly not a silver bullet and we&#x27;re treating it as another tool, another layer in our agents&#x27; environment.</p>
+        </details>
+      </article>
+      <article class="point" id="p17">
+        <p class="num">17 · <a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=702s">11:42</a></p>
+        <h3>Tester l&#x27;UI par propriétés.<span class="en-title" lang="en">Property-based UI testing.</span></h3>
+          <p>« ui property based testing », et le lien github.com/antithesishq/bombadil. L&#x27;image est un still : un chat « dev smoke » en vrac, un panneau Settings, du texte cassé. Elle dit que la vidéo va très vite, et que Bombadil a déjà attrapé quelques bugs d&#x27;UI.</p>
+          <p class="en" lang="en">&quot;ui property based testing&quot;, and the link github.com/antithesishq/bombadil. The picture is a still: a messy &quot;dev smoke&quot; chat, a Settings pane, broken text. She says the video is very fast, and that Bombadil has already caught a few UI bugs.</p>
+          <p>Le cadre ne donne pas de décompte.</p>
+          <p class="en" lang="en">The frame does not give a count.</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-11-42.jpg" alt="ui property based testing, github.com/antithesishq/bombadil, un écran dev smoke." />
+          <figcaption>Le still. Pas un décompte.<span class="en" lang="en">The still. Not a count.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">11:35</span> – <span class="stamp">11:45</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=695s"><span class="fr">Voir à 11:35</span><span class="en">Watch at 11:35</span></a></div>
+          <p class="spoken">Uh, and then this is a very fast video, but another thing that we just started looking at is property-based testing as well for UIs. Uh, so we use this library called Bombadil. Um, and this has also caught a few UI bugs for us already.</p>
+        </details>
+      </article>
+      <article class="point" id="p18">
+        <p class="num">18 · <a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=720s">12:00</a></p>
+        <h3>Les bugs subtils qui passent.<span class="en-title" lang="en">The subtle bugs that land.</span></h3>
+          <p>Un tweet de Cindy Sridharan, @copyconstruct, le 15 mai 2026. La phrase surlignée : des PR générées par l&#x27;IA, avec des bugs subtils, ont été mergées, et il a fallu plusieurs jours et beaucoup de vérification manuelle pour réparer. Elle lit ça comme le coût caché de la vélocité.</p>
+          <p class="en" lang="en">A tweet from Cindy Sridharan, @copyconstruct, May 15, 2026. The highlighted line: multiple AI-generated PRs with subtle bugs got merged, and it took several extra days and a lot of manual verification to fix them. She reads that as the hidden cost of velocity.</p>
+          <p>Le tweet est à l&#x27;écran. Elle ne pose pas un chiffre à elle sur ce carton.</p>
+          <p class="en" lang="en">The tweet is on screen. She does not put a number of her own on this card.</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-12-00.jpg" alt="Tweet de Cindy Sridharan, 15 mai 2026, bugs subtils mergés." />
+          <figcaption>Le tweet du 15 mai.<span class="en" lang="en">The May 15 tweet.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">11:51</span> – <span class="stamp">11:51</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=711s"><span class="fr">Voir à 11:51</span><span class="en">Watch at 11:51</span></a></div>
+          <p class="spoken">Okay, so zooming out, I saw this tweet from Cindy and 6 months ago she she said that she was oh, she was talking about not being able to trust her agents because of subtle bugs that were getting merged.</p>
+        </details>
+      </article>
+      <article class="point" id="p19">
+        <p class="num">19 · <a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=726s">12:06</a></p>
+        <h3>Soixante-dix pour cent des tokens, en vérification.<span class="en-title" lang="en">Seventy percent of the tokens, on verification.</span></h3>
+          <p>Un second tweet, le 5 novembre 2026, par-dessus le premier qui passe en fond. « 70% of my daily token spend goes into verifying patches, and only ~20-30% into creating them. » Elle dit que ça colle à son propre usage : la plupart de ses tokens partent dans la vérification.</p>
+          <p class="en" lang="en">A second tweet, November 5, 2026, over the first one fading behind. &quot;70% of my daily token spend goes into verifying patches, and only ~20-30% into creating them.&quot; She says it tracks her own use: most of her tokens go to verification.</p>
+          <p>Le 70 % est celui de Cindy, sur le slide. Elle dit « most of my token usage », sans pourcentage à elle.</p>
+          <p class="en" lang="en">The 70% is Cindy&#x27;s, on the slide. She says &quot;most of my token usage&quot;, with no percentage of her own.</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-12-06.jpg" alt="Tweet du 5 novembre 2026 : 70 % des tokens pour vérifier les patches." />
+          <figcaption>Le 70 % est celui de Cindy.<span class="en" lang="en">The 70% is Cindy&#x27;s.</span></figcaption>
+        </figure>
+        <blockquote>And now, 6 months later, she says that 70% of her daily tokens go into verification.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">12:05</span> – <span class="stamp">12:05</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=725s"><span class="fr">Voir à 12:05</span><span class="en">Watch at 12:05</span></a></div>
+          <p class="spoken">And really what was missing for her in being able to trust her agents was the verification process. And now, 6 months later, she says that 70% of her daily tokens go into verification. And I&#x27;d say that that tracks with what I see as well, that most of my token usage goes to verification.</p>
+        </details>
+      </article>
+      <article class="point" id="p20">
+        <p class="num">20 · <a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=744s">12:24</a></p>
+        <h3>Un âge d&#x27;or des tests.<span class="en-title" lang="en">A golden age of testing.</span></h3>
+          <p>Le graphe entier, « PRE-PRODUCTION » contre « TESTING IN PRODUCTION » : deploy, release, post release. La légende : chart from this tweet by Cindy Sridharan (@copyconstruct), redrawn, 5 novembre 2026. À gauche, une citation : un rêve de dix ans, devenu nécessaire pour faire confiance au code des agents.</p>
+          <p class="en" lang="en">The full chart, &quot;PRE-PRODUCTION&quot; against &quot;TESTING IN PRODUCTION&quot;: deploy, release, post release. The caption: chart from this tweet by Cindy Sridharan (@copyconstruct), redrawn, November 5, 2026. On the left, a quote: a decade-long dream, now necessary if you want to trust agent-generated code.</p>
+          <p>Les colonnes empilent les techniques, des tests unitaires au chaos, en passant par le canary et les feature flags. Elle dit qu&#x27;aucune n&#x27;est nouvelle. Elles étaient trop chères à écrire et à maintenir. Les agents baissent ce coût. Elle parle d&#x27;un âge d&#x27;or du test et de la vérification. Le zoom d&#x27;après coupe la citation. C&#x27;est le cadre entier qui est gardé.</p>
+          <p class="en" lang="en">The columns stack the techniques, from unit tests to chaos, through canaries and feature flags. She says none of them are new. They used to be too expensive to write and maintain. Agents cut that cost. She talks about a golden age of testing and verification. The later zoom crops the quote. The full frame is the one kept.</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-12-24.jpg" alt="PRE-PRODUCTION contre TESTING IN PRODUCTION, graphe repris de Cindy Sridharan." />
+          <figcaption>Le graphe entier, citation comprise.<span class="en" lang="en">The full chart, quote included.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">12:22</span> – <span class="stamp">12:43</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=742s"><span class="fr">Voir à 12:22</span><span class="en">Watch at 12:22</span></a></div>
+          <p class="spoken">And if you really look closely at her process, none of these things here are new or novel techniques that we&#x27;ve never had before. These are just good software engineering tools, but ones that might have been prohibitively expensive to use before as they were hard to understand or write or maintain. But agents drastically cut this cost down. And really, we are entering a golden age of software testing and verification because agents let us test everything to a much greater degree than used to be economical.</p>
+        </details>
+      </article>
+      <article class="point" id="p21">
+        <p class="num">21 · <a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=780s">13:00</a></p>
+        <h3>La machine, vue par l&#x27;utilisateur.<span class="en-title" lang="en">The machine, from the user&#x27;s side.</span></h3>
+          <p>Un fond noir, « /statechart », un graphe de machine à états, et l&#x27;URL github.com/cursor/plugins/tree/main/pstack. Elle s&#x27;excuse du flash. Le skill s&#x27;appelle state chart, dans le plugin qu&#x27;elle prononce « P stack, potato stack ».</p>
+          <p class="en" lang="en">A black field, &quot;/statechart&quot;, a state-machine graph, and the URL github.com/cursor/plugins/tree/main/pstack. She apologizes for the flash. The skill is called state chart, in the plugin she pronounces &quot;P stack, potato stack&quot;.</p>
+          <p>Il dessine la machine du point de vue de l&#x27;utilisateur, plus simple à relire à côté des vidéos et des screenshots. Le slide écrit /statechart et pstack.</p>
+          <p class="en" lang="en">It draws the machine from the user&#x27;s point of view, easier to review next to videos and screenshots. The slide spells /statechart and pstack.</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-13-00.jpg" alt="/statechart sur fond noir, github.com/cursor/plugins/tree/main/pstack." />
+          <figcaption>Le flash, et l&#x27;URL.<span class="en" lang="en">The flash, and the URL.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">12:54</span> – <span class="stamp">13:21</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=774s"><span class="fr">Voir à 12:54</span><span class="en">Watch at 12:54</span></a></div>
+          <p class="spoken">And then formal verification can also help you better reason about how your product should work and whether your agents really understand your intent and goals. Uh I made this new skill called state chart uh in my plugin P stack, potato stack, uh which helps you visualize state machines from uh from the user&#x27;s point of view. Uh and it&#x27;s I find this much easier to review alongside the videos and screenshots that we provide. Um and so that&#x27;s been great. Sorry for the flashback.</p>
+        </details>
+      </article>
+      <article class="point" id="p22">
+        <p class="num">22 · <a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=810s">13:30</a></p>
+        <h3>Et alors.<span class="en-title" lang="en">So what.</span></h3>
+          <p>« ok so what », et le dessin d&#x27;elle sur une fusée-patate. Elle dit : regardons à quoi ressemble la terre promise, et ce qu&#x27;on obtient en échange.</p>
+          <p class="en" lang="en">&quot;ok so what&quot;, and a drawing of her on a potato rocket. She says: let&#x27;s look at what the promised land looks like, and what you get in return.</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-13-30.jpg" alt="ok so what, elle sur une fusée-patate." />
+          <figcaption>La transition vers les chiffres.<span class="en" lang="en">The turn into the numbers.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">13:22</span> – <span class="stamp">13:22</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=802s"><span class="fr">Voir à 13:22</span><span class="en">Watch at 13:22</span></a></div>
+          <p class="spoken">Uh okay, now let&#x27;s look at what the promised land looks like. What do you get in return for all of this uh you know investment?</p>
+        </details>
+      </article>
+      <article class="point" id="p23">
+        <p class="num">23 · <a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=820s">13:40</a></p>
+        <h3>Onze mille, et 10 926.<span class="en-title" lang="en">Eleven thousand, and 10,926.</span></h3>
+          <p>« grok bot team merged 11k PRs in oct ». Les barres lues sur le graphe : juin 809, juillet 1 784, août 4 203, septembre 5 648, octobre 10 926. Le coin : 23 390 total. Elle dit « a ridiculous 11,000 ».</p>
+          <p class="en" lang="en">&quot;grok bot team merged 11k PRs in oct&quot;. The bars read off the chart: June 809, July 1,784, August 4,203, September 5,648, October 10,926. The corner: 23,390 total. She says &quot;a ridiculous 11,000&quot;.</p>
+          <p>Le titre dit 11k. La barre d&#x27;octobre dit 10 926. Le total affiché est 23 390. Le transcript écrit « Growth Bot ». Le titre du slide dit grok bot.</p>
+          <p class="en" lang="en">The title says 11k. The October bar says 10,926. The printed total is 23,390. The transcript writes &quot;Growth Bot&quot;. The slide title says grok bot.</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-13-40.jpg" alt="grok bot team merged 11k PRs in oct. Barre d&#x27;octobre 10 926, total 23 390." />
+          <figcaption>11k dans le titre. 10 926 sur la barre.<span class="en" lang="en">11k in the title. 10,926 on the bar.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">13:32</span> – <span class="stamp">13:37</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=812s"><span class="fr">Voir à 13:32</span><span class="en">Watch at 13:32</span></a></div>
+          <p class="spoken">So on the Growth Bot team, our velocity is uh taking off and rapidly increasing. And last month, our team shipped a ridiculous 11,000 pull requests to production, which is a wild number.</p>
+        </details>
+      </article>
+      <article class="point" id="p24">
+        <p class="num">24 · <a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=828s">13:48</a></p>
+        <h3>Une stable, à peu près une fois par jour.<span class="en-title" lang="en">A stable, about once a day.</span></h3>
+          <p>« desktop app releases a month ». Total : 41. Août, depuis le lancement : 7, médiane 44 heures. Septembre : 19, médiane 25 heures. Octobre : 15, médiane 28 heures. 7 + 19 + 15 font les 41 du coin.</p>
+          <p class="en" lang="en">&quot;desktop app releases a month&quot;. Total: 41. August, from the launch: 7, median 44 hours. September: 19, median 25 hours. October: 15, median 28 hours. 7 + 19 + 15 make the 41 in the corner.</p>
+          <p>Elle dit qu&#x27;ils coupent une stable à peu près une fois par jour. Le décompte d&#x27;octobre est 15. C&#x27;est l&#x27;écart médian, 25 à 28 heures, qui correspond à « about once a day ».</p>
+          <p class="en" lang="en">She says they cut a new stable about once a day. The October count is 15. It is the median gap, 25 to 28 hours, that matches &quot;about once a day&quot;.</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-13-48.jpg" alt="desktop app releases a month. 41 au total, octobre 15, médiane 28 heures." />
+          <figcaption>15 en octobre. 28 heures d&#x27;écart.<span class="en" lang="en">15 in October. A 28-hour gap.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">13:45</span> – <span class="stamp">13:45</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=825s"><span class="fr">Voir à 13:45</span><span class="en">Watch at 13:45</span></a></div>
+          <p class="spoken">And our pace of releasing the client has also increased. And we cut a new stable version about once a day.</p>
+        </details>
+      </article>
+      <article class="point" id="p25">
+        <p class="num">25 · <a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=846s">14:06</a></p>
+        <h3>Tout le monde est plus productif.<span class="en-title" lang="en">Everyone is more productive.</span></h3>
+          <p>« everyone is more productive ». Des silhouettes empilées, un repère « launch, aug 11 ». Le total d&#x27;octobre est 227, le chiffre qu&#x27;elle dit : environ 227 personnes qui ont contribué au moins une pull request en octobre.</p>
+          <p class="en" lang="en">&quot;everyone is more productive&quot;. Stacked figures, a mark &quot;launch, aug 11&quot;. The October total is 227, the number she says: about 227 people who contributed at least one pull request in October.</p>
+          <p>La légende : 1 000+ PRs, core ; 100–999, core ; 10–99, casual ; 2–9, drive by ; 1 PR, drive by. Les totaux mensuels lus sur le graphe : juin 15, juillet 48, août 95, septembre 163, octobre 227. Les segments du milieu ne sont pas tous lisibles.</p>
+          <p class="en" lang="en">The legend: 1,000+ PRs, core; 100–999, core; 10–99, casual; 2–9, drive by; 1 PR, drive by. The monthly totals read off the chart: June 15, July 48, August 95, September 163, October 227. The middle segments are not all readable.</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-14-06.jpg" alt="everyone is more productive. Octobre 227, launch aug 11." />
+          <figcaption>227, le total d&#x27;octobre.<span class="en" lang="en">227, the October total.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">13:54</span> – <span class="stamp">13:54</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=834s"><span class="fr">Voir à 13:54</span><span class="en">Watch at 13:54</span></a></div>
+          <p class="spoken">And then the core team is also shipping much more. And we also have uh a lot more casual or drive-by contributors who don&#x27;t always have a lot of context, uh but they&#x27;re also contributing. Um and in October, we had about 227 people who contributed at least one pull request.</p>
+        </details>
+      </article>
+      <article class="point" id="p26">
+        <p class="num">26 · <a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=864s">14:24</a></p>
+        <h3>Un demi pour cent, et 0,47 %.<span class="en-title" lang="en">Half a percent, and 0.47%.</span></h3>
+          <p>« revert rate », « % of commits reverted ». Juin 0,98 %, juillet 0,61 %, août 0,47 %, septembre 0,48 %, octobre 0,47 %. Elle dit que c&#x27;est stable autour d&#x27;un demi pour cent, et que le taux relatif a baissé.</p>
+          <p class="en" lang="en">&quot;revert rate&quot;, &quot;% of commits reverted&quot;. June 0.98%, July 0.61%, August 0.47%, September 0.48%, October 0.47%. She says it is steady at about half a percent, and that the relative rate got lower.</p>
+          <p>Octobre est à 0,47 %. Juin était à 0,98 %. Le slide compte des commits. Elle parle du nombre de pull requests reverted.</p>
+          <p class="en" lang="en">October is 0.47%. June was 0.98%. The slide counts commits. She talks about the number of pull requests reverted.</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-14-24.jpg" alt="revert rate, % of commits reverted. Octobre 0,47 %." />
+          <figcaption>Des commits, sur le graphe.<span class="en" lang="en">Commits, on the chart.</span></figcaption>
+        </figure>
+        <blockquote>But actually, the number of PRs that get reverted has actually gotten lower on a relative basis and is steady at about half a percent.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">14:14</span> – <span class="stamp">14:21</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=854s"><span class="fr">Voir à 14:14</span><span class="en">Watch at 14:14</span></a></div>
+          <p class="spoken">So So this velocity accelerating, you might be thinking to yourself like isn&#x27;t this going to be chaos? You know, isn&#x27;t this going to be a bunch of slop? But actually, the number of PRs that get reverted has actually gotten lower on a relative basis and is steady at about half a percent.</p>
+        </details>
+      </article>
+      <article class="point" id="p27">
+        <p class="num">27 · <a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=882s">14:42</a></p>
+        <h3>La vélocité, avec le plafond.<span class="en-title" lang="en">Velocity, with the ceiling.</span></h3>
+          <p>« velocity without compromise », la grille une fois dessinée. Elle dit que le démarrage, la frappe, l&#x27;ouverture d&#x27;un nouveau chat et le changement de chat sont plus rapides, qu&#x27;il y a un plafond, et que c&#x27;est déjà plus rapide que beaucoup d&#x27;interfaces d&#x27;agents.</p>
+          <p class="en" lang="en">&quot;velocity without compromise&quot;, the grid once it has finished drawing. She says startup, typing, opening a new chat, and switching chats got faster, that there is a ceiling, and that it is already faster than many agent UIs.</p>
+          <p>Le slide donne les pourcentages. Démarrage à froid, −34 %, 2 304 ms à 1 395 ms. Frappe dans un chat court, médiane −26 %, 3,8 ms à 2,8 ms, « one frame ». Chat long, médiane −65 %, 8,4 ms à 2,9 ms. Et des lignes dans l&#x27;autre sens : redimensionner la fenêtre, +130 %, 3,0 ms à 6,9 ms ; mémoire au repos, +12 %, 488 à 545 MiB ; CPU au repos, +100 %, 0,40 % à 0,80 % ; JS et CSS au démarrage, +285 %, 2,0 Mo à 7,7 Mo.</p>
+          <p class="en" lang="en">The slide has the percentages. Cold launch, −34%, 2,304 ms to 1,395 ms. Typing in a short chat, median −26%, 3.8 ms to 2.8 ms, &quot;one frame&quot;. Long chat, median −65%, 8.4 ms to 2.9 ms. And lines the other way: resize the window, +130%, 3.0 ms to 6.9 ms; idle memory, +12%, 488 to 545 MiB; idle CPU, +100%, 0.40% to 0.80%; JS and CSS at startup, +285%, 2.0 MB to 7.7 MB.</p>
+          <p>La note, sur le slide : « there is a ceiling, but electron apps can be decently fast (i am however toying with the idea of a rust rewrite) ». Elle parle du plafond. La ligne sur Rust est dans la note.</p>
+          <p class="en" lang="en">The footnote, on the slide: &quot;there is a ceiling, but electron apps can be decently fast (i am however toying with the idea of a rust rewrite)&quot;. She talks about the ceiling. The Rust line is in the footnote.</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-14-42.jpg" alt="velocity without compromise, la grille des temps." />
+          <figcaption>La grille, une fois les chiffres dessinés.<span class="en" lang="en">The grid, once the numbers have drawn.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">14:30</span> – <span class="stamp">15:02</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=870s"><span class="fr">Voir à 14:30</span><span class="en">Watch at 14:30</span></a></div>
+          <p class="spoken">But I think the really interesting thing about this shipping pace and this volume of pull requests is that the performance of Graph Bot has stayed not just stable, but has improved on multiple dimensions compared to when we launched. So startup, typing, opening new chats, switching chats, all of this has gotten faster.</p>
+          <p class="spoken">And keep in mind, Graph Bot is still an Electron app for now. So there is a ceiling, right? But it&#x27;s already much faster than many other agent UIs out there. And for an Electron app with this high velocity and this many people contributing, I&#x27;d say that&#x27;s pretty good.</p>
+        </details>
+      </article>
+      <article class="point" id="p28">
+        <p class="num">28 · <a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=918s">15:18</a></p>
+        <h3>Les cinq étages, à l&#x27;encre.<span class="en-title" lang="en">All five layers, in ink.</span></h3>
+          <p>La pyramide, cette fois avec les cinq étages à l&#x27;encre. Elle reprend l&#x27;ordre : d&#x27;abord le codebase, ensuite les lints, ensuite la vérification, avant une factory. Le dessin du début grisait encore verification, prose et revue. Celui-ci ne grise plus rien.</p>
+          <p class="en" lang="en">The pyramid again, this time with all five layers in ink. She restates the order: the codebase first, then the lints, then verification, before a factory. The early drawing still greyed verification, prose, and review. This one greys nothing.</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-15-18.jpg" alt="La pyramide, cinq étages à l&#x27;encre." />
+          <figcaption>Plus rien en gris.<span class="en" lang="en">Nothing left grey.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">15:11</span> – <span class="stamp">15:21</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=911s"><span class="fr">Voir à 15:11</span><span class="en">Watch at 15:11</span></a></div>
+          <p class="spoken">So before you jump into building out a software factory and you know, automating everything that you can, whenever you correct your agent, try and do it by improving your codebase first. You know, start with a lint rule to prevent new occurrences of anti-patterns and then clean up those old patterns as well.</p>
+        </details>
+      </article>
+      <article class="point" id="p29">
+        <p class="num">29 · <a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=936s">15:36</a></p>
+        <h3>Faut-il construire une software factory ?<span class="en-title" lang="en">Should you build a software factory?</span></h3>
+          <p>« should i build a software factory* ? », et la note : « aka should i automate writing, shipping, deploying code? ». Elle dit que la vérification doit être solide, et que beaucoup de ce qui précède est un préalable.</p>
+          <p class="en" lang="en">&quot;should i build a software factory*?&quot;, and the footnote: &quot;aka should i automate writing, shipping, deploying code?&quot;. She says verification has to be strong, and that a lot of what came before is a prerequisite.</p>
+          <p>Puis la phrase : si la boucle interne produit du slop, automatiser cette boucle produit plus de slop, et il faut jeter de plus en plus de tokens sur le problème. Le carton pose la question. La phrase est dite pendant qu&#x27;il est encore à l&#x27;écran.</p>
+          <p class="en" lang="en">Then the line: if the inner loop produces slop, automating that loop produces more slop, and you have to throw more and more tokens at the problem. The card asks the question. The sentence is spoken while it is still on screen.</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-15-36.jpg" alt="should i build a software factory?" />
+          <figcaption>La question, et la note.<span class="en" lang="en">The question, and the footnote.</span></figcaption>
+        </figure>
+        <blockquote>And if your inner coding loop produces slop, then automating that loop just produces more slop</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">15:28</span> – <span class="stamp">15:33</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=928s"><span class="fr">Voir à 15:28</span><span class="en">Watch at 15:28</span></a></div>
+          <p class="spoken">And then make sure that your verification story is really strong. A lot of this work is a prerequisite to automation anyway. And if your inner coding loop produces slop, then automating that loop just produces more slop and you need to throw more and more and more tokens at the problem, which we all know is very expensive.</p>
+        </details>
+      </article>
+      <article class="point" id="p30">
+        <p class="num">30 · <a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=954s">15:54</a></p>
+        <h3>Améliorer la boucle avant de l&#x27;automatiser.<span class="en-title" lang="en">Improve the loop before automating it.</span></h3>
+          <p>Le schéma : « don&#x27;t automate a bad loop ». À gauche, « low trust / most people get stuck here » : agent writes slop code, human verifies it, issues found. À droite, « high trust / after the poteto pyramid » : agent writes good code, agent verifies it, issues found. La légende : « improve your loop before automating! ».</p>
+          <p class="en" lang="en">The diagram: &quot;don&#x27;t automate a bad loop&quot;. On the left, &quot;low trust / most people get stuck here&quot;: agent writes slop code, human verifies it, issues found. On the right, &quot;high trust / after the poteto pyramid&quot;: agent writes good code, agent verifies it, issues found. The caption: &quot;improve your loop before automating!&quot;.</p>
+          <p>La phrase en cours dit autre chose : une fois ces investissements faits dans le codebase, l&#x27;analyse statique, et la vérification runtime et formelle, beaucoup de choses deviennent possibles, et on peut construire sa factory par-dessus. Le transcript entend « runtime informal verification ». Elle vient de nommer les deux, runtime et formelle, sur les cartons d&#x27;avant.</p>
+          <p class="en" lang="en">The sentence underway says something else: once those investments are in the codebase, static analysis, and runtime and formal verification, many things become possible, and you can build a factory on top. The transcript hears &quot;runtime informal verification&quot;. She has just named both, runtime and formal, on the cards before.</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-15-54.jpg" alt="don&#x27;t automate a bad loop. Low trust à gauche, high trust à droite." />
+          <figcaption>Les deux boucles.<span class="en" lang="en">The two loops.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">15:49</span> – <span class="stamp">15:49</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=949s"><span class="fr">Voir à 15:49</span><span class="en">Watch at 15:49</span></a></div>
+          <p class="spoken">And once you meet these investments into, you know, code into your codebase, static analysis, runtime informal verification, you&#x27;ll start to find that many things become possible with these foundations and that you can really easily build your own factory on top of these foundations.</p>
+        </details>
+      </article>
+      <article class="point" id="p31">
+        <p class="num">31 · <a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=972s">16:12</a></p>
+        <h3>Grok Bot, comme boucle externe.<span class="en-title" lang="en">Grok Bot, as the outer loop.</span></h3>
+          <p>« grok bot as your outer loop ». Les déclencheurs : feedback on X, linear ticket created, new slack msg, cron/schedule, datadog/sentry alert. Au centre, « shared Team Bot that everyone on your team can use », branché sur la boucle interne : agent writes good code, agent verifies it, issues found. Le lien : x.ai/bot.</p>
+          <p class="en" lang="en">&quot;grok bot as your outer loop&quot;. The triggers: feedback on X, linear ticket created, new slack msg, cron/schedule, datadog/sentry alert. In the middle, &quot;shared Team Bot that everyone on your team can use&quot;, wired to the inner loop: agent writes good code, agent verifies it, issues found. The link: x.ai/bot.</p>
+          <p>Elle dit que Grok Bot sert à construire cette boucle externe : des connecteurs, des routines qui lancent des Cursor cloud agents, et de quoi orchestrer des centaines ou des milliers d&#x27;agents. Le transcript écrit « Graph Bot ». Le titre du slide dit grok bot.</p>
+          <p class="en" lang="en">She says Grok Bot is how you build that outer loop: connectors, routines that kick off Cursor cloud agents, and a way to orchestrate hundreds or thousands of agents. The transcript writes &quot;Graph Bot&quot;. The slide title says grok bot.</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-16-12.jpg" alt="grok bot as your outer loop. Déclencheurs, team bot, x.ai/bot." />
+          <figcaption>Le schéma, avant la capture.<span class="en" lang="en">The diagram, before the screenshot.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">16:07</span> – <span class="stamp">16:07</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=967s"><span class="fr">Voir à 16:07</span><span class="en">Watch at 16:07</span></a></div>
+          <p class="spoken">And when you&#x27;re ready, Graph Bot is a great way to build that outer loop. We have tons of connectors, routines that can kick off cursor, cloud agents, and projects uh which let you orchestrate thousands of uh hundreds or even thousands of agents.</p>
+        </details>
+      </article>
+      <article class="point" id="p32">
+        <p class="num">32 · <a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=990s">16:30</a></p>
+        <h3>Cinquante bugs, sur le fil.<span class="en-title" lang="en">Fifty bugs, in the thread.</span></h3>
+          <p>Même titre, autre panneau : un fil « Linux fuzz results », signé sandcastle. « 50 distinct bugs ». NEW : 3 bugs, 0 high, 2 medium, 1 low. PRE-EXISTING : 47 bugs, 1 high, 9 medium, 37 low. Des chemins sont masqués. Le lien, encore, x.ai/bot.</p>
+          <p class="en" lang="en">Same title, another panel: a thread, &quot;Linux fuzz results&quot;, from sandcastle. &quot;50 distinct bugs&quot;. NEW: 3 bugs, 0 high, 2 medium, 1 low. PRE-EXISTING: 47 bugs, 1 high, 9 medium, 37 low. Some paths are redacted. The link, again, x.ai/bot.</p>
+          <p>Elle dit qu&#x27;à chaque release, Grok Bot ouvre un projet Cursor qui fuzz le build comme un vrai utilisateur, ouvre des PR de correctif, et auto-merge, parce que le codebase est assez bon pour que la plupart du code produit n&#x27;ait plus besoin d&#x27;une revue humaine profonde. Les 50, les 3 et les 47 sont sur la capture.</p>
+          <p class="en" lang="en">She says that on a new release, Grok Bot spins up a Cursor project that fuzzes the build like a real user, opens fix PRs, and auto-merges, because the codebase is good enough that most product code no longer needs deep human review. The 50, the 3, and the 47 are on the screenshot.</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-16-30.jpg" alt="Fil Linux fuzz results, 50 bugs, x.ai/bot." />
+          <figcaption>La capture, sous le même titre.<span class="en" lang="en">The screenshot, under the same title.</span></figcaption>
+        </figure>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">16:21</span> – <span class="stamp">16:35</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=981s"><span class="fr">Voir à 16:21</span><span class="en">Watch at 16:21</span></a></div>
+          <p class="spoken">And as a quick example, you know, whenever we cut a new release now, Grokbot will automatically spin up a new cursor project for us that will fuzz the entire application, the entire build, and it will find bugs uh by running the app and using it like a real user.</p>
+          <p class="spoken">And then it&#x27;s going to open fixed PRs for each of those bugs that it finds and it&#x27;s going to auto merge it as uh crazy as that sounds. And that&#x27;s because our codebase is good enough that pull requests tend to just be good by default and most product code that we land no longer really requires deep human review.</p>
+        </details>
+      </article>
+      <article class="point" id="p33">
+        <p class="num">33 · <a class="time" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=1020s">17:00</a></p>
+        <h3>Sauf le vôtre.<span class="en-title" lang="en">Except yours.</span></h3>
+          <p>Le carton de fin reprend « all code is slop » et ajoute, en rose, « (except yours) ». Même signature : poteto (aka lauren tan), Grok Bot @ SpaceXSI. Le carton d&#x27;ouverture n&#x27;avait pas la parenthèse. Le titre de la talk, lui, dit Except Mine.</p>
+          <p class="en" lang="en">The closing card returns to &quot;all code is slop&quot; and adds, in pink, &quot;(except yours)&quot;. The same sign-off: poteto (aka lauren tan), Grok Bot @ SpaceXSI. The opening card did not have the parenthesis. The talk title says Except Mine.</p>
+          <p>Elle dit qu&#x27;avec des fondations solides et une architecture organique, on peut transformer le slop en or, et livrer à haute qualité et haute vélocité. Elle se présente : « My name is Potato, also known as Lauren. »</p>
+          <p class="en" lang="en">She says that with solid foundations and organic architecture, you can turn slop into gold, and ship at high quality and high velocity. She signs off: &quot;My name is Potato, also known as Lauren.&quot;</p>
+        <figure>
+          <img loading="lazy" src="All%20Code%20Is%20Slop%20%28Except%20Mine%29%20%E2%80%94%20Lauren%20Tan%2C%20SpaceXSI.frames/frame-17-00.jpg" alt="all code is slop (except yours). poteto, Grok Bot @ SpaceXSI." />
+          <figcaption>Le carton de fin ajoute (except yours).<span class="en" lang="en">The closing card adds (except yours).</span></figcaption>
+        </figure>
+        <blockquote>So when you have solid foundations and good organic architecture, you can turn slop into gold and you can ship with high quality uh high velocity without compromising on quality.</blockquote>
+        <details class="passage" name="passage">
+          <summary><span class="fr">Ses mots</span><span class="en">Her words</span></summary>
+          <div class="range"><span class="stamp">16:56</span> – <span class="stamp">17:14</span><a class="watch" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=1016s"><span class="fr">Voir à 16:56</span><span class="en">Watch at 16:56</span></a></div>
+          <p class="spoken">So when you have solid foundations and good organic architecture, you can turn slop into gold and you can ship with high quality uh high velocity without compromising on quality. My name is Potato, also known as Lauren. Thanks to you again for listening to my talk. [applause]</p>
+        </details>
+      </article>
+
+      <section class="questions" id="questions">
+        <h2>Questions ouvertes<span class="en-title" lang="en">Open questions</span></h2>
+        <ol>
+          <li><p>Le titre dit 11k, elle dit 11 000, la barre d&#x27;octobre lit 10 926, et son graphe personnel titre 3 000 au-dessus d&#x27;une barre d&#x27;octobre dans les 3 100, pour un total de 10 732. Qu&#x27;est-ce qui compte comme une pull request, et pour qui ?</p><p class="en" lang="en">The title says 11k, she says 11,000, the October bar reads 10,926, and her own chart titles 3,000 over an October bar in the low 3,100s, with a total of 10,732. What counts as a pull request, and for whom?</p></li>
+          <li><p>Le slide des reverts mesure le pourcentage de commits annulés, 0,47 % en octobre. Elle parle du nombre de PR reverted, autour d&#x27;un demi pour cent. Qu&#x27;est-ce qui passe encore par une revue humaine avant l&#x27;auto-merge, quand le fil de fuzz montre encore 47 bugs préexistants ?</p><p class="en" lang="en">The revert slide measures the percentage of commits reverted, 0.47% in October. She talks about the number of PRs reverted, about half a percent. What still goes through a human before auto-merge, when the fuzz thread still shows 47 pre-existing bugs?</p></li>
+          <li><p>TLA+ et Lean ont déjà trouvé des bugs, et elle dit que ce n&#x27;est pas une silver bullet. Quels flux sont bloqués par une preuve avant le merge, et la réécriture Rust notée sur la grille de perfs est-elle un projet ou une parenthèse ?</p><p class="en" lang="en">TLA+ and Lean have already found bugs, and she says it is not a silver bullet. Which flows are blocked by a proof before merge, and is the Rust rewrite footnoted on the performance grid a project or a parenthesis?</p></li>
+        </ol>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <p>Lauren Tan · AI Code Summit · 14 novembre 2026 · <a href="https://www.youtube.com/watch?v=O_zcc6Xl12g"><span class="fr">voir la vidéo</span><span class="en">watch the talk</span></a></p>
+  </footer>
+
+  <dialog class="player" id="player">
+    <button type="button" class="player-close" id="player-close"><span class="fr">Fermer</span><span class="en">Close</span></button>
+    <div class="player-frame">
+      <iframe id="player-frame" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+    </div>
+  </dialog>
+
+  <div class="lightbox" id="lightbox" hidden>
+    <button type="button" id="lightbox-close"><span class="fr">Fermer</span><span class="en">Close</span></button>
+    <img alt="" id="lightbox-img" />
+  </div>
+  <script>
+    const root = document.documentElement;
+    const nav = document.querySelector(".rail");
+    const langButtons = [...document.querySelectorAll(".lang-switch button")];
+    const applyLang = (lang, persist) => {
+      root.dataset.lang = lang;
+      root.lang = lang;
+      if (nav) nav.setAttribute("aria-label", lang === "en" ? "Contents" : "Sommaire");
+      for (const button of langButtons) {
+        button.setAttribute("aria-pressed", button.dataset.lang === lang ? "true" : "false");
+      }
+      if (persist) {
+        try { localStorage.setItem("digest-lang-choice", lang); } catch (error) { /* private mode */ }
+      }
+    };
+    applyLang(root.dataset.lang === "en" ? "en" : "fr", false);
+    for (const button of langButtons) {
+      button.addEventListener("click", () => applyLang(button.dataset.lang, true));
+    }
+
+    const bar = document.getElementById("progress");
+    const onScroll = () => {
+      const height = document.documentElement.scrollHeight - innerHeight;
+      bar.style.transform = "scaleX(" + (height > 0 ? scrollY / height : 0) + ")";
+    };
+    addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    const links = [...document.querySelectorAll(".rail a")];
+    const sections = links.map((link) => document.querySelector(link.getAttribute("href"))).filter(Boolean);
+    const mark = () => {
+      let current = sections[0];
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top < 140) current = section;
+      }
+      for (const link of links) {
+        if (link.getAttribute("href") === "#" + current.id) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      }
+    };
+    addEventListener("scroll", mark, { passive: true });
+    mark();
+
+    const box = document.getElementById("lightbox");
+    const shot = document.getElementById("lightbox-img");
+    const close = () => { box.classList.remove("open"); box.hidden = true; shot.src = ""; };
+    document.getElementById("lightbox-close").addEventListener("click", close);
+    box.addEventListener("click", (event) => { if (event.target === box) close(); });
+    addEventListener("keydown", (event) => { if (event.key === "Escape") close(); });
+    for (const image of document.querySelectorAll("figure img")) {
+      image.addEventListener("click", () => {
+        shot.src = image.src;
+        shot.alt = image.alt;
+        box.hidden = false;
+        box.classList.add("open");
+      });
+    }
+
+    const player = document.getElementById("player");
+    const frame = document.getElementById("player-frame");
+    let playerStart = 0;
+    const playerSrc = (start) => {
+      const lang = document.documentElement.lang === "en" ? "en" : "fr";
+      return "https://www.youtube.com/embed/O_zcc6Xl12g?start=" + start + "&autoplay=1&rel=0&hl=" + lang;
+    };
+    const closePlayer = () => {
+      if (player.open) player.close();
+      frame.src = "";
+    };
+    document.getElementById("player-close").addEventListener("click", closePlayer);
+    player.addEventListener("click", (event) => {
+      const rect = player.getBoundingClientRect();
+      const inside = event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
+      if (!inside) closePlayer();
+    });
+    player.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      closePlayer();
+    });
+    for (const link of document.querySelectorAll("a.watch")) {
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        playerStart = parseInt(new URL(link.href).searchParams.get("t"), 10) || 0;
+        frame.src = playerSrc(playerStart);
+        player.showModal();
+      });
+    }
+    for (const button of langButtons) {
+      button.addEventListener("click", () => {
+        if (player.open) frame.src = playerSrc(playerStart);
+      });
+    }
+  </script>
+</body>
+</html>
